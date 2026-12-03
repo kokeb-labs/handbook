@@ -1,6 +1,8 @@
 # ADR-0002: One lifecycle for drivers and handlers
 
-- Status: Accepted; the driver and handler parts amended by [ADR-0021](0021-one-start-up-entry-point.md)
+- Status: Accepted; the driver and handler parts amended by [ADR-0021](0021-one-start-up-entry-point.md), the
+  HAL parts by [ADR-0022](0022-product-hals-on-kb-core.md), and names and shapes by
+  [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-03
 
 ## Context

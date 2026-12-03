@@ -20,10 +20,9 @@ review hold each change to.
 | [KB-CPP-011](#kb-cpp-011) Driver code includes only its own headers and the allowed standard headers | must | driver, template | checked |
 | [KB-CPP-012](#kb-cpp-012) Target code uses only the target library subset and C++20 the pinned compilers share | must | driver, library, hal, firmware, template | checked |
 | [KB-CPP-013](#kb-cpp-013) Each kb-core part includes only what its layer table allows | must | library | planned |
-| [KB-CPP-014](#kb-cpp-014) Handlers include only their driver, Base headers and kb-core utilities | must | library | planned |
-| [KB-CPP-015](#kb-cpp-015) HAL and product code reach hardware only through their bind and handlers | must | hal, firmware | planned |
+| [KB-CPP-014](#kb-cpp-014) Handlers include only their driver and the kb-core parts below them | must | library | planned |
+| [KB-CPP-015](#kb-cpp-015) HAL and product code reach hardware only through the board binding and handlers | must | hal, firmware | planned |
 | [KB-CPP-016](#kb-cpp-016) Shared code never tests platform, board or product macros | must | driver, library, template | planned |
-| [KB-CPP-017](#kb-cpp-017) An MCU family header fails to compile outside its family | must | library | planned |
 | [KB-CPP-018](#kb-cpp-018) Includes are quoted from the include root and never climb with ../ | must | driver, library, hal, firmware, template | planned |
 | [KB-CPP-019](#kb-cpp-019) Every header has an #ifndef include guard named after its file; no #pragma | must | driver, library, hal, firmware, template | checked |
 | [KB-CPP-020](#kb-cpp-020) Includes are grouped own header, standard, other repositories, this repository | should | driver, library, hal, firmware, template | review |
@@ -69,22 +68,17 @@ review hold each change to.
 | [KB-CPP-060](#kb-cpp-060) Deinitialize leaves the chip in its documented safe state | must | driver, template | checked |
 | [KB-CPP-061](#kb-cpp-061) Handler files and classes follow the handler naming | must | library | planned |
 | [KB-CPP-062](#kb-cpp-062) A handler keeps its driver in place and rebuilds it cleanly on a failed start | must | library | checked |
-| [KB-CPP-063](#kb-cpp-063) Every public handler method holds the handler's mutex for its whole duration | must | library | planned |
 | [KB-CPP-064](#kb-cpp-064) Locks follow the fixed order and are held for one call only | must | library, hal | review |
-| [KB-CPP-065](#kb-cpp-065) Handlers lend their driver only through VisitDriver | must | library | checked |
-| [KB-CPP-066](#kb-cpp-066) The bus adapter implements the driver's port with Base calls only | must | library | review |
-| [KB-CPP-067](#kb-cpp-067) Every handler reports diagnostics with the common header first | must | library | checked |
+| [KB-CPP-066](#kb-cpp-066) The binding's port implements the driver's hooks over a kb::iface contract | must | library | review |
+| [KB-CPP-067](#kb-cpp-067) Every handler reports its health in a lock-free HealthRecord | must | library | checked |
 | [KB-CPP-068](#kb-cpp-068) Channel wrappers live in a fixed array created at start-up | must | library | review |
-| [KB-CPP-069](#kb-cpp-069) Each Base interface keeps its error list and a ToStatus mapping | must | library | planned |
-| [KB-CPP-070](#kb-cpp-070) Base interfaces start idempotently and report missing features as Unsupported | must | library | checked |
-| [KB-CPP-071](#kb-cpp-071) Base interfaces expose operations through non-virtual public functions | should | library | planned |
 | [KB-CPP-072](#kb-cpp-072) Every overriding function says override | must | library, hal, firmware | checked |
 | [KB-CPP-073](#kb-cpp-073) Drivers are never stored type-erased as void pointers | should | library, hal, firmware | review |
 | [KB-CPP-074](#kb-cpp-074) Dispatch is chosen by measurement and changed incrementally | guide | library, hal, firmware | none |
 | [KB-CPP-075](#kb-cpp-075) RTOS objects are statically allocated | must | library, hal, firmware | planned |
-| [KB-CPP-076](#kb-cpp-076) Above the bind, threads, locks and delays go through kb::rtos only | must | library, hal, firmware | planned |
+| [KB-CPP-076](#kb-cpp-076) Above the RTOS backends, threads, locks and delays go through kb::rtos only | must | library, hal, firmware | planned |
 | [KB-CPP-077](#kb-cpp-077) Code above kb::rtos builds and runs on every RTOS backend | must | library | planned |
-| [KB-CPP-078](#kb-cpp-078) The only clock above the bind is kb::MonotonicUs | must | library, hal, firmware | planned |
+| [KB-CPP-078](#kb-cpp-078) The only clock is kb::rtos::Now() | must | library, hal, firmware | planned |
 | [KB-CPP-079](#kb-cpp-079) Durations are unsigned integers with a unit, and deadlines compare by subtraction | must | driver, library, hal, firmware, template | planned |
 | [KB-CPP-080](#kb-cpp-080) Delays never return early | must | library | checked |
 | [KB-CPP-081](#kb-cpp-081) Ticks are converted from milliseconds, never written as raw counts | must | library, hal, firmware | planned |
@@ -97,10 +91,8 @@ review hold each change to.
 | [KB-CPP-088](#kb-cpp-088) Stack use is bounded, measured and within budget | must | driver, library, hal, firmware (high level and above) | checked |
 | [KB-CPP-089](#kb-cpp-089) Task stacks, priorities and core affinity are named in one header | must | firmware | planned |
 | [KB-CPP-090](#kb-cpp-090) Applications never put the CPU to sleep themselves | should | firmware | review |
-| [KB-CPP-091](#kb-cpp-091) Managers live in static storage owned by the board facade | must | hal | planned |
-| [KB-CPP-092](#kb-cpp-092) Managers are thread-safe and report failure state consistently | must | hal | checked |
-| [KB-CPP-093](#kb-cpp-093) Diagnostics are collected through one facade call into a sink | must | hal | checked |
-| [KB-CPP-094](#kb-cpp-094) The platform bind uses fixed verbs and fixed slots | must | hal | checked |
+| [KB-CPP-091](#kb-cpp-091) Managers are created by their domain's composition | must | hal | planned |
+| [KB-CPP-092](#kb-cpp-092) Managers report effects as Outcome and parts through presence | must | hal | checked |
 | [KB-CPP-096](#kb-cpp-096) Borrowed references never outlive their owner | must | library, hal, firmware | checked |
 | [KB-CPP-097](#kb-cpp-097) Scoped resources are released by RAII guards | should | driver, library, hal, firmware, template | review |
 | [KB-CPP-098](#kb-cpp-098) Constants are constexpr, not macros | should | driver, library, hal, firmware, template | checked |
@@ -136,6 +128,7 @@ review hold each change to.
 | [KB-CPP-129](#kb-cpp-129) Every driver offers single-shot raw access and the last raw reply | must | driver, template | checked |
 | [KB-CPP-130](#kb-cpp-130) An I2C driver handles NACK-by-design, sends no empty probe, and uses repeated START | must | driver, template | planned |
 | [KB-CPP-131](#kb-cpp-131) Load-dependent diagnostics run only on channels Config declares as loaded | must | driver, template | review |
+| [KB-CPP-132](#kb-cpp-132) A handler core is single-threaded and reached only through its bus's facade | must | library, hal | checked |
 
 ## KB-CPP-001: C++20, no compiler extensions { #kb-cpp-001 }
 
@@ -391,20 +384,22 @@ pays for in flash.
 
 **MUST** · library · since 1.0 · enforced from 2027-03-01
 
-Each kb-core part follows its include table on the Layers page: `utils/` includes no RTOS, SDK or `Base*` header,
-`interfaces/base/` never includes `mcu/` or an SDK header, a `base/` header includes nothing that is missing on any MCU
-family, and `kb/utils/Status.h` depends on nothing. Drivers never include `Status.h`.
+Each kb-core part follows its include table on the Layers page: `utils` includes no other part and no RTOS or SDK
+header; `rtos` touches the selected RTOS only in its boundary files; `interfaces` includes only `kb/utils/` and
+`kb/rtos/` and nothing from a port or an SDK; `runtime` includes no SDK, RTOS or port header. Drivers never include a
+kb-core header.
 
 *Verified by:*
 
 - `include-allowlist/kb-core` (planned): a script over the include graph that fails on a header outside the allowed set
   for the directory; the parameter names the table (driver, hosted, kb-core, handlers, hal-boundary)
 
-*See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md); [ADR-0014](../adr/0014-three-kinds-of-specific.md)
+*See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md); [ADR-0014](../adr/0014-three-kinds-of-specific.md);
+[ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/layers.md](../standards/layers.md)
+*Explained in:* [standards/layers.md](../standards/layers.md#includes)
 
-## KB-CPP-014: Handlers include only their driver, Base headers and kb-core utilities { #kb-cpp-014 }
+## KB-CPP-014: Handlers include only their driver and the kb-core parts below them { #kb-cpp-014 }
 
 !!! note "Proposed"
 
@@ -412,8 +407,9 @@ family, and `kb/utils/Status.h` depends on nothing. Drivers never include `Statu
 
 **MUST** · library · since 1.0 · enforced from 2027-03-01
 
-A handler includes only its driver's umbrella header, `Base*.h`, `kb/rtos`, `kb/utils` and `kb/handlers/common`. It
-never includes `mcu/`, an SDK, a HAL, product code or another handler.
+A handler binding includes only its driver's headers, `kb/interfaces/`, `kb/rtos/`, `kb/utils/` and
+`kb/handlers/common/`. It never includes a port, an SDK or RTOS header, `kb/runtime/`, a HAL, product code or another
+binding.
 
 *Why:* A handler that cannot see another handler cannot call it while holding its own locks.
 
@@ -422,9 +418,9 @@ never includes `mcu/`, an SDK, a HAL, product code or another handler.
 - `include-allowlist/handlers` (planned): a script over the include graph that fails on a header outside the allowed set
   for the directory; the parameter names the table (driver, hosted, kb-core, handlers, hal-boundary)
 
-*Explained in:* [standards/layers.md](../standards/layers.md)
+*Explained in:* [standards/layers.md](../standards/layers.md#includes)
 
-## KB-CPP-015: HAL and product code reach hardware only through their bind and handlers { #kb-cpp-015 }
+## KB-CPP-015: HAL and product code reach hardware only through the board binding and handlers { #kb-cpp-015 }
 
 !!! note "Proposed"
 
@@ -432,19 +428,18 @@ never includes `mcu/`, an SDK, a HAL, product code or another handler.
 
 **MUST** · hal, firmware · since 1.0 · enforced from 2027-03-01
 
-Outside `bsp_bind/`, HAL code never includes an SDK, `esp_*`, FreeRTOS, `mcu/` or driver header, and managers reach
-chips only through a handler's typed API or `VisitDriver()`; the bind's interface header includes only `Base*` and
-standard headers. Outside `platform/`, product code never includes handlers, drivers, `Base*`, `mcu/` or raw FreeRTOS
-headers.
+Outside `boards/<board>/`, HAL code never includes an SDK, RTOS, port or driver header, and managers reach chips only
+through a handler's typed operations. Outside `platform/`, product code includes only the HAL's `api/` headers,
+`kb/utils/` and `kb/rtos/`: never `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, drivers, ports or raw RTOS headers.
 
 *Verified by:*
 
 - `include-allowlist/hal-boundary` (planned): a script over the include graph that fails on a header outside the allowed
   set for the directory; the parameter names the table (driver, hosted, kb-core, handlers, hal-boundary)
 
-*See also:* [ADR-0005](../adr/0005-kb-hal-common.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*Explained in:* [standards/layers.md](../standards/layers.md#includes)
 
 ## KB-CPP-016: Shared code never tests platform, board or product macros { #kb-cpp-016 }
 
@@ -454,9 +449,10 @@ headers.
 
 **MUST** · driver, library, template · since 1.0 · enforced from 2027-03-01
 
-Drivers, kb-core outside `interfaces/mcu/` and the RTOS backends, and `kb-hal-common` never test `ESP_PLATFORM`,
-`STM32*`, `__ZEPHYR__` or a board or product macro. Variant differences inside one MCU family use the vendor's
-capability macros (`SOC_*_SUPPORTED`, `HAL_*_MODULE_ENABLED`) only inside `mcu/<family>/`.
+Drivers, kb-core (outside the RTOS backends' boundary files), shared domain libraries and HAL code outside
+`boards/<board>/` never test `ESP_PLATFORM`, `STM32*`, `__ZEPHYR__` or a board or product macro; kb-core produces no
+platform macro. Variant differences inside one MCU family use the vendor's capability macros (`SOC_*_SUPPORTED`,
+`HAL_*_MODULE_ENABLED`) only inside that family's port.
 
 *Why:* Each `#ifdef` on a platform is a build nobody tests on the other platforms. Chip, MCU and product code each have
 one place.
@@ -466,26 +462,27 @@ one place.
 - `forbidden-patterns/platform-macros` (planned): a source scan for a construct the handbook bans; the parameter names
   the pattern set
 
-*See also:* [ADR-0014](../adr/0014-three-kinds-of-specific.md); NASA/JPL Power of Ten Rule 8 (limited use of the
-preprocessor)
+*See also:* [ADR-0014](../adr/0014-three-kinds-of-specific.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md);
+NASA/JPL Power of Ten Rule 8 (limited use of the preprocessor)
 
-*Explained in:* [standards/layers.md](../standards/layers.md)
+*Explained in:* [standards/layers.md](../standards/layers.md#mcu-specific-code)
 
 ## KB-CPP-017: An MCU family header fails to compile outside its family { #kb-cpp-017 }
 
-!!! note "Proposed"
+!!! note "Retired"
 
-    Warns until 2027-03-01, then fails CI.
+    kb-core compiles no MCU source: MCU code lives in separate port projects selected by the build, so no family header can
+    be compiled by mistake (ADR-0023, kb-core ADR-0007). KB-ARCH-009 and KB-CPP-016 cover it. Replaced by KB-ARCH-009.
 
-**MUST** · library · since 1.0 · enforced from 2027-03-01
+**MUST** · library · since 1.0
 
 Every header in `interfaces/mcu/<family>/` begins with a check that stops the build with `#error` unless
 `KB_MCU_<FAMILY>` is defined.
 
 *Verified by:*
 
-- `mcu-header-guards` (planned): every header under interfaces/mcu/&lt;family&gt;/ starts with an #error guard on
-  KB\_MCU\_&lt;FAMILY&gt;
+- `mcu-header-guards` (planned): named only by retired KB-CPP-017: every header under interfaces/mcu/&lt;family&gt;/
+  starts with an #error guard on KB\_MCU\_&lt;FAMILY&gt; (kb-core compiles no MCU source since ADR-0023)
 
 *Explained in:* [standards/layers.md](../standards/layers.md)
 
@@ -497,9 +494,9 @@ Every header in `interfaces/mcu/<family>/` begins with a check that stops the bu
 
 **MUST** · driver, library, hal, firmware, template · since 1.0 · enforced from 2027-03-01
 
-Project headers are included in quotes from their include root (`"kb/utils/Status.h"`, `"<chip>.hpp"`), never with angle
-brackets and never with a relative path that climbs out of the directory (`"../"`). Each kb-core part has one include
-root; a driver has a flat `inc/`.
+Project headers are included in quotes from their include root (`"kb/utils/status.hpp"`, `"<chip>.hpp"`), never with
+angle brackets and never with a relative path that climbs out of the directory (`"../"`). Each kb-core part has one
+include root; a driver has a flat `inc/`.
 
 *Verified by:*
 
@@ -515,27 +512,32 @@ root; a driver has a flat `inc/`.
 !!! note "Proposed"
 
     Warns until 2027-03-01, then fails CI. Owner decision 2026-11-08: include guards replace `#pragma once` (which this rule
-    required until then). `python checks/source_checks.py guard --repo . <path>` prints the guard a header needs.
+    required until then). ADR-0023 (2026-12-03): the name follows the include path, as kb-core names it; drivers are
+    unchanged. `python checks/source_checks.py guard --repo . <path>` prints the guard a header needs.
 
 **MUST** · driver, library, hal, firmware, template · since 1.0 · enforced from 2027-03-01
 
 Every header is wrapped in `#ifndef GUARD` / `#define GUARD` at the top and `#endif` at the very end; only comments may
-come before the guard. The guard is `<NAME>_<FILE_STEM>_<EXT>` in upper case: `NAME` is the repository's name (the chip
-for a driver, the CMake package for a library), `FILE_STEM` the file name without its extension in snake case, `EXT` its
-extension, and `NAME` is not repeated when the stem already starts with it: `ADS7952_TYPES_HPP` for
-`inc/ads7952_types.hpp`, `MAX22200_SPI_INTERFACE_HPP`, `ADS7952_HPP` for `inc/ads7952.hpp`, `ADS7952_MOCK_ADS7952_HPP`
-for `tests/mock_ads7952.hpp`; a configured `<name>_version.h.in` guards as the `.h` it becomes. A guard never starts
-with an underscore and never holds a double underscore (reserved identifiers). No code uses `#pragma once`, any other
-`#pragma` or `_Pragma`: compiler options live in the build.
+come before the guard. The guard is the header's path below its include root in upper case, each part in snake case and
+`/` and `.` written `_`, with the repository's name (the chip for a driver, the CMake package for a library) in front
+unless the path already starts with it; a header outside an include root (tests, examples) uses its file name as the
+path. A driver's flat `inc/` gives `ADS7952_TYPES_HPP` for `inc/ads7952_types.hpp` and `ADS7952_HPP` for
+`inc/ads7952.hpp`; kb-core gives `KB_UTILS_STATUS_HPP` for `kb/utils/status.hpp` and `KB_HANDLERS_BINDINGS_PCAL9555_HPP`
+for `kb/handlers/bindings/pcal9555.hpp`; `tests/mock_ads7952.hpp` gives `ADS7952_MOCK_ADS7952_HPP`; a configured
+`<name>_version.h.in` guards as the `.h` it becomes. A guard never starts with an underscore and never holds a double
+underscore (reserved identifiers). No code uses `#pragma once`, any other `#pragma` or `_Pragma`: compiler options live
+in the build.
 
 *Why:* `#pragma once` is a compiler extension whose meaning depends on how the compiler identifies a file (links,
-copies, network mounts), and MISRA C++:2023 requires a standard include guard. A name derived from the file cannot
-collide with another repository's header, and a script can check it.
+copies, network mounts), and MISRA C++:2023 requires a standard include guard. A name derived from the include path is
+unique wherever the path is (two headers that could collide would also collide in `#include`), and a script can check
+it. For a flat driver `inc/` the path form and the older file-name form give the same name.
 
 *Verified by:*
 
-- `include-guards` (implemented): every header in inc/, src/, tests/ and examples/ has an #ifndef/#define/#endif guard
-  that wraps the whole file and is not a reserved name; in inc/ and src/ it is the KB-CPP-019 name; no #pragma or
+- `include-guards` (implemented): every header in inc/, include/, src/, tests/, examples/ and components/ has an
+  #ifndef/#define/#endif guard that wraps the whole file and is not a reserved name; below an include root (inc/,
+  include/, src/, or the first one inside components/) it is the KB-CPP-019 name, from the include path; no #pragma or
   \_Pragma anywhere in that code; guard names are unique
 
 *See also:* MISRA C++:2023 Rule 19.2.1; MISRA C++:2023 Rule 19.6.1; MISRA C++:2023 Rule 5.10.1 (reserved identifiers)
@@ -641,17 +643,19 @@ or `<chip>::detail`.
 
 **MUST** · driver, library, hal, firmware, template · since 1.0
 
-Drivers use `<chip>` and `<chip>::detail`; kb-core uses `kb` or `kb::<area>`; the shared HAL uses `kb::hal`; board code
-uses `<board>` and `<board>::bsp`; products use `<board>::app`. New kb-core API is C++ in `kb`; the legacy `os_*`
-functions and `kb_*_t` types keep their names, and no new names are added in those forms.
+Drivers use `<chip>` and `<chip>::detail`; kb-core uses `kb` or `kb::<part>` (`kb::rtos`, `kb::iface`,
+`kb::handlers::<chip>`, `kb::runtime`); an MCU port uses `kb::port::<family>`; a shared domain library uses
+`kb::<domain>`; a product HAL uses `<name>`, its parts `<name>::<area>` and its application API `<name>::hal`; a product
+uses `<name>::app`.
 
 *Verified by:*
 
 - `clang-tidy/readability-identifier-naming` (implemented): a clang-tidy check from config/.clang-tidy, run with the
   CMake compile database
-- review: New code is in its layer's namespace and adds no os\_\* function or kb\_\*\_t type.
+- review: New code is in its layer's namespace.
 
-*See also:* [ADR-0008](../adr/0008-naming.md); [ADR-0013](../adr/0013-kb-core-monorepo.md)
+*See also:* [ADR-0008](../adr/0008-naming.md); [ADR-0013](../adr/0013-kb-core-monorepo.md);
+[ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
 *Explained in:* [standards/naming-and-style.md](../standards/naming-and-style.md)
 
@@ -686,8 +690,9 @@ file.
 
 **MUST** · driver, library, hal, firmware, template · since 1.0 · enforced from 2027-03-01
 
-Every macro is `UPPER_CASE` and starts with its repository's prefix: `<CHIP>_` in a driver, `KB_` in kb-core, `KB_HAL_`
-in `kb-hal-common`, `CONFIG_` for Kconfig. Public headers define no generic macro such as `MIN`, `MAX` or `ARRAY_SIZE`.
+Every macro is `UPPER_CASE` and starts with its repository's prefix: `<CHIP>_` in a driver, `KB_` in kb-core,
+`KB_PORT_<FAMILY>_` in an MCU port, `KB_<DOMAIN>_` in a shared domain library, `<NAME>_` in a product HAL, `CONFIG_` for
+Kconfig. Public headers define no generic macro such as `MIN`, `MAX` or `ARRAY_SIZE`.
 
 *Why:* The macro namespace is global across every library linked into a firmware image; clang-tidy checks the case but
 not the prefix.
@@ -1139,18 +1144,22 @@ error getter may exist but never replaces the call's result.
 
 **MUST** · library · since 1.0
 
-A driver `Error` maps to `kb::Status` by the table on the errors page (for example `DeviceIdMismatch` to `NotFound`,
-`Crc` to `Bus`), done once by `ToStatus()` in the handler's adapter header; `kb_*_err_t` values map by their name
-pattern. `ALREADY_INITIALIZED` from an idempotent `Initialize` counts as success.
+A driver `Error` maps to `kb::Status` by the table on the errors page (`Bus` to `BusError`, `Crc` to `CrcMismatch`,
+`NotInitialized` to `NotReady`, `DeviceIdMismatch` to `DeviceIdMismatch`), done once by `ToStatus()` in the binding
+header. An identity a floating bus produces (all ones, all zeros) is `NoDevice`, not a mismatch. A port maps its SDK's
+codes to `kb::Status` once, in its boundary files, with the vendor code in `Detail()`.
+
+*Why:* Each mapping happens once, at the boundary, so a status means the same thing everywhere; a wrong part fitted is
+kept apart from both a missing part and a broken one.
 
 *Verified by:*
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 - review: Each ToStatus follows the mapping table on the errors page.
 
-*See also:* [ADR-0001](../adr/0001-error-model.md)
+*See also:* [ADR-0001](../adr/0001-error-model.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/errors.md](../standards/errors.md)
+*Explained in:* [standards/errors.md](../standards/errors.md#driver-error-to-kbstatus)
 
 ## KB-CPP-053: A mapping switch lists every enumerator and ends with default { #kb-cpp-053 }
 
@@ -1172,9 +1181,8 @@ warning although a default is present. `ToString()` returns a static string for 
 
 **MUST** · library, hal, firmware · since 1.0
 
-Callers decide on `kb::Status` alone; the `detail` field is for diagnostics and is never tested in an `if` or `switch`.
-Products map `Status` and `ManagerId` to their fault catalogue in one table and never inspect a driver `Error` or a
-`kb_*_err_t`.
+Callers decide on `kb::Status` alone; `Detail()` is for diagnostics and is never tested in an `if` or `switch`. Products
+map `kb::Status` plus the HAL's `Part` to their fault catalogue in one table and never inspect a driver `Error`.
 
 *Verified by:*
 
@@ -1185,7 +1193,7 @@ Products map `Status` and `ManagerId` to their fault catalogue in one table and 
 
 *See also:* [ADR-0001](../adr/0001-error-model.md)
 
-*Explained in:* [standards/errors.md](../standards/errors.md)
+*Explained in:* [standards/errors.md](../standards/errors.md#products)
 
 ## KB-CPP-055: Never log an error and return Ok { #kb-cpp-055 }
 
@@ -1256,14 +1264,16 @@ reads and clears, or reports, every fault latched before the start, so the fault
 **MUST** · driver, library, template · since 1.0
 
 `EnsureInitialized()` is the only public way to start a driver or handler; there is no public `Initialize()`. Once
-started it returns `Ok` with no I/O. Before it has succeeded, every call that needs the chip returns `NotInitialized`
-and sends nothing; no read or write calls `EnsureInitialized()` or starts the chip.
+started it returns `Ok` with no I/O. Before it has succeeded, every call that needs the chip returns `NotInitialized` (a
+handler: `NotReady`) and sends nothing; no read or write calls `EnsureInitialized()` or starts the chip. A handler's
+start runs its `constexpr` start-up plan; `StartStep()` runs one step so an owner never blocks.
 
 *Verified by:*
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 
-*See also:* [ADR-0002](../adr/0002-lifecycle.md); [ADR-0021](../adr/0021-one-start-up-entry-point.md)
+*See also:* [ADR-0002](../adr/0002-lifecycle.md); [ADR-0021](../adr/0021-one-start-up-entry-point.md);
+[ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
 *Explained in:* [standards/driver.md](../standards/driver.md)
 
@@ -1291,8 +1301,9 @@ uninitialised driver it returns `Ok`.
 
 **MUST** · library · since 1.0 · enforced from 2027-03-01
 
-A handler lives in `<Chip>Handler.h`/`.cpp` as class `kb::<Chip>Handler` in namespace `kb`; its bus adapter is
-`Hal<Bus><Chip>Comm`.
+A handler is one binding header `kb/handlers/bindings/<name>.hpp` in namespace `kb::handlers::<name>`, where `<name>` is
+the driver's `driver.yml` name. It defines `ToStatus`, `Port<Bus>`, `Config`, `Snapshot`, `Op`, `Command`, `Reply` and
+`Handler<Bus>` deriving from `HandlerCore`.
 
 *Verified by:*
 
@@ -1300,15 +1311,17 @@ A handler lives in `<Chip>Handler.h`/`.cpp` as class `kb::<Chip>Handler` in name
   rule; the parameter names it (global-scope, driver-virtual, handler-names, handler-lock-guard, base-nvi,
   base-tostatus, detail-branch, deadline-compare, isr-calls, bitfield-frames)
 
-*Explained in:* [standards/handler.md](../standards/handler.md)
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md)
+
+*Explained in:* [standards/handler.md](../standards/handler.md#files-and-names)
 
 ## KB-CPP-062: A handler keeps its driver in place and rebuilds it cleanly on a failed start { #kb-cpp-062 }
 
 **MUST** · library · since 1.0
 
 A handler stores its driver in a `std::optional` member, never through `new`, nothrow `new` or `make_unique`, and is
-neither copyable nor movable. `EnsureInitialized()` emplaces the driver and runs the driver's `EnsureInitialized()`; on
-failure it destroys the driver so the next call retries from scratch.
+neither copyable nor movable. The start-up plan emplaces the driver and runs it; on a failed start or `Deinitialize()`
+the driver is destroyed, and the next start begins at the first stage.
 
 *Verified by:*
 
@@ -1317,9 +1330,14 @@ failure it destroys the driver so the next call retries from scratch.
 
 *See also:* [ADR-0002](../adr/0002-lifecycle.md); [ADR-0004](../adr/0004-no-heap.md)
 
-*Explained in:* [standards/handler.md](../standards/handler.md)
+*Explained in:* [standards/handler.md](../standards/handler.md#construction-and-lifecycle)
 
 ## KB-CPP-063: Every public handler method holds the handler's mutex for its whole duration { #kb-cpp-063 }
+
+!!! note "Retired"
+
+    A handler core is single-threaded and holds no lock; shared access goes through the `Guarded` facade, owner access
+    through the owner pass (ADR-0023, kb-core ADR-0009). KB-CPP-132 replaces it. Replaced by KB-CPP-132.
 
 **MUST** · library · since 1.0
 
@@ -1333,7 +1351,7 @@ and holds it until it returns.
   base-tostatus, detail-branch, deadline-compare, isr-calls, bitfield-frames)
 - review: Every new public handler method starts with a MutexLockGuard on the handler mutex.
 
-*See also:* C++ Core Guidelines CP.20
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
 *Explained in:* [standards/handler.md](../standards/handler.md)
 
@@ -1341,20 +1359,26 @@ and holds it until it returns.
 
 **MUST** · library, hal · since 1.0
 
-Locks are taken in the order manager, handler, bus, and all are released before the call returns. A lock is never held
-across a long delay, a callback or a call into another handler.
+Locks are taken in the order handler, then bus (the `Guarded` facade's order), and all are released before the call
+returns. A manager calls handlers without holding a lock of its own. A lock is never held across a sleep, a callback or
+a call into another handler.
 
 *Why:* One global order makes deadlock impossible by construction.
 
 *Verified by:*
 
-- review: New lock acquisitions follow manager, handler, bus order and no lock is held across a callback.
+- review: New lock acquisitions follow handler, bus order and no lock is held across a callback.
 
 *See also:* SEI CERT C++ CON53-CPP; C++ Core Guidelines CP.22
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#locks)
 
 ## KB-CPP-065: Handlers lend their driver only through VisitDriver { #kb-cpp-065 }
+
+!!! note "Retired"
+
+    There is no `VisitDriver()`: a handler lends no driver, and a missing feature becomes a typed `Op` of the binding
+    (ADR-0023). KB-ARCH-019 replaces it. Replaced by KB-ARCH-019.
 
 **MUST** · library · since 1.0
 
@@ -1368,37 +1392,44 @@ handler's locks, returns `NotInitialized` without calling `fn` when uninitialise
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 - review: No VisitDriver callback stores the driver reference.
 
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md)
+
 *Explained in:* [standards/handler.md](../standards/handler.md)
 
-## KB-CPP-066: The bus adapter implements the driver's port with Base calls only { #kb-cpp-066 }
+## KB-CPP-066: The binding's port implements the driver's hooks over a kb::iface contract { #kb-cpp-066 }
 
 **MUST** · library · since 1.0
 
-A handler's adapter derives from the driver's port base and implements each hook with `Base*` calls, turning a
-`kb_*_err_t` failure into `false`. Its delay hooks call `kb::DelayUs`/`kb::DelayMs` and its `Log` hook forwards to the
-kb-core logger.
+A binding's `Port<Bus>` satisfies the driver's port concept over a `kb::iface` contract (`I2cBus`, `SpiDevice`, ...)
+through the CRTP hook base for its bus, turning a contract failure into the hook's `false`. Its delay hooks split at 1
+ms (busy-wait below, `kb::rtos::SleepFor` from 1 ms) and its log hook forwards to the `LogSink`.
 
 *Verified by:*
 
-- review: The adapter's hooks call only Base\*, kb::Delay\* and the kb-core logger.
+- review: The port's hooks call only the kb::iface contract, the hook base and the LogSink.
 
-*See also:* [ADR-0003](../adr/0003-crtp-ports.md)
+*See also:* [ADR-0003](../adr/0003-crtp-ports.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/handler.md](../standards/handler.md)
+*Explained in:* [standards/handler.md](../standards/handler.md#what-a-binding-holds)
 
-## KB-CPP-067: Every handler reports diagnostics with the common header first { #kb-cpp-067 }
+## KB-CPP-067: Every handler reports its health in a lock-free HealthRecord { #kb-cpp-067 }
 
 **MUST** · library · since 1.0
 
-Every handler has `GetDiagnostics()` returning a struct whose first member is `DiagnosticsHeader`, updated on every call
-and copied out under the handler's lock.
+Every handler keeps a `HealthRecord` (`Unknown`, `Starting`, `Ready`, `Degraded`, `Faulted`, `Recovering`) with its
+counters and the last failure's detail, updated on every call and read lock-free by any thread. Failures in a row past
+the fault threshold, or a fatal driver error, make it `Faulted`; recovery is `Recover()` and the plan again.
+
+*Why:* Presence and diagnostics are derived from health without touching a bus or taking a lock.
 
 *Verified by:*
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
-- review: The diagnostics struct starts with DiagnosticsHeader and is copied under the lock.
+- review: Health changes on the thresholds and is readable without a lock.
 
-*Explained in:* [standards/handler.md](../standards/handler.md)
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md)
+
+*Explained in:* [standards/handler.md](../standards/handler.md#construction-and-lifecycle)
 
 ## KB-CPP-068: Channel wrappers live in a fixed array created at start-up { #kb-cpp-068 }
 
@@ -1417,11 +1448,12 @@ through the handler's locked API. They are never `shared_ptr`s and never created
 
 ## KB-CPP-069: Each Base interface keeps its error list and a ToStatus mapping { #kb-cpp-069 }
 
-!!! note "Proposed"
+!!! note "Retired"
 
-    Warns until 2027-03-01, then fails CI.
+    There are no `Base*` interfaces or `kb_*_err_t` lists: contracts are concepts and return `kb::Status` or `kb::Result<T>`
+    directly (ADR-0023, ADR-0024).
 
-**MUST** · library · since 1.0 · enforced from 2027-03-01
+**MUST** · library · since 1.0
 
 Each `Base<Periph>.h` defines its `kb_<periph>_err_t` values with an X-macro list and a `ToStatus()` that maps every
 value to `kb::Status`.
@@ -1432,11 +1464,16 @@ value to `kb::Status`.
   rule; the parameter names it (global-scope, driver-virtual, handler-names, handler-lock-guard, base-nvi,
   base-tostatus, detail-branch, deadline-compare, isr-calls, bitfield-frames)
 
-*See also:* [ADR-0001](../adr/0001-error-model.md)
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); [ADR-0024](../adr/0024-no-virtual-functions.md)
 
 *Explained in:* [standards/library.md](../standards/library.md)
 
 ## KB-CPP-070: Base interfaces start idempotently and report missing features as Unsupported { #kb-cpp-070 }
+
+!!! note "Retired"
+
+    There are no `Base*` interfaces with their own `Initialize()`: ports are concrete types satisfying `kb::iface` concepts,
+    and an operation a port lacks returns `kb::Status::Unsupported` (ADR-0023, ADR-0024).
 
 **MUST** · library · since 1.0
 
@@ -1448,17 +1485,18 @@ code rather than failing silently.
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 
-*See also:* [ADR-0002](../adr/0002-lifecycle.md)
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); [ADR-0024](../adr/0024-no-virtual-functions.md)
 
 *Explained in:* [standards/library.md](../standards/library.md)
 
 ## KB-CPP-071: Base interfaces expose operations through non-virtual public functions { #kb-cpp-071 }
 
-!!! note "Proposed"
+!!! note "Retired"
 
-    Warns until 2027-03-01, then fails CI.
+    There are no `Base*` classes and no virtual functions (ADR-0024); a contract's checks live in the concept and its users.
+    Replaced by KB-ARCH-011.
 
-**SHOULD** · library · since 1.0 · enforced from 2027-03-01
+**SHOULD** · library · since 1.0
 
 A `Base*` class exposes its operations as non-virtual public functions that call protected virtual `*Impl()` functions;
 only capability queries (`IsPinAvailable`, `GetMaxPins`, `SupportsInterrupts`) are public virtual. Callers cannot set a
@@ -1471,6 +1509,8 @@ raw electrical level.
 - `ast-rules/base-nvi` (planned): a clang-query or libclang script over the compile database for one structural rule;
   the parameter names it (global-scope, driver-virtual, handler-names, handler-lock-guard, base-nvi, base-tostatus,
   detail-branch, deadline-compare, isr-calls, bitfield-frames)
+
+*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md)
 
 
 ## KB-CPP-072: Every overriding function says override { #kb-cpp-072 }
@@ -1493,22 +1533,24 @@ and not repeated as `virtual`.
 **SHOULD** · library, hal, firmware · since 1.0
 
 A CRTP driver is never stored or passed as `void*`. Code that needs to treat different drivers alike goes through a
-`Base*` interface or a template.
+template on a concept, or a type-erased `*Ref` at a cold boundary.
 
 *Verified by:*
 
 - review: No driver object is held as void\*.
+
+*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md)
 
 
 ## KB-CPP-074: Dispatch is chosen by measurement and changed incrementally { #kb-cpp-074 }
 
 **GUIDE** · library, hal, firmware · since 1.0
 
-Keep hot paths (tight loops, single call sites above 1 kHz) on templates rather than `Base*` calls, and move code to a
+Keep hot paths (tight loops, single call sites above 1 kHz) on templates rather than `*Ref` calls, and move code to a
 different dispatch only when a measurement shows the cost. Change dispatch step by step: add the new overload or
-interface, migrate callers, then delete the old one.
+contract, migrate callers, then delete the old one.
 
-*See also:* C++ Core Guidelines Per.6
+*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md)
 
 
 ## KB-CPP-075: RTOS objects are statically allocated { #kb-cpp-075 }
@@ -1530,7 +1572,7 @@ The RTOS backends create tasks, queues, mutexes and semaphores with the static-a
 *See also:* [ADR-0004](../adr/0004-no-heap.md); NASA/JPL Power of Ten Rule 3
 
 
-## KB-CPP-076: Above the bind, threads, locks and delays go through kb::rtos only { #kb-cpp-076 }
+## KB-CPP-076: Above the RTOS backends, threads, locks and delays go through kb::rtos only { #kb-cpp-076 }
 
 !!! note "Proposed"
 
@@ -1538,8 +1580,9 @@ The RTOS backends create tasks, queues, mutexes and semaphores with the static-a
 
 **MUST** · library, hal, firmware · since 1.0 · enforced from 2027-03-01
 
-Above the platform bind, code never calls `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay` or another raw RTOS function,
-and never uses `std::thread` or `std::mutex`. The only mutex is `kb::RtosMutex` with `MutexLockGuard`; no other mutex
+Outside the RTOS backends' boundary files, a port's boundary files, a HAL's `boards/<board>/` and a product's
+`platform/`, code never calls `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay`, `tx_thread_sleep` or another raw RTOS
+function, and never uses `std::thread` or `std::mutex`. Mutexes are `kb::rtos::Mutex` with `LockGuard`; no other mutex
 wrapper is written.
 
 *Why:* The same code then runs on the FreeRTOS, ThreadX and no-RTOS backends.
@@ -1549,7 +1592,7 @@ wrapper is written.
 - `forbidden-patterns/raw-rtos` (planned): a source scan for a construct the handbook bans; the parameter names the
   pattern set
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#who-may-call-the-rtos)
 
 ## KB-CPP-077: Code above kb::rtos builds and runs on every RTOS backend { #kb-cpp-077 }
 
@@ -1569,7 +1612,7 @@ that backend.
 
 *Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
 
-## KB-CPP-078: The only clock above the bind is kb::MonotonicUs { #kb-cpp-078 }
+## KB-CPP-078: The only clock is kb::rtos::Now() { #kb-cpp-078 }
 
 !!! note "Proposed"
 
@@ -1577,18 +1620,18 @@ that backend.
 
 **MUST** · library, hal, firmware · since 1.0 · enforced from 2027-03-01
 
-Above the bind, time is read only with `kb::MonotonicUs()` (64-bit, monotonic, safe in an ISR); never
-`esp_timer_get_time`, `xTaskGetTickCount`, `HAL_GetTick` or `std::chrono::steady_clock`. Waits that may exceed the tick
-counter's wrap (about 71 minutes) use it too.
+Outside a port and the RTOS backends, time is read only with `kb::rtos::Now()`, a `kb::Instant` of the 64-bit monotonic
+microsecond clock; never `esp_timer_get_time`, `xTaskGetTickCount`, `HAL_GetTick` or `std::chrono::steady_clock`.
+Durations are `kb::Microseconds` and `kb::Milliseconds`, and deadlines compare 64-bit instants.
 
 *Verified by:*
 
 - `forbidden-patterns/raw-clock` (planned): a source scan for a construct the handbook bans; the parameter names the
   pattern set
 
-*See also:* [ADR-0006](../adr/0006-freertos-1khz-tick.md)
+*See also:* [ADR-0006](../adr/0006-freertos-1khz-tick.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#one-clock)
 
 ## KB-CPP-079: Durations are unsigned integers with a unit, and deadlines compare by subtraction { #kb-cpp-079 }
 
@@ -1612,9 +1655,9 @@ Durations and timestamps are `uint32_t` or `uint64_t` with a unit suffix. A dead
 
 **MUST** · library · since 1.0
 
-A delay waits at least the time asked for. `os_delay_msec` rounds up to whole ticks and adds one; `kb::DelayUs`
-busy-waits on `kb::MonotonicUs()` below 1 ms and rounds 1000 us or more up to a millisecond delay; a delay of 0 returns
-at once or yields and never waits a tick.
+A wait lasts at least the time asked for. `kb::rtos::SleepFor()` converts to ticks rounding up and adds one; below 1 ms
+the `BusyWait` contract spins on the clock with no RTOS call, and the hook bases split a driver's delay the same way; a
+delay of 0 returns at once or yields and never waits a tick.
 
 *Why:* A datasheet wait that is one tick short works on the bench and fails in the field.
 
@@ -1624,7 +1667,7 @@ at once or yields and never waits a tick.
 
 *See also:* [ADR-0006](../adr/0006-freertos-1khz-tick.md)
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#waiting)
 
 ## KB-CPP-081: Ticks are converted from milliseconds, never written as raw counts { #kb-cpp-081 }
 
@@ -1675,8 +1718,9 @@ a chain of relative delays.
 
 **MUST** · driver, library, hal, firmware · since 1.0
 
-An interrupt handler never takes a mutex, waits or calls a function that may; it signals a task with `OsEventFlags` or a
-`SignalSemaphore` and returns. A manager or handler method that locks is never called from an ISR.
+An interrupt handler never takes a mutex, waits or calls a function that may, and never calls a manager or handler; it
+sets a flag or a `kb::rtos::EventFlags` bit, writes a cell or notifies a thread, and returns. A stage-1 stop cut is the
+one action an interrupt may take on an output.
 
 *Verified by:*
 
@@ -1687,15 +1731,15 @@ An interrupt handler never takes a mutex, waits or calls a function that may; it
 
 *See also:* SEI CERT C SIG31-C
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#owner-contexts)
 
 ## KB-CPP-085: Data shared between tasks has exactly one guard { #kb-cpp-085 }
 
 **MUST** · library, hal, firmware · since 1.0
 
-Data read and written by more than one task is protected by one `kb::RtosMutex`, passed through an `OsQueue`, or
-published with a `SeqlockSnapshot`. A plain counter or flag may instead be a lock-free `std::atomic` with its memory
-order stated.
+Data read and written by more than one thread is protected by one `kb::rtos::Mutex`, passed through a `kb::rtos::Queue`
+or a request ring, or published through a snapshot cell or seqlock. A plain counter or flag may instead be a lock-free
+`std::atomic` with its memory order stated; a cell shared between images holds plain words.
 
 *Verified by:*
 
@@ -1703,18 +1747,19 @@ order stated.
 
 *See also:* C++ Core Guidelines CP.2
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#owner-contexts)
 
 ## KB-CPP-086: Memory-mapped registers are accessed through volatile, only in the MCU port { #kb-cpp-086 }
 
 **MUST** · library, hal · since 1.0
 
-Only MCU port and bind code touches memory-mapped registers, through `volatile`-qualified accesses wrapped in a function
-that names the register. Drivers and code above the bind never touch MMIO.
+Only MCU port boundary files and a HAL's `boards/<board>/` touch memory-mapped registers, through `volatile`-qualified
+accesses wrapped in a function that names the register. Drivers, kb-core and code outside the board binding never touch
+MMIO.
 
 *Verified by:*
 
-- review: MMIO access is volatile, inside mcu/ or bsp\_bind/, and names its register.
+- review: MMIO access is volatile, inside a port or `boards/<board>/`, and names its register.
 
 *See also:* SEI CERT C EXP32-C (never access a volatile object through a non-volatile reference)
 
@@ -1781,39 +1826,53 @@ Application code delays through the OS abstraction and never calls a sleep or wa
 - review: No application code calls a CPU sleep primitive.
 
 
-## KB-CPP-091: Managers live in static storage owned by the board facade { #kb-cpp-091 }
+## KB-CPP-091: Managers are created by their domain's composition { #kb-cpp-091 }
 
 **MUST** · hal · since 1.0
 
-Managers are objects in static storage owned by the board facade, which is the only way to reach them; there are no
-per-manager singletons. Any allocation during `Initialize` is on the HAL's start-up allowlist.
+Managers are objects in static storage created by their domain's composition and passed by reference; there are no
+per-manager singletons and no `GetInstance()`. Any allocation during start-up is on the HAL's start-up allowlist; there
+is none after it.
+
+*Why:* Hidden construction order and hidden callers; a composition makes both visible in one place.
 
 *Verified by:*
 
 - `allocation-allowlist` (planned): a host run with malloc and operator new wrapped records every allocation; any
   outside start-up or not on the HAL's allowlist fails
-- review: New managers are facade members and add no GetInstance().
+- review: New managers are composition members and add no GetInstance().
 
-*See also:* [ADR-0004](../adr/0004-no-heap.md); [ADR-0005](../adr/0005-kb-hal-common.md)
+*See also:* [ADR-0004](../adr/0004-no-heap.md); [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*Explained in:* [standards/hal.md](../standards/hal.md#ownership)
 
-## KB-CPP-092: Managers are thread-safe and report failure state consistently { #kb-cpp-092 }
+## KB-CPP-092: Managers report effects as Outcome and parts through presence { #kb-cpp-092 }
 
 **MUST** · hal · since 1.0
 
-Every manager method either holds the manager's `kb::RtosMutex` or delegates to a thread-safe handler. Every fallible
-call returns `kb::Status`; the manager keeps the last non-`Ok` status for `GetLastError()` until `ClearLastError()`, and
-while a dependency has failed every call returns `DependencyNotReady`.
+A manager's mutators run only in its owner context and return `kb::Outcome`: `Done` only when the owner verified the
+effect in the call, `Pending{ticket}` when it is stored or forwarded, `Refused{status}` when nothing was done. Values
+are `kb::Reading<T>` with their quality. A part that cannot be used reports it through presence, derived from handler
+health, never through a last-error field.
+
+*Why:* A mailbox that reported work that never ran and frozen values that looked fresh were review defects; a result
+type that says who verified the effect, and a reading that carries its quality, make both impossible to miss.
 
 *Verified by:*
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
-- review: Each manager method is locked or delegates to a locked handler.
+- review: No `Done` for an unverified effect; no last-error field; presence derived from health.
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
+
+*Explained in:* [standards/hal.md](../standards/hal.md#results)
 
 ## KB-CPP-093: Diagnostics are collected through one facade call into a sink { #kb-cpp-093 }
+
+!!! note "Retired"
+
+    There is no facade and no diagnostics sink: health is a lock-free `HealthRecord` per handler and presence per part, read
+    without touching a bus (ADR-0022, ADR-0023). KB-CPP-067 replaces it. Replaced by KB-CPP-067.
 
 **MUST** · hal · since 1.0
 
@@ -1825,11 +1884,16 @@ diagnostics headers into the sink without logging. During start-up the facade gi
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 - review: New managers contribute to CollectDiagnostics and do not log from it.
 
-*See also:* [ADR-0005](../adr/0005-kb-hal-common.md)
+*See also:* [ADR-0005](../adr/0005-kb-hal-common.md); [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md)
 
 ## KB-CPP-094: The platform bind uses fixed verbs and fixed slots { #kb-cpp-094 }
+
+!!! note "Retired"
+
+    There is no platform bind with `Create*` verbs and slots: board facts come from the devicetree and `boards/<board>/`
+    creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it. Replaced by KB-ARCH-026.
 
 **MUST** · hal · since 1.0
 
@@ -1840,6 +1904,8 @@ idempotent per slot. Buses are slots numbered below `kMax*`, and the bind stores
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 - review: New bind functions use the Create/Destroy/Acquire verbs and slot limits.
+
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md)
 
@@ -1882,7 +1948,7 @@ never stored beyond the owner's lifetime. Getters return references to objects t
 
 A lock, critical section, chip select or other resource held for a scope is released by a guard object's destructor,
 never by a matching manual call on every path; guards delete their copy operations. Hardware is still acquired in
-`Initialize()`, not in a constructor (KB-CPP-057).
+`EnsureInitialized()`, not in a constructor (KB-CPP-057).
 
 *Verified by:*
 
@@ -2522,3 +2588,27 @@ failing chip.
 - review: A model test arms the chip with an unloaded channel and sees no load diagnostic and no fault output.
 
 *Explained in:* [standards/driver.md](../standards/driver.md#start-up)
+
+## KB-CPP-132: A handler core is single-threaded and reached only through its bus's facade { #kb-cpp-132 }
+
+**MUST** · library, hal · since 1.0
+
+A handler core (`HandlerCore`) holds no lock and is called from one thread at a time. Every mutating call takes a
+`ServiceKey`, which only the facades and the owner's service pass can make. Each bus declares its thread model in its
+type (`BusDomain<Bus, ThreadModel::Owner>` or `ThreadModel::Guarded`): on an owner bus the owner calls its handlers
+through `OwnerHeld` and other threads read `Latest()` and post `Request()`s; on a guarded bus every call takes the
+handler mutex, then the bus mutex, both with a bounded `TryLockFor`, and returns `Timeout` without sending when it
+cannot get both. A facade that does not match its bus, or a guarded chip with `kRequiresOwner = true`, does not compile.
+
+*Why:* One locking story per bus, visible in its type: an owner bus needs no lock on its real-time path, and a guarded
+bus never waits without bound. A mutex in every handler on top of an owner was a second locking model.
+
+*Verified by:*
+
+- `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
+- review: No core is reached without a ServiceKey; compile-fail tests cover a missing key, a mismatched facade and a
+  guarded owner-only chip.
+
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); C++ Core Guidelines CP.20
+
+*Explained in:* [standards/handler.md](../standards/handler.md#access)

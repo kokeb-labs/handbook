@@ -360,8 +360,8 @@ rules:
   - id: KB-AGT-022
     title: Before changing a public API, find and list its callers
     statement: >-
-      Before changing a public API the agent searches kb-core, `kb-hal-common` and the board HALs it can see for
-      callers, and lists them in the pull request with what each must change.
+      Before changing a public API the agent searches kb-core, its ports, the shared domain libraries and the HALs it
+      can see for callers, and lists them in the pull request with what each must change.
     level: should
     status: active
     since: "1.0"

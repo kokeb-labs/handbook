@@ -2,29 +2,32 @@
 
 How Kokeb Labs code is named, laid out and formatted. The naming rules are enforced by
 `readability-identifier-naming` in the org [`.clang-tidy`][cfg-clang-tidy], and formatting by the org
-[`.clang-format`][cfg-clang-format]. Decisions: [ADR-0008](../adr/0008-naming.md) and, for drivers,
-[ADR-0012](../adr/0012-unbranded-drivers.md).
+[`.clang-format`][cfg-clang-format]. Decisions: [ADR-0008](../adr/0008-naming.md),
+[ADR-0023](../adr/0023-standard-follows-kb-core.md) and, for drivers, [ADR-0012](../adr/0012-unbranded-drivers.md).
 
 ## Prefixes
 
 | Code | Namespace | Macros | Includes | CMake |
 | --- | --- | --- | --- | --- |
 | A chip driver (`driver-<chip>`) | `<chip>` | `<CHIP>_*`, Kconfig `CONFIG_<CHIP>_*` | `"<chip>.hpp"` | `find_package(<chip>)`, `<chip>::<chip>`, options `<CHIP>_*` |
-| kb-core | `kb` | `KB_*`, Kconfig `CONFIG_KB_*` | `"kb/..."` | `kb::utils`, `kb::rtos`, `kb::interfaces`, `kb::handlers`; options `KB_*` |
-| `kb-hal-common` | `kb::hal` | `KB_HAL_*` | `"kb/hal/..."` | `kb::hal` |
+| kb-core | `kb` | `KB_*`, Kconfig `CONFIG_KB_*` | `"kb/<part>/..."` | `kb::utils`, `kb::rtos`, `kb::dma`, `kb::interfaces`, `kb::handlers`, `kb::runtime`; options `KB_*` |
+| An MCU port (`port-<family>`) | `kb::port::<family>` | `KB_PORT_<FAMILY>_*` | `"kb/port/<family>/..."` | `kb::port_<family>` |
+| A shared domain library (`lib-<domain>`) | `kb::<domain>` | `KB_<DOMAIN>_*` | `"kb/<domain>/..."` | `kb::<domain>` |
+| A product HAL (`hal-<name>`) | `<name>`; the application API in `<name>::hal` | `<NAME>_*` | `"<name>/hal/..."`, `"<name>/<area>/..."` | `<name>_hal_api`, `<name>_hal_service` |
 
-A driver never carries the `kb` prefix or any other org prefix; the prefix belongs to kb-core and the shared HAL
-only.
+A driver never carries the `kb` prefix or any other org prefix; the prefix belongs to kb-core, its ports and the
+shared libraries only.
 
 ## Namespaces
 
 | Code | Namespace |
 | --- | --- |
 | A chip driver | `<chip>` (`pca9685`, `tmc9660`); internals in `<chip>::detail` |
-| kb-core | `kb`, or `kb::<area>` (`kb::can`) |
-| `kb-hal-common` | `kb::hal` |
-| A board HAL | `<board>`; the bind in `<board>::bsp` |
-| A product | `<board>::app` |
+| kb-core | `kb`, or `kb::<part>` (`kb::rtos`, `kb::iface`, `kb::handlers::<chip>`, `kb::runtime`) |
+| An MCU port | `kb::port::<family>` |
+| A shared domain library | `kb::<domain>` |
+| A product HAL | `<name>`, its parts in `<name>::<area>`; the application API in `<name>::hal` |
+| A product | `<name>::app` |
 
 Namespaces are lower case. `using namespace` is not allowed in headers. Anonymous namespaces are for `.cpp`-local
 helpers only.
@@ -33,18 +36,18 @@ helpers only.
 
 | Kind | Style | Examples |
 | --- | --- | --- |
-| Classes, structs, enums, unions, type aliases, concepts | `PascalCase` | `Zp100Handler`, `Config`, `I2cPort` |
+| Classes, structs, enums, unions, type aliases, concepts | `PascalCase` | `HandlerCore`, `Config`, `I2cBus` |
 | A chip driver class | the part number | `PCA9685`, `TMC9660` |
 | Template parameters | `PascalCase` | `Port`, `Derived`, `SpiType` |
 | Functions and public / protected methods | `PascalCase` | `Initialize()`, `ReadPressurePa()`, `SetDuty()` |
 | Private methods | `camelBack` | `writeReg()`, `selectBank()` |
 | Parameters and local variables | `snake_case` | `channel`, `timeout_ms` |
 | Public data members (struct fields) | `snake_case` | `config.ready_timeout_ms` |
-| Private and protected data members | `snake_case_` | `initialized_`, `bus_mutex_` |
+| Private and protected data members | `snake_case_` | `initialized_`, `config_` |
 | Constants (`constexpr`, `static const`, global `const`) | `kPascalCase` | `kNumChannels`, `kDefaultAddress` |
 | Enumerators | `PascalCase` | `Error::NotInitialized`, `Oversampling::X8` |
 | Macros | `UPPER_CASE`, prefixed with the repository or part | `PCA9685_VERSION_MAJOR`, `CONFIG_ZP100_ODR_HZ`, `KB_ENABLE_PCA9685` |
-| Files | as the main type: `PascalCase` in kb-core and HALs (`Zp100Handler.h`); `<chip>_<part>.hpp` in drivers | `pca9685_i2c_interface.hpp` |
+| Files | `snake_case`, named for what the file holds; `.hpp` headers, `.cpp` sources, `.ipp` included implementations | `handler_core.hpp`, `bindings/pcal9555.hpp`, `pca9685_i2c_interface.hpp` |
 
 Allowed exceptions, also allowed by the tidy config:
 
@@ -52,8 +55,6 @@ Allowed exceptions, also allowed by the tidy config:
   (`MODE1`, `PRE_SCALE`, `GEN_CFG1`), and for `GpioSignal::ACTIVE` / `INACTIVE`.
 - **Vocabulary-type members** `ok()`, `begin()`, `end()`, `size()`, `data()`, `empty()`, so `Result<T>` and
   containers read like the standard library.
-- **C-style APIs** kb-core keeps: the `os_*` functions in `kb::rtos` and the `kb_*_t` types in `kb::interfaces`.
-  New code does not add to them.
 - **Host test cases** named `test_<what>` in `tests/`.
 
 ## Verbs and units
@@ -78,24 +79,29 @@ Allowed exceptions, also allowed by the tidy config:
 
 ## Include roots and headers
 
-- One include root per kb-core part: `#include "kb/interfaces/BaseSpi.h"`, `#include "kb/rtos/RtosMutex.h"`,
-  `#include "kb/utils/Status.h"`. Drivers use their flat `inc/`: `#include "pca9685.hpp"`. Relative paths that
-  climb out of a repository or part (`"../../drivers/..."`) are not allowed.
+- One include root per kb-core part: `#include "kb/interfaces/spi.hpp"`, `#include "kb/rtos/mutex.hpp"`,
+  `#include "kb/utils/status.hpp"`. Drivers use their flat `inc/`: `#include "pca9685.hpp"`. A HAL's API:
+  `#include "<name>/hal/valves.hpp"`. Relative paths that climb out of a repository or part
+  (`"../../drivers/..."`) are not allowed.
 - Every header has an `#ifndef` include guard, never `#pragma once` (MISRA C++:2023 Rule 19.2.1). Only comments
-  come before `#ifndef GUARD` / `#define GUARD`, and `#endif` is the last line. The guard is
-  `<NAME>_<FILE_STEM>_<EXT>` in upper case: the repository's name (the chip, or the library's CMake package), the
-  file name without its extension in snake case, and the extension, with the name not repeated when the stem
-  already starts with it:
+  come before `#ifndef GUARD` / `#define GUARD`, and `#endif` is the last line. The guard is the header's path below
+  its include root in upper case, each part in snake case and `/` and `.` written `_`, with the repository's name
+  (the chip, or the library's CMake package) in front unless the path already starts with it. A header outside an
+  include root (tests, examples) uses its file name as the path. Deriving the name from the include path keeps it
+  unique wherever the header is used, and for a driver's flat `inc/` it is the chip-prefixed name drivers already
+  use:
 
-  | File | Guard |
+  | Header | Guard |
   | --- | --- |
   | `inc/ads7952.hpp` | `ADS7952_HPP` |
   | `inc/ads7952_types.hpp` | `ADS7952_TYPES_HPP` |
   | `inc/max22200_spi_interface.hpp` | `MAX22200_SPI_INTERFACE_HPP` |
   | `src/ads7952.ipp` | `ADS7952_IPP` |
   | `inc/ads7952_version.h.in` (configured) | `ADS7952_VERSION_H` |
+  | `kb/utils/status.hpp` (kb-core) | `KB_UTILS_STATUS_HPP` |
+  | `kb/handlers/bindings/pcal9555.hpp` (kb-core) | `KB_HANDLERS_BINDINGS_PCAL9555_HPP` |
+  | `<name>/hal/valves.hpp` (a HAL) | `<NAME>_HAL_VALVES_HPP` |
   | `tests/mock_ads7952.hpp` | `ADS7952_MOCK_ADS7952_HPP` |
-  | `inc/ring/MovingAverage.h` in `ring_buffer` | `RING_BUFFER_MOVING_AVERAGE_H` |
 
   No leading underscore and no double underscore: those names are reserved. No `#pragma` of any kind and no
   `_Pragma`; compiler options live in the build. `python checks/source_checks.py guard --repo . <path>` prints the
@@ -104,6 +110,23 @@ Allowed exceptions, also allowed by the tidy config:
 - Include order: the file's own header, then standard headers, then other repositories, then this repository;
   one blank line between groups. `clang-format` sorts within a group.
 - A header includes what it uses and compiles on its own.
+
+## Keep it simple
+
+Safety comes from few mechanisms that a reviewer can see, not from many clever ones.
+
+- **No mechanism without a named hazard.** A type, state or flag that exists for safety or concurrency names, in
+  its Doxygen comment, the hazard or review finding it closes. One that cannot is removed.
+- **Reuse before writing.** A mechanism kb-core already has (owner pass, start pipeline, liveness monitor, seqlock,
+  snapshot cell) is used, not written again.
+- **One way per need.** Crossing a context, reporting a result, starting a part and stopping an output each have
+  one mechanism; a second needs an ADR.
+- **Order you can read.** A fixed sequence (an owner step, a stop sequence) is written out where it runs, and a
+  test proves it; a helper type is not added only to enforce an order.
+- **Enums stay small.** A state or result value is added when code branches on it, not in advance.
+- **Extract on the second use.** Shared code moves to kb-core or a `lib-<domain>` when a second user exists.
+- **One exit.** Functions SHOULD follow kb-core's style: a result variable, no early return, no side effects in
+  conditions (kb-core ADR-0037, MISRA C++:2023 profile).
 
 ## Formatting
 

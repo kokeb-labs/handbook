@@ -388,9 +388,9 @@ should set `TX_TIMER_TICKS_PER_SECOND` to 1000.
 
 **MUST** · library · since 1.0 · enforced from 2027-03-01
 
-kb-core builds `kb::utils`, `kb::rtos`, `kb::interfaces` and `kb::handlers` as separate targets, each with one include
-root reached as `"kb/<part>/<Header>.h"`; no two parts install the same path. Each part is usable through
-`add_subdirectory()` and through its installed package.
+kb-core builds `kb::utils`, `kb::rtos`, `kb::dma`, `kb::interfaces`, `kb::handlers` and `kb::runtime` as separate
+targets, each with one include root reached as `"kb/<part>/<file>.hpp"`; no two parts install the same path. Each part
+is usable through `add_subdirectory()` and through its installed package (`find_package(kb COMPONENTS ...)`).
 
 *Verified by:*
 
@@ -399,9 +399,9 @@ root reached as `"kb/<part>/<Header>.h"`; no two parts install the same path. Ea
   single-toggles
 - `installed-header-collisions` (planned): the install trees of the kb-core packages contain no path twice
 
-*See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md)
+*See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/library.md](../standards/library.md)
+*Explained in:* [standards/library.md](../standards/library.md#parts)
 
 ## KB-BLD-021: Each build selects exactly one MCU family and one RTOS backend { #kb-bld-021 }
 

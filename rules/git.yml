@@ -491,8 +491,8 @@ rules:
   - id: KB-GIT-030
     title: Changes and releases travel up the stack one layer at a time
     statement: >-
-      A change across layers is one pull request per repository, merged bottom-up: ci-tools, drivers, kb-core,
-      kb-hal-common, board HALs, products. Each layer re-pins and releases before the one above it.
+      A change across layers is one pull request per repository, merged bottom-up: ci-tools, drivers, kb-core, MCU
+      ports, shared domain libraries, HALs, products. Each layer re-pins and releases before the one above it.
     level: should
     status: active
     since: "1.0"

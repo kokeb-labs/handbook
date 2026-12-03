@@ -4,17 +4,17 @@ prefix: KB-HW
 title: Hardware and porting
 intro: >-
   Porting the stack to an MCU family, bringing up a board, working with vendor-generated code, and what shipping
-  firmware must do on the hardware. The MCU port lives in kb-core's interfaces/mcu/<family>/; the board side is in
-  the board HAL's bind.
+  firmware must do on the hardware. The MCU port is its own project that satisfies kb-core's contracts; the board
+  side is the HAL's board tree and its boards/<board>/ binding.
 rules:
   # -- MCU ports -------------------------------------------------------------------------------------------------
   - id: KB-HW-001
-    title: Every MCU family implements the foundation interfaces
+    title: Every MCU port satisfies the foundation contracts
     statement: >-
-      Each real MCU family in `interfaces/mcu/<family>/` implements `BaseSpi`, `BaseI2c`, `BaseGpio`, `BaseAdc`,
-      `BaseNvs`, `BaseLogger`, `BaseTemperature` and `BasePeriodicTimer`. Other `Base*` interfaces are implemented
-      when the MCU has the hardware and a consumer needs it; there are no stubs, and enabling one the family lacks
-      fails at CMake configure time.
+      Each real MCU port satisfies the foundation contracts of `kb::iface` (the buses, pins, ADC, clock, busy-wait and
+      log sink the handlers and HALs need), each proved by a `static_assert` beside the type. Other contracts are
+      satisfied when the MCU has the hardware and a consumer needs them; there are no stubs, and enabling a driver the
+      family cannot serve fails at CMake configure time through the MCU gate.
     level: must
     status: proposed
     since: "1.0"
@@ -22,10 +22,10 @@ rules:
     applies: {profiles: [library]}
     verify: [{check: mcu-foundation-set}]
     rationale: >-
-      Every handler, manager and HAL then compiles on a new family without change. A stub that compiles but does
-      nothing turns a configuration mistake into a bench fault.
-    refs: [{adr: 14}]
-    page: standards/library.md#interfaces
+      Every handler and HAL then compiles on a new family without change. A stub that compiles but does nothing turns a
+      configuration mistake into a bench fault.
+    refs: [{adr: 14}, {adr: 23}]
+    page: "standards/library.md#mcu-ports"
     notes: Warns until 2027-03-01, then fails CI. The foundation set is new to the Kokeb standard.
     origin:
       - "inventory: A-MCU-02 (hf:process/mcu-porting.md:29-44), A-PRT-08 (hf:porting/README.md:62)"
@@ -35,8 +35,8 @@ rules:
   - id: KB-HW-002
     title: A port passes the conformance suite before it is done
     statement: >-
-      A new or changed MCU port passes the `Base*` conformance tests: on the host against a mocked vendor SDK where
-      the SDK allows, and as loopback tests on a board (SPI MOSI to MISO, UART TX to RX, GPIO pairs). After a port,
+      A new or changed MCU port passes the contract conformance tests: on the host against a mocked vendor SDK where the
+      SDK allows, and as loopback tests on a board (SPI MOSI to MISO, UART TX to RX, GPIO pairs). After a port,
       vendor-callback wiring, MCU-gated drivers and the family's build options are re-tested on the board.
     level: must
     status: proposed
@@ -46,7 +46,7 @@ rules:
     verify:
       - check: port-conformance
       - review: The pull request links the loopback run on a board, or is marked not verified on hardware.
-    page: checklists/new-board-hal.md
+    page: "standards/library.md#mcu-ports"
     notes: Warns until 2027-03-01, then fails CI.
     origin:
       - "hf:process/mcu-porting.md §11 (conformance tests)"
@@ -56,8 +56,9 @@ rules:
     title: The port owns vendor-callback bridging, one entry point per interrupt family
     statement: >-
       The family's port bridges vendor callbacks (`HAL_GPIO_EXTI_Callback`, DMA completion) to its objects through a
-      static dispatch table or a handle lookup, with one documented entry point per interrupt family. The bridge
-      takes no mutex; it sets an `OsEventFlags` bit or gives a `SignalSemaphore` and returns.
+      static dispatch table or a handle lookup, with one documented entry point per interrupt family. The bridge takes
+      no mutex and calls no manager or handler; it sets a `kb::rtos::EventFlags` bit, writes a cell or notifies the
+      owner thread, and returns.
     level: must
     status: active
     since: "1.0"
@@ -66,7 +67,7 @@ rules:
       - review: >-
           Each interrupt family has one entry point documented in the port header, and no code reached from it
           takes a mutex.
-    page: standards/threading-and-timing.md#one-lock
+    page: "standards/threading-and-timing.md#owner-contexts"
     origin:
       - "inventory: A-MCU-08 (hf:process/mcu-porting.md:127-157,340-344; hf:agents/mcu-porting.md:189)"
       - "hf:porting/stm32-cube-hal.md (EXTI into a locking manager; superseded)"
@@ -75,27 +76,27 @@ rules:
     title: Configure peripherals the way the vendor SDK expects
     statement: >-
       Where the vendor's culture is a configuration tool (STM32CubeMX, MCUXpresso), the port wraps the generated
-      handles; where the SDK has a full run-time API (ESP-IDF), the port configures the peripheral itself from a
-      spec. Either way the rest of the stack sees only the `Base*` interface.
+      handles; where the SDK has a full run-time API (ESP-IDF), the port configures the peripheral itself from a spec.
+      Either way the rest of the stack sees only the `kb::iface` contract.
     level: guide
     status: active
     since: "1.0"
     applies: {profiles: [library, hal]}
-    page: standards/library.md#interfaces
+    page: "standards/library.md#mcu-ports"
     origin: ["inventory: A-MCU-09 (hf:process/mcu-porting.md:161-191; hf:agents/mcu-porting.md:40-45)"]
 
   - id: KB-HW-005
     title: Clock speeds and bus settings come from configuration, not literals
     statement: >-
-      A port object takes clock speed, mode and pins from its constructor spec or the board config; it hard-codes
-      none of them.
+      A port object takes clock speed, mode and pins from its constructor spec, which the HAL's board binding fills from
+      the devicetree; it hard-codes none of them.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [library, hal]}
     verify:
-      - review: Bus clocks, modes and pins in the port come from the spec or the board config.
-    page: standards/hal.md#the-platform-bind
+      - review: Bus clocks, modes and pins in the port come from the spec, filled from the board tree.
+    page: "standards/hal.md#board-description"
     origin: ["inventory: A-AG2-65 (hf:agents/mcu-porting.md:188)"]
 
   - id: KB-HW-006
@@ -117,11 +118,11 @@ rules:
 
   # -- Board bring-up and vendor-generated code ------------------------------------------------------------------
   - id: KB-HW-007
-    title: A board HAL starts from a complete hardware picture
+    title: A HAL board starts from a complete hardware picture
     statement: >-
-      Before writing a board HAL, have the schematic and pin-out, the full chip list, the chosen MCU variant, and a
-      released driver and kb-core support for every chip and peripheral on the board. A missing peripheral goes into
-      kb-core first.
+      Before writing a HAL or a new board of one, have the schematic and pin-out, the full chip list, the chosen MCU
+      variant, the board's devicetree with the evidence of each safety fact, and a released driver, handler and port
+      support for every chip and peripheral on the board. A missing contract or handler goes into kb-core first.
     level: guide
     status: active
     since: "1.0"
@@ -237,7 +238,7 @@ rules:
   - id: KB-HW-015
     title: Firmware logs why it booted and what it is
     statement: >-
-      On every start the firmware logs the reset reason from the bind and its own version, release train and
+      On every start the firmware logs the reset reason from the board binding and its own version, release train and
       provenance header.
     level: should
     status: active
@@ -318,6 +319,6 @@ rules:
       - check: port-conformance
       - review: The MCU-specific items (DMA-capable memory, first frame after a clock change) are run on the bench.
     rationale: Observed on hardware, each of these host faults looked like a chip fault on the bench.
-    page: standards/hal.md#the-platform-bind
+    page: "standards/library.md#mcu-ports"
     notes: Warns until 2027-03-01, then fails CI. The buffer ownership half is KB-CPP-040 and KB-CPP-043.
     origin: ["gap: found by hardware testing of migrated drivers"]

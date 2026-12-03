@@ -382,8 +382,8 @@ obvious, in a comment or the description.
 
 **SHOULD** · driver, library, hal · since 1.0
 
-Before changing a public API the agent searches kb-core, `kb-hal-common` and the board HALs it can see for callers, and
-lists them in the pull request with what each must change.
+Before changing a public API the agent searches kb-core, its ports, the shared domain libraries and the HALs it can see
+for callers, and lists them in the pull request with what each must change.
 
 *Verified by:*
 

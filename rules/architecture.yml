@@ -4,16 +4,17 @@ prefix: KB-ARCH
 title: Architecture
 intro: >-
   How the stack is put together: which layer may depend on which, where chip-, MCU- and product-specific code
-  lives, and what drivers, kb-core, kb-hal-common, board HALs and products each own. The include tables are on
-  Layers; the per-layer pages under Standards hold the detail. Rules marked guide are design advice for review.
+  lives, and what drivers, kb-core, MCU ports, shared domain libraries, product HALs and products each own. The
+  include tables are on Layers; the per-layer pages under Standards hold the detail. Rules marked guide are design
+  advice for review.
 rules:
   # -- Layering ---------------------------------------------------------------------------------------------------
   - id: KB-ARCH-001
     title: Dependencies point down the stack only
     statement: >-
-      No layer includes, links or calls anything above it in the stack on Layers (product, board HAL with its bind,
-      kb-core handlers, interfaces, rtos, utils, drivers). Each file includes only what the Layers include table
-      allows for its folder.
+      No layer includes, links or calls anything above it in the stack on Layers (product, product HAL, shared domain
+      libraries, kb-core runtime, handlers, interfaces, rtos and dma, utils, drivers; MCU ports depend only on kb-core's
+      installed contracts). Each file includes only what the Layers include table allows for its folder.
     level: must
     status: active
     since: "1.0"
@@ -33,9 +34,9 @@ rules:
   - id: KB-ARCH-002
     title: A layer skip is a defect even when it works
     statement: >-
-      Code that reaches past the layer directly below it (a manager calling a driver through a handler's driver
-      pointer, an application calling an `Esp*` class or raw FreeRTOS, middleware including a handler) is fixed by
-      adding the missing call to the skipped layer, not by allowing the skip.
+      Code that reaches past the layer directly below it (a manager calling a driver around its handler, an application
+      calling a port or raw FreeRTOS, a library including a handler) is fixed by adding the missing call to the skipped
+      layer, not by allowing the skip.
     level: must
     status: active
     since: "1.0"
@@ -43,48 +44,51 @@ rules:
     verify:
       - check: hal-lint/driver-access
       - review: No call reaches past the layer below it; a missing feature is added to the skipped layer.
-    rationale: The skipped layer's lock, lifecycle and error mapping silently stop applying.
+    rationale: >-
+      The skipped layer's ownership, lifecycle and error mapping silently stop applying.
     page: standards/layers.md#layer-skips-are-defects
     origin: ["inventory: B-LAY-24 (kb:standards/layers.md:149-157; hf:process/handler-pattern.md:315-323)"]
 
   - id: KB-ARCH-003
     title: The submodule graph is acyclic and points down
     statement: >-
-      Submodules point only down the stack: a product pins its board HAL, a board HAL pins kb-hal-common and
-      kb-core, and kb-core pins drivers. No repository pins one above it or forms a cycle.
+      Submodules and pins point only down the stack: a product pins its HAL, a HAL pins kb-core, its MCU ports and any
+      `lib-<domain>`, and kb-core pins drivers. No repository pins one above it or forms a cycle, and no HAL pins
+      another HAL.
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [driver, library, hal, firmware]}
     verify: [{check: submodule-graph}]
-    refs: [{adr: 7}, {adr: 13}]
+    refs: [{adr: 7}, {adr: 13}, {adr: 22}]
     page: standards/layers.md#the-stack
     notes: Warns until 2027-03-01, then fails CI.
     origin: ["inventory: B-LAY-02 (kb:standards/layers.md:34; hf:agents/release-and-submodules.md:13-23)"]
 
   - id: KB-ARCH-004
-    title: "Inside kb-core: utils, then rtos, then interfaces, then handlers"
+    title: "Inside kb-core: utils, then rtos, then interfaces, then handlers, then runtime"
     statement: >-
-      kb-core's parts are the separate CMake targets `kb::utils`, `kb::rtos`, `kb::interfaces` and `kb::handlers`,
-      and each links only the targets before it in that order, so an upward include fails to build.
+      kb-core's parts are the separate CMake targets `kb::utils`, `kb::rtos`, `kb::dma`, `kb::interfaces`,
+      `kb::handlers` and `kb::runtime`. Each links only the parts below it (`utils` <- `rtos` <- `interfaces` <-
+      `handlers` <- `runtime`, with `dma` on `utils`), so an upward include fails to build.
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [library]}
     verify: [{check: layer-deps}]
-    refs: [{adr: 13}]
-    page: standards/library.md#every-part-of-kb-core
+    refs: [{adr: 13}, {adr: 23}]
+    page: "standards/library.md#parts"
     notes: Warns until 2027-03-01, then fails CI.
     origin: ["inventory: B-LAY-03 (kb:standards/layers.md:36; kb:standards/adr/0013-kb-core-monorepo.md:23)"]
 
   - id: KB-ARCH-005
-    title: Drivers and kb-core meet only in the handler adapter
+    title: Drivers and kb-core meet only in the handler binding
     statement: >-
-      A driver depends on nothing in kb-core or any other Kokeb Labs repository; `kb_core_min` in `driver.yml` is
-      its only mention of kb-core. kb-core's utils, rtos and interfaces never depend on a driver. The handler's
-      adapter, which implements the driver's port with `Base*` calls, is the one place they meet.
+      A driver depends on nothing in kb-core or any other Kokeb Labs repository; `kb_core_min` in `driver.yml` is its
+      only mention of kb-core. kb-core's utils, rtos and interfaces never depend on a driver. The handler binding, whose
+      `Port<Bus>` satisfies the driver's port concept over a `kb::iface` contract, is the one place they meet.
     level: must
     status: active
     since: "1.0"
@@ -96,7 +100,7 @@ rules:
     rationale: >-
       A driver must be usable and forkable without anything else from the org, and the core must not change when a
       chip is added.
-    refs: [{adr: 12}, {adr: 13}]
+    refs: [{adr: 12}, {adr: 13}, {adr: 23}]
     page: standards/layers.md#the-stack
     origin:
       - "inventory: B-LAY-05 (kb:standards/layers.md:41), B-LAY-06 (layers.md:42), B-DRV-71 (driver.md:355)"
@@ -138,8 +142,8 @@ rules:
   - id: KB-ARCH-008
     title: Only a chip's driver and handler know its registers
     statement: >-
-      A chip's register map, start-up sequence and quirks live in its driver and its handler only. Managers, HALs and
-      products use the handler's typed API or `VisitDriver()` and never name a register.
+      A chip's register map, start-up sequence and quirks live in its driver and its handler binding only. Managers,
+      HALs and products use the binding's typed operations and never name a register.
     level: must
     status: active
     since: "1.0"
@@ -153,18 +157,18 @@ rules:
   - id: KB-ARCH-009
     title: MCU-specific code lives only in the selected family's folders
     statement: >-
-      Code that knows an MCU family lives only in kb-core's `interfaces/mcu/<family>/`, a board HAL's
-      `bsp_bind/<family>/` and a product's `platform/`. The build compiles only the selected family's folders, and
-      every other folder compiles for every family and on the host.
+      Code that knows an MCU family lives only in that family's MCU port (`components/ports/<mcu>/`, later
+      `port-<family>`) and its boundary files, a HAL's `boards/<board>/` and a product's `platform/`. kb-core compiles
+      no MCU source; the build selects the port, and every other folder compiles for every family and on the host.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [driver, library, hal, firmware]}
     verify:
       - check: include-graph/mcu
-      - review: New MCU-specific code is in an `mcu/<family>/`, `bsp_bind/<family>/` or `platform/` folder.
+      - review: New MCU-specific code is in a port, a HAL's `boards/<board>/` or a product's `platform/`.
     rationale: KB-CPP-016 bans the platform macros that would let MCU code hide elsewhere; this rule says where it goes.
-    refs: [{adr: 14}]
+    refs: [{adr: 14}, {adr: 23}]
     page: standards/layers.md#mcu-specific-code
     origin:
       - "inventory: B-LAY-09 (kb:standards/layers.md:64,70; kb:standards/adr/0011-repository-root-layout.md)"
@@ -173,9 +177,10 @@ rules:
   - id: KB-ARCH-010
     title: Product-specific needs reach kb-core and drivers only as generic extension points
     statement: >-
-      Nothing in kb-core or a driver is specific to one product: no product macro, pin, channel choice, limit,
-      profile table or fault catalogue. A product need becomes a config mask, a table passed in as `std::span`, a
-      `Base*` backend interface or an injected logger, or it stays in the product's board HAL.
+      Nothing in kb-core, a driver or a `lib-<domain>` is specific to one product: no product macro, pin, channel
+      choice, limit, profile table or fault catalogue. A product need becomes a config mask, a table passed in as
+      `std::span`, a contract (concept) in `kb::iface` that the port or HAL satisfies, or a `LogSink` the HAL provides,
+      or it stays in the product's HAL.
     level: must
     status: active
     since: "1.0"
@@ -194,43 +199,47 @@ rules:
       - "inventory: B-PRD-06 (product.md:29), B-ERR-15 (errors.md:160), B-ADR-63 (adr/0014:28)"
 
   - id: KB-ARCH-011
-    title: Virtual functions only at the three run-time boundaries
+    title: No virtual functions; run-time choice by a type-erased Ref at a cold boundary
     statement: >-
-      Virtual functions appear only in kb-core's `Base*` peripheral interfaces, kb-hal-common's `ManagerBase`,
-      `FacadeBase` and their sink interfaces, and kb-core's `BaseThread` and `BaseThreadsManager`. Drivers, ports,
-      handlers and utilities have none; code above the bind holds a `Base*&`.
+      Drivers, MCU ports, kb-core, product HALs, shared domain libraries and templates declare no virtual function.
+      Contracts are concepts in `kb::iface`; shared behaviour that truly needs a base is a CRTP base listed with its
+      reason in the owning repository's decision record. A run-time choice uses a type-erased `*Ref` (context pointer
+      plus a constant table of functions, checked with `static_assert` against the concept), and only at a cold boundary
+      (a HAL's application API, a service tool, a choice made once at start-up), never inside an owner context's
+      real-time step.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [driver, library, hal, template]}
     verify:
       - check: forbidden-patterns/virtual-outside-interfaces
-      - review: A new virtual function is in one of the three boundaries of ADR-0016, nowhere else.
+      - review: No `virtual`; a new `*Ref` sits at a cold boundary, not on a real-time path.
     rationale: >-
-      Static dispatch keeps drivers and handlers inlined and checkable at compile time; the two run-time boundaries
-      are where the concrete type is not known until the board is built (the MCU object, the board's managers).
-    refs: [{adr: 16}, {adr: 3}, {adr: 5}]
+      Static dispatch keeps the path from the control loop through manager, handler and driver to the port inlined and
+      checked at compile time; the one indirect call a `*Ref` costs is visible where it is made. None of the three
+      virtual boundaries ADR-0016 allowed exists in the code any more.
+    refs: [{adr: 24}, {adr: 3}, {adr: 22}]
     page: standards/library.md#interfaces
     origin:
       - "inventory: B-LIB-18 (kb:standards/library.md:115; kb:standards/adr/0003-crtp-ports.md:22,27)"
       - "hf:process/architecture.md:156-161 (public pure virtuals; superseded)"
 
   - id: KB-ARCH-012
-    title: A peripheral only one MCU family has gets a Base* interface and a gate row
+    title: A peripheral only one MCU family has is a concept and a gate row
     statement: >-
-      A peripheral that only one family has (the ESP32 RMT) gets a `Base*` interface in `interfaces/base/` and an
-      implementation in that family's folder only. A driver that needs it stays platform-free, names the family and
-      peripheral in `driver.yml`, says it is MCU-bound in its README and Contract page, and becomes a row in the MCU
-      gate table.
+      A peripheral that only one family has (the ESP32 RMT) is still a contract (a concept in `kb::iface`), satisfied
+      only by that family's port. A driver that needs it stays platform-free, names the family and peripheral in
+      `driver.yml`, says it is MCU-bound in its README and Contract page, and becomes a row in kb-core's MCU gate table,
+      so enabling it for another MCU stops CMake at configure time.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [driver, library]}
     verify:
       - review: >-
-          The peripheral has a `Base*` interface, one family implementation, a `driver.yml` entry and an MCU gate
-          row; the driver's `inc/` and `src/` include no vendor SDK.
-    refs: [{adr: 14}, {adr: 7}]
+          The peripheral has a concept, one port implementation, a `driver.yml` entry and an MCU gate row; the
+          driver's `inc/` and `src/` include no vendor SDK.
+    refs: [{adr: 14}, {adr: 7}, {adr: 23}]
     page: standards/driver.md#mcu-bound-drivers
     origin: ["inventory: B-LIB-24 (kb:standards/library.md:127), B-DRV-84 (kb:standards/driver.md:386-397)"]
 
@@ -238,15 +247,15 @@ rules:
   - id: KB-ARCH-013
     title: A protocol client follows the driver contract except the chip rules
     statement: >-
-      A driver for a device reached over a protocol (a CANopen node) skips the chip-ID check, register model,
-      datasheet defaults and register mock, and follows the rest of the driver contract. Its `Initialize()` checks
-      the remote identity (device type, vendor ID).
+      A driver for a device reached over a protocol (a CANopen node) skips the chip-ID check, register model, datasheet
+      defaults and register mock, and follows the rest of the driver contract. Its `EnsureInitialized()` checks the
+      remote identity (device type, vendor ID).
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [driver]}
     verify:
-      - review: The client checks the remote identity in Initialize() and otherwise follows the driver contract.
+      - review: The client checks the remote identity in EnsureInitialized() and otherwise follows the driver contract.
     page: standards/driver.md#protocol-clients
     origin: ["inventory: B-DRV-85 (kb:standards/driver.md:401)"]
 
@@ -282,10 +291,11 @@ rules:
       - "hf:process/layered-architecture.md:151 (utils above interfaces; superseded)"
 
   - id: KB-ARCH-016
-    title: The kb-core logger is the one logging API above the bind
+    title: Logging goes through a LogSink the HAL provides
     statement: >-
-      Code above the bind logs only through the kb-core logger, whose sink the board HAL injects at start-up.
-      kb-core prints nothing on its own and carries no product's log format; drivers do not format log text.
+      Code above the MCU port logs only through the kb-core logger and a `LogSink` (a `kb::iface` contract) that the
+      HAL's board binding provides at start-up. kb-core prints nothing on its own and carries no product's log format;
+      drivers do not format log text.
     level: must
     status: active
     since: "1.0"
@@ -293,58 +303,67 @@ rules:
     verify:
       - check: forbidden-patterns/direct-logging
       - review: No `printf`, `ESP_LOG*` or vendor logging call above the bind; logging goes through the kb-core logger.
-    page: standards/library.md#handlers
+    page: "standards/library.md#interfaces"
     origin: ["inventory: B-LIB-25 (kb:standards/library.md:135; hf:standards/review-checklist.md:232)"]
 
   - id: KB-ARCH-017
-    title: Raw pin numbers appear only in the board's pin table and its bind
+    title: Raw pin numbers appear only in the board tree and the board binding
     statement: >-
-      The `pincfg` framework holds no board's pins. MCU pin numbers appear only in a board HAL's pin table under
-      `board/<board>/` and in its bind; managers and everything above use functional pin names.
+      MCU pin numbers appear only in a HAL's devicetree board description and the generated board header, and in
+      `boards/<board>/`, which creates the port objects. Managers and everything above use functional names from the
+      part table.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [library, hal, firmware]}
     verify:
       - check: forbidden-patterns/raw-pins
-      - review: No `GPIO_NUM_*` or literal pin number outside the board pin table and `bsp_bind/`.
-    page: standards/hal.md#board-config
+      - review: No `GPIO_NUM_*` or literal pin number outside the board tree and `boards/<board>/`.
+    page: "standards/hal.md#board-description"
     origin:
       - "inventory: B-LIB-32 (kb:standards/library.md:177)"
       - "hf:process/architecture.md:96-119 (functional pin names; generic part)"
 
   - id: KB-ARCH-018
-    title: Adapters are mechanical and build on the shared adapter bases
+    title: Bindings build their port on the shared hook bases
     statement: >-
-      A handler's adapter derives from the shared base in `handlers/common/` for its bus (`HalSpiCommBase`,
-      `HalI2cCommBase`, `HalUartCommBase`), which holds the bus reference, pin mapping and delay and log hooks, and
-      adds only what is chip-specific. Retry policy and other decisions live in the handler, not the adapter.
+      A binding's `Port<Bus>` derives from the CRTP hook base for its bus in `kb/handlers/common/` (`I2cHooks`,
+      `SpiHooks`, `UartHooks`, `AdcHooks`, `GpioHooks`), which implements failure recording, counters, the at-least
+      delay split and clock narrowing once, and adds only what is chip-specific. Retry policy and other decisions live
+      in the handler, not the port.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [library]}
     verify:
-      - review: The adapter uses the shared base for its bus and contains translation only.
-    page: standards/handler.md#the-adapter
+      - review: The binding's port uses the hook base for its bus and contains translation only.
+    rationale: >-
+      The hook bases hold four pieces of correctness-critical code that every binding would otherwise repeat.
+    page: "standards/handler.md#what-a-binding-holds"
     origin:
       - "inventory: B-HDL-19 (kb:standards/handler.md:126; hf:agents/handler-design.md:265)"
       - "inventory: A-DSP-11 (hf:process/dispatch-patterns.md:226-228; CS map in the adapter base per B)"
 
   - id: KB-ARCH-019
-    title: A driver feature reached through VisitDriver in two places becomes a typed method
+    title: A driver feature a HAL needs becomes a typed operation of the binding
     statement: >-
-      When the same driver feature is used through `VisitDriver()` in more than one place, the handler gains a typed
-      method for it.
+      A handler lends no driver: there is no `GetDriver()`, driver pointer or `VisitDriver()`. A driver feature the
+      binding does not offer becomes a new `Op` with its `Command` and `Reply` in the binding (a kb-core change); a HAL
+      never reaches past the handler.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [library]}
     verify:
-      - review: No driver feature is reached through VisitDriver() in two places without a typed handler method.
-    page: standards/handler.md#driver-access
+      - review: The binding gains an Op for the feature; no code outside the binding holds the driver.
+    rationale: >-
+      A driver reached around the handler skips its start plan, health and error mapping, and on an owner bus its
+      single-threaded core.
+    refs: [{adr: 23}]
+    page: "standards/handler.md#access"
     origin: ["inventory: B-HDL-14 (kb:standards/handler.md:111; hf:process/handler-pattern.md:305-311)"]
 
-  # -- Board HALs and kb-hal-common ------------------------------------------------------------------------------
+  # -- Product HALs and shared domain libraries ------------------------------------------------------------------
   - id: KB-ARCH-020
     title: A board HAL never copies kb-hal-common; shared managers move there
     statement: >-
@@ -352,47 +371,57 @@ rules:
       board HAL holds only its board config, pin table, bind and board-specific managers. A board HAL carries no
       copy of kb-hal-common code, and a manager two boards need moves to kb-hal-common.
     level: must
-    status: active
+    status: retired
     since: "1.0"
     applies: {profiles: [hal]}
     verify:
       - check: duplicate-code
       - review: The HAL adds no copy of a kb-hal-common class; a manager a second board needs is moved there.
     rationale: Copied managers drift; the review behind ADR-0005 found six near-copies.
-    refs: [{adr: 5}]
+    refs: [{adr: 5}, {adr: 22}]
+    replaced_by: KB-ARCH-045
     page: standards/hal.md#what-lives-where
+    notes: >-
+      kb-hal-common was never built; a HAL owns its managers and shares domain code through a `lib-<domain>` (ADR-0022).
+      KB-ARCH-045 replaces it.
     origin: ["inventory: B-HAL-01 (kb:standards/hal.md:10-12), B-HAL-03 (kb:standards/hal.md:17)"]
 
   - id: KB-ARCH-021
-    title: Common managers take board specifics as configuration and never name a board
+    title: Shared domain libraries take board specifics as configuration and never name a board
     statement: >-
-      The managers in kb-hal-common receive everything board-specific (channels, LEDs, NVS namespaces) as
-      configuration and contain no board or product name.
+      A `lib-<domain>` receives everything board- or product-specific (channels, roles, limits, settings keys) as
+      configuration or a table passed in, and contains no board or product name. It depends on kb-core only and ships
+      concepts, templates and host models, never base classes to inherit.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [hal, library]}
     verify:
       - check: forbidden-patterns/board-names
-      - review: No board or product name or board-specific constant in kb-hal-common.
-    refs: [{adr: 5}]
-    page: standards/hal.md#managers
+      - review: No board or product name or board-specific constant in a `lib-<domain>`.
+    rationale: >-
+      A shared library that knows one board is a copy of that board's HAL that the others must carry.
+    refs: [{adr: 22}]
+    page: "standards/library.md#shared-domain-libraries"
     origin: ["inventory: B-HAL-11 (kb:standards/hal.md:66; kb:standards/adr/0005-kb-hal-common.md:31)"]
 
   - id: KB-ARCH-022
-    title: One manager per board function, owning its handlers
+    title: One manager per product function, with one owner context
     statement: >-
-      A board HAL has one manager per board function; the manager owns that function's handlers and the `Base*`
-      objects the bind created for them. A new chip in an existing category, a board variant or a cross-category
-      feature extends an existing manager rather than adding one.
+      A HAL has one manager per product function. The manager is created by its domain's composition, passed by
+      reference (no singleton), names its owner context in its header, and reaches its handlers through the owner pass.
+      A new chip in an existing function, a board variant or a cross-function feature extends an existing manager rather
+      than adding one.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [hal]}
     verify:
-      - review: A new manager covers a board function no existing manager covers.
-    refs: [{adr: 5}]
-    page: standards/hal.md#managers
+      - review: A new manager covers a product function no existing manager covers, and names its owner context.
+    rationale: >-
+      Two writers on one manager or bus was a review blocker class; one owner needs no lock.
+    refs: [{adr: 22}]
+    page: "standards/hal.md#ownership"
     origin:
       - "inventory: B-HAL-05 (kb:standards/hal.md:54; hf:standards/review-checklist.md:57,197)"
       - "inventory: A-AG2-30 (hf:agents/manager-design.md:19-23)"
@@ -404,23 +433,30 @@ rules:
       The board facade derives from `FacadeBase` and passes its managers in a start-up order fixed at compile time.
       The order, and why, is on the HAL's Architecture page; managers do not start each other.
     level: must
-    status: active
+    status: retired
     since: "1.0"
     applies: {profiles: [hal]}
     verify:
       - review: The start order is a compile-time list passed to FacadeBase and matches the Architecture page.
-    refs: [{adr: 2}, {adr: 5}]
-    page: standards/hal.md#facade-and-start-up
+    refs: [{adr: 5}, {adr: 22}]
+    replaced_by: KB-ARCH-024
+    page: standards/hal.md#start-up-and-presence
+    notes: >-
+      There is no `FacadeBase` and no manager start order: start-up is a `constexpr` part table stepped by kb-core's
+      start runner (ADR-0022). KB-ARCH-024 states the start-up rule.
     origin:
       - "inventory: B-HAL-12 (kb:standards/hal.md:92; kb:standards/checklists/new-board-hal.md:21)"
       - "hf:process/hal-pattern.md (singleton EnsureInitialized sequence; superseded)"
 
   - id: KB-ARCH-024
-    title: Start-up fails closed and leaves every actuator safe
+    title: Only platform parts are fatal; every other part has a presence
     statement: >-
-      `Initialize()` stops at the first failing manager, deinitialises the ones already started in reverse order and
-      returns the failing manager and its status. Only managers the board can run without are optional, never
-      safety-relevant ones; after a failed start-up the product reports the fault and starts no control task.
+      A HAL's part table is `constexpr` and checked with `static_assert`. Only platform parts are fatal (clocks and
+      timebase, the channel region, watchdog arm, settings storage where needed, register-level stop lines); every other
+      part has a presence, is probed again with back-off after a failure, one probe step per owner step, and start-up
+      never blocks a context. The application reads which required parts are missing and refuses a mode that needs them.
+      Actuator safety does not depend on start order: hardware pulls, the stage-1 cut and authority hold whether or not
+      a part started.
     level: must
     status: active
     since: "1.0"
@@ -428,73 +464,78 @@ rules:
     verify:
       - check: hal-startup-test
       - review: >-
-          A host test injects a failure into each manager in turn and checks the reverse deinitialisation; no
-          safety-relevant manager is optional.
-    rationale: A half-started board with a live actuator and no supervising task is the dangerous case.
-    refs: [{adr: 2}]
-    page: standards/hal.md#facade-and-start-up
+          A host test fails and recovers each part in turn (with bus calls on re-probe) and checks that no
+          non-platform part stops start-up and that a mode with a missing part is refused.
+    rationale: >-
+      Stopping everything at the first failing part stops a product where continuing in a reduced mode is the safe
+      choice; safety that depends on start order breaks the day the order changes.
+    refs: [{adr: 22}]
+    page: "standards/hal.md#start-up-and-presence"
     origin:
       - "inventory: B-HAL-13 (kb:standards/hal.md:94-98; kb:standards/adr/0002-lifecycle.md:21), B-PRD-10"
       - "hf:porting/custom-board.md:313-315 (halt or restart on failure; superseded)"
 
   - id: KB-ARCH-025
-    title: The facade is the product's only way into the board
+    title: The mission API is the product's only way into the hardware
     statement: >-
-      The application uses only the HAL facade and its managers' public API, `kb::rtos` and the kb-core logger. The
-      facade exposes managers by reference and nothing below them.
+      The application uses only the HAL's mission API target (`<name>_hal_api`), `kb::utils` and `kb::rtos`. It includes
+      no `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, driver, port or raw RTOS header outside `platform/`, and a
+      ship build never links the HAL's service target.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [hal, firmware]}
     verify:
       - check: hal-lint/boundary
-      - review: The application reaches hardware only through the facade and its managers.
-    refs: [{adr: 5}]
+      - review: The application reaches hardware only through the HAL's mission API.
+    rationale: >-
+      The HAL is the only way to hardware, so ownership and the safe stop cannot be bypassed.
+    refs: [{adr: 22}]
     page: standards/product.md#what-the-application-uses
     origin:
       - "inventory: B-HAL-14 (kb:standards/hal.md:99), B-PRD-03 (kb:standards/product.md:25)"
       - "hf:process/hal-pattern.md:11-19 (<Board>::GetInstance() singleton; superseded)"
 
   - id: KB-ARCH-026
-    title: The bind is the only HAL code that names the MCU family
+    title: Only the board binding names the MCU family
     statement: >-
-      In a board HAL only `bsp_bind/<family>/` names MCU types. It implements the one bind interface declared in
-      kb-hal-common by creating kb-core's `interfaces/mcu/<family>/` objects; it never reimplements a peripheral,
-      and a peripheral kb-core lacks is added to kb-core first.
+      In a HAL only `boards/<board>/` names MCU types: it creates the MCU port objects and the handlers and may call
+      `native()`. It never reimplements a peripheral; a contract kb-core lacks is added to kb-core (a concept) and its
+      port first.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [hal]}
     verify:
       - check: hal-lint/boundary
-      - review: The bind creates kb-core MCU objects and contains no peripheral implementation of its own.
-    refs: [{adr: 5}, {adr: 14}]
-    page: standards/hal.md#the-platform-bind
+      - review: The board binding creates port objects and handlers and contains no peripheral implementation.
+    refs: [{adr: 14}, {adr: 22}]
+    page: "standards/hal.md#board-description"
     origin:
       - "inventory: B-HAL-17 (kb:standards/hal.md:105), B-HAL-20 (kb:standards/hal.md:148)"
       - "hf:process/manager-pattern.md:113-137 (managers create MCU objects; superseded)"
 
   # -- Products --------------------------------------------------------------------------------------------------
   - id: KB-ARCH-027
-    title: A board function the facade lacks is added to the HAL first
+    title: A board function the HAL's API lacks is added to the HAL first
     statement: >-
-      When the application needs a board function the facade does not offer (for example CAN), it is added to the
-      board HAL and then used; the application does not reach around the facade for it.
+      When the application needs a board function the HAL's mission API does not offer (for example CAN), it is added to
+      the HAL and then used; the application does not reach around the API for it.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [firmware, hal]}
     verify:
-      - review: New board access in the application goes through a facade or manager method.
+      - review: New board access in the application goes through the HAL's mission API.
     page: standards/product.md#what-the-application-uses
     origin: ["inventory: B-PRD-05 (kb:standards/product.md:28; hf:process/hal-pattern.md:299,303-323)"]
 
   - id: KB-ARCH-028
     title: Application logic lives in the application, not in platform/ or the HAL
     statement: >-
-      A product's `platform/` holds `app_main()`, partitions, OTA and the console. `app_main()` creates the facade,
-      initialises it, reports a failed start-up and starts the tasks. Behaviour (tasks, protocols, state machines,
-      faults) lives in the application, never in `platform/` or the board HAL.
+      A product's `platform/` holds `app_main()` (or the image's entry), partitions, OTA and the console. The entry
+      calls the HAL's entry for the image and then starts the application threads. Behaviour (threads, protocols, modes,
+      faults) lives in the application, never in `platform/` or the HAL.
     level: must
     status: active
     since: "1.0"
@@ -508,8 +549,9 @@ rules:
   - id: KB-ARCH-029
     title: Run-time faults follow the fault catalogue's reaction
     statement: >-
-      Detect bus and device faults, and react as the product's fault catalogue says (stop, derate, warn) rather
-      than ad hoc. Degraded operation is a designed reaction listed in the catalogue; start-up stays fail-closed.
+      Detect bus and device faults, and react as the product's fault catalogue says (stop, derate, warn) rather than ad
+      hoc. Degraded operation is a designed reaction listed in the catalogue; a mode whose required parts are missing is
+      refused, and a part that is not serving leaves its actuators in the hardware safe state.
     level: guide
     status: active
     since: "1.0"
@@ -536,9 +578,9 @@ rules:
   - id: KB-ARCH-031
     title: Only kb-core rtos includes RTOS headers; everything above uses kb::rtos
     statement: >-
-      Drivers, utils and pincfg use no RTOS. Only kb-core's `rtos/` backend folders include RTOS headers; handlers,
-      HALs and products use `kb::rtos` only, and only the bind and a product's `platform/` may call the SDK or RTOS
-      directly.
+      Drivers and kb-core's `utils` use no RTOS. Only kb-core's `rtos` backend boundary files include RTOS headers;
+      handlers, the runtime, HALs and products use `kb::rtos` only, and only a port's boundary files, a HAL's
+      `boards/<board>/` and a product's `platform/` may call the SDK or RTOS directly.
     level: must
     status: active
     since: "1.0"
@@ -546,7 +588,9 @@ rules:
     verify:
       - check: include-graph/rtos
       - check: forbidden-patterns/raw-rtos
-      - review: No raw RTOS call or header, `std::mutex` or `std::thread` above the bind.
+      - review: >-
+          No raw RTOS call or header, `std::mutex` or `std::thread` outside the boundary files, `boards/` and
+          `platform/`.
     refs: [{adr: 13}]
     page: standards/threading-and-timing.md#who-may-call-the-rtos
     origin:
@@ -554,46 +598,51 @@ rules:
       - "hf:standards/embedded-coding.md (std::mutex; superseded)"
 
   - id: KB-ARCH-032
-    title: Only the product or a HAL manager creates tasks
+    title: Only the product or a HAL composition creates threads
     statement: >-
-      Tasks are created through `kb::rtos` (`BaseThread`, `BaseThreadsManager`) by the product or a HAL manager,
-      never by a handler or a driver.
+      Threads are `kb::rtos::Thread<Derived, StackBytes>` objects created by the product or a HAL's composition, each in
+      the image's context table; never by a handler or a driver.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [driver, library, hal, firmware]}
     verify:
       - check: forbidden-patterns/task-creation
-      - review: No handler or driver creates a task.
-    page: standards/threading-and-timing.md#tasks
+      - review: No handler or driver creates a thread.
+    page: "standards/threading-and-timing.md#threads"
     origin: ["inventory: B-THR-21 (kb:standards/threading-and-timing.md:96; hf:agents/application-engineering.md)"]
 
   - id: KB-ARCH-033
     title: Core affinity is the product's decision
     statement: >-
-      Which core a task runs on is set in the product's task configuration header. HAL code does not assume a
-      dual-core MCU or pin work to a core.
+      Which core a thread runs on is set in `ThreadConfig::core` in the image's context table (the HAL's for owner and
+      safety contexts, the product's for application threads). Manager and handler code does not assume a dual-core MCU
+      or pin work to a core.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [hal, firmware]}
     verify:
-      - review: No core affinity is set or assumed outside the product's task configuration.
-    page: standards/threading-and-timing.md#tasks
+      - review: No core affinity is set or assumed outside the context tables.
+    page: "standards/threading-and-timing.md#threads"
     origin: ["inventory: B-THR-22 (kb:standards/threading-and-timing.md:100)"]
 
   - id: KB-ARCH-034
-    title: Handler callbacks run in the caller's task
+    title: State crosses threads only through kb-core channels
     statement: >-
-      A callback from a handler into the product runs in the task that made the call. A callback that must reach
-      another task posts to an `OsQueue` instead of doing that task's work.
+      State crosses threads only through a handler's `Latest()` snapshot, a `kb::runtime` snapshot cell, a request ring,
+      the safe line or an authority revoke. Interrupts never call managers or handlers; they set a flag, write a cell or
+      notify a thread. A callback never does another thread's work.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [library, hal, firmware]}
     verify:
-      - review: Callbacks that cross tasks post to a queue.
-    page: standards/threading-and-timing.md#what-crosses-tasks
+      - review: Cross-thread state uses a kb-core channel; no ISR calls a manager or handler.
+    rationale: >-
+      One way to cross contexts is one way to review; a callback that does another thread's work is a second writer.
+    refs: [{adr: 22}]
+    page: "standards/threading-and-timing.md#owner-contexts"
     origin: ["inventory: B-THR-25 (kb:standards/threading-and-timing.md:108)"]
 
   # -- kb-core composition ---------------------------------------------------------------------------------------
@@ -637,13 +686,13 @@ rules:
   - id: KB-ARCH-037
     title: Extend what exists before adding a new entity
     statement: >-
-      Before adding a handler, manager or interface, check whether an existing one should grow. A new chip gets a
-      handler; a new board function gets a manager; a new chip in an existing function does not.
+      Before adding a handler operation, manager or contract, check whether an existing one should grow. A new chip gets
+      a handler binding; a new product function gets a manager; a new chip in an existing function does not.
     level: guide
     status: active
     since: "1.0"
     applies: {profiles: [library, hal]}
-    page: standards/hal.md#managers
+    page: "standards/hal.md#adding-without-touching-what-exists"
     origin: ["inventory: A-AG1-12 (hf:agents/architecture-overview.md:63; one handler per chip per B)"]
 
   - id: KB-ARCH-038
@@ -663,13 +712,14 @@ rules:
   - id: KB-ARCH-039
     title: Real-time paths have bounded latency and named priorities
     statement: >-
-      Code on a real-time path has a known worst-case time, takes no unbounded wait, and runs at a priority named in
-      the product's task configuration. Resources it needs are reserved at start-up.
+      Code on a real-time path has a known worst-case time, takes no unbounded wait, does at most one bus transaction
+      per bus per step, and runs at a priority named in the image's context table. Resources it needs are reserved at
+      start-up.
     level: guide
     status: active
     since: "1.0"
     applies: {profiles: [hal, firmware]}
-    page: standards/threading-and-timing.md#tasks
+    page: "standards/threading-and-timing.md#owner-contexts"
     origin: ["inventory: A-ARC-26 (hf:process/architecture.md:603-607)"]
 
   - id: KB-ARCH-040
@@ -781,3 +831,125 @@ rules:
     page: standards/driver.md#replies-retries-and-resynchronisation
     notes: Warns until 2027-03-01, then fails CI.
     origin: ["gap: found by hardware testing of migrated drivers"]
+
+  # -- Product HALs on kb-core's runtime (ADR-0022) --------------------------------------------------------------
+  - id: KB-ARCH-045
+    title: Each HAL owns its managers; shared code has three homes
+    statement: >-
+      A product HAL (`hal-<name>` in `kokeb-labs`) owns its managers, part table and compositions; it inherits no
+      base class from another repository and copies no kb-core code. Mechanism with no domain meaning goes into
+      kb-core by a kb-core decision record; product-agnostic domain code that a second HAL needs goes into a
+      `lib-<domain>`; everything that names a board, a product role or a context stays in the HAL. No HAL depends on
+      another HAL.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [hal]}
+    verify:
+      - check: duplicate-code
+      - review: >-
+          The HAL adds no copy of kb-core code and no base class from another repository; code a second HAL needs is
+          moved to kb-core or a `lib-<domain>`.
+    rationale: >-
+      Copied mechanism drifts and base classes tie every HAL's release to one repository; three homes give each
+      piece of shared code one place and one test.
+    refs: [{adr: 22}]
+    page: standards/hal.md#what-lives-where
+    notes: Warns until 2027-03-01, then fails CI.
+    origin: ["kb:standards/adr/0022-product-hals-on-kb-core.md (decisions 1 and 2)"]
+
+  - id: KB-ARCH-046
+    title: One owner context per bus and per manager
+    statement: >-
+      Every bus, pin group, timer and DMA stream has one owner context, declared in the devicetree
+      (`kb,owner-context`) and in the HAL's context table. Only the owner calls a manager's mutators and reaches its
+      handlers, through the owner pass with no lock or queue. Other contexts use a snapshot reader, an intent cell, a
+      request ring, the safe line or an authority revoke, and code outside the owner never returns `Done`.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [hal, firmware]}
+    verify:
+      - check: hal-lint/ownership
+      - review: >-
+          Each manager names its owner context; no lock or `Guarded` facade in owner-context code; no `Done` from
+          outside the owner.
+    rationale: >-
+      Several threads writing one manager, and a mailbox that reported work that never ran, were review blockers;
+      one owner needs no lock, and only the owner can know an effect happened.
+    refs: [{adr: 22}]
+    page: standards/hal.md#ownership
+    notes: Warns until 2027-03-01, then fails CI.
+    origin: ["kb:standards/adr/0022-product-hals-on-kb-core.md (decision 3)"]
+
+  - id: KB-ARCH-047
+    title: Safe stop has two stages and nothing energises without authority
+    statement: >-
+      Stage 1 revokes authority and cuts every register-level stop line, from any context or an interrupt, with no
+      bus, lock or queue. Stage 2 drives each bus-backed output to safe in its owner context, one transaction per
+      step, retried until a read-back with proof read in the same transaction confirms it; zero without proof is
+      `Unconfirmed`. Nothing energises without a valid authority epoch, granted only by the owner on an explicit
+      request after a revoke.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [hal, firmware]}
+    verify:
+      - check: host-tests
+      - review: >-
+          Host tests show a stop with every ring full, a stuck-zero read-back reported `Unconfirmed`, stage 2
+          retried past its deadline, and no energise after a stop until re-grant.
+    rationale: >-
+      A safe stop that a full queue could refuse was a review blocker; a stop line cut with no bus works when the
+      bus does not, and a read-back without proof cannot tell off from dead.
+    refs: [{adr: 22}]
+    page: standards/hal.md#safe-stop
+    notes: Warns until 2027-03-01, then fails CI.
+    origin: ["kb:standards/adr/0022-product-hals-on-kb-core.md (decision 5)"]
+
+  - id: KB-ARCH-048
+    title: Hot paths bind at compile time
+    statement: >-
+      Inside an owner context the chain from the control loop through manager, handler and driver to the port is
+      templates on concepts, instantiated with concrete types by the HAL's composition: no virtual call, function
+      pointer, type erasure, lock or queue. `*Ref` values, `Guarded` facades, requests and queues sit only at cold
+      boundaries.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [library, hal, firmware]}
+    verify:
+      - review: >-
+          No `*Ref`, `Guarded`, `Request()` or queue on an owner context's real-time step; the hop table on Layers
+          names the cost of any cold-boundary hop added.
+    rationale: >-
+      The hops that cost are the ones that wait (mutexes, queues) and the ones that block inlining; a real-time path
+      as fast as the CRTP driver below it has neither.
+    refs: [{adr: 22}, {adr: 24}]
+    page: standards/layers.md#hot-paths
+    notes: Warns until 2027-03-01, then fails CI.
+    origin: ["kb:standards/adr/0022-product-hals-on-kb-core.md (decision 7)"]
+
+  - id: KB-ARCH-049
+    title: A HAL has a mission API target and a service target that a ship build refuses
+    statement: >-
+      A HAL exposes the application API as `<name>_hal_api` (concepts, `*Ref` values and observations, kb vocabulary
+      only) and bring-up and bench access as `<name>_hal_service`. A ship build refuses the service target twice: a
+      header `#error` and a configure-time link check.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [hal, firmware]}
+    verify:
+      - check: hal-lint/boundary
+      - review: A ship configuration that links the service target fails at compile and configure time.
+    rationale: Bench access that can reach a shipped product bypasses ownership and authority.
+    refs: [{adr: 22}]
+    page: standards/hal.md#repository
+    notes: Warns until 2027-03-01, then fails CI.
+    origin: ["kb:standards/adr/0022-product-hals-on-kb-core.md (decision 8)"]

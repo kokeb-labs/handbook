@@ -25,7 +25,7 @@ of restating it:
 # AGENTS.md
 
 <repo> is <one sentence>. It follows the Kokeb Labs engineering standard:
-https://github.com/kokeb-labs/.github/tree/main/standards (agents: standards/agents.md).
+https://kokeb-labs.github.io/handbook/ (agents: https://kokeb-labs.github.io/handbook/standards/agents/).
 
 ## Layout
 
@@ -42,8 +42,8 @@ kokeb-docs check && mkdocs build -f _config/mkdocs.yml --strict -d /tmp/site
 - Anything the standard does not cover, or a known deviation with its issue.
 ```
 
-The root of `kokeb-labs/.github` has an `AGENTS.md` that points here, so agents working on org files find the same
-rules.
+The root of `kokeb-labs/.github` has an `AGENTS.md` that points to this handbook, so agents working on org files
+find the same rules.
 
 ### Skills
 
@@ -123,8 +123,8 @@ A change is done when all of these hold, and not before:
 - A change that spans layers is one PR per repository, merged bottom-up, each pin bump its own PR
   ([release.md](release.md#how-a-change-reaches-a-product)).
 - Never edit code inside a submodule checkout of a parent repository; change the submodule's own repository.
-- Before changing a public API, find its callers in kb-core, `kb-hal-common` and the board HALs you can see, and
-  list them in the PR.
+- Before changing a public API, find its callers in kb-core, the `lib-<domain>` libraries and the HALs you can
+  see, and list them in the PR.
 - Never add product-specific code to kb-core or a driver to make one product work; propose a generic extension
   point instead ([layers.md](layers.md#product-specific-code)).
 
@@ -132,7 +132,8 @@ A change is done when all of these hold, and not before:
 
 - Agents cannot verify behaviour on a board. Say so in the PR, and give the bench steps.
 - Changes that can move a motor, energise a valve, change power sequencing, write OTP or flash firmware to a
-  peripheral get the `safety` label and a human review of that code path, even when CI is green.
+  peripheral, or that touch a stop path, an authority grant or a watchdog kick, get the `safety` label and a human
+  review of that code path, even when CI is green.
 - Destructive operations (firmware update, OTP, NVS erase) never get a default that triggers them.
 
 ### What to read first

@@ -22,8 +22,8 @@ documentation style guide of `ci-tools`; this page sets what is required.
 | --- | --- |
 | Driver | Home, Quickstart (starting with the host example), Installation (CMake first, then ESP-IDF), Platforms, Hardware, Architecture, **Contract**, API guide, API reference, Examples, Porting (with Editor setup), Configuration (if it has a `Config` or Kconfig), Testing and CI, Troubleshooting, Changelog, Figures |
 | Standalone library | Home, Quickstart (starting with the host example), Concepts, **Contract**, API guide (one page per utility for a collection), API reference, Integration, Platforms, Testing and CI, Changelog |
-| kb-core | Home, Quickstart, Architecture (the four parts and their direction), **Contract**, one section per part (utils, rtos, interfaces, handlers), Handler model, one page per handler, Build options and MCU gate, Release trains and compatibility, Threading, Host build, API reference, Testing, Changelog |
-| `kb-hal-common` and board HALs | Home with the board card, Quickstart, Hardware (block diagram, pin table, connectors, power), Architecture (managers, start-up order), **Contract**, one guide page per board function, API reference, Examples, Bring-up and troubleshooting, Changelog |
+| kb-core | Home, Quickstart, Architecture (the parts and their direction), **Contract**, one section per part (utils, rtos, dma, interfaces, handlers, runtime), Handler model, one page per handler, Build options and MCU gate, Release trains and compatibility, Threading, Host build, API reference, Testing, Changelog |
+| Product HALs | Home with the board card, Quickstart, Hardware (block diagram, pin table, connectors, power, stop lines), Architecture (contexts, parts, managers, safe stop), **Contract**, one guide page per board function, API reference, Examples, Bring-up and troubleshooting, Changelog |
 | Product | Home, Getting started, Architecture (tasks, data flow), Operation (modes, commands, configuration, the fault catalogue), Hardware (links the HAL site), Development, Troubleshooting, Changelog, ADRs |
 | CI and tools | Home, Quickstart, one page per workflow or script, Versioning, Migration guides, Changelog |
 

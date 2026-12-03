@@ -1,32 +1,28 @@
 # Checklist: new handler
 
-Copy this list into the PR that adds `kb-core/handlers/<chip>/`. [handler.md](../standards/handler.md) is the
-contract. The driver is released and pinned in kb-core first.
+Copy this list into the kb-core PR that adds a binding. [handler.md](../standards/handler.md) is the contract. The
+driver is released (or has an rc tag) and pinned in kb-core first.
 
 ```markdown
 ### Files and build
-- [ ] Driver submodule at `drivers/driver-<chip>/`, pinned to a release tag; entry in `catalog/compat.yml` from its `driver.yml`
-- [ ] `handlers/<chip>/<Chip>Handler.h/.cpp` with class `kb::<Chip>Handler`
-- [ ] Adapter `Hal<Bus><Chip>Comm` deriving from the driver's port base, using the shared adapter base from `handlers/common/`
-- [ ] `KB_ENABLE_<CHIP>` compiles the handler and links `<chip>::<chip>`; listed on the Build options page
-- [ ] MCU-bound driver: row in the MCU gate table in `cmake/kb_build_settings.cmake`, matching `catalog/compat.yml`
-- [ ] Includes only the driver, `kb/interfaces/Base*.h`, `kb/rtos/`, `kb/utils/` and `kb/handlers/common/`; no `#ifdef` for an MCU or product
+- [ ] Driver submodule at `components/drivers/driver-<chip>/`, pinned to a release or rc tag; row in `cmake/kb_drivers.cmake`; `catalog/compat.yml` regenerated
+- [ ] One binding header `components/lib/handlers/inc/kb/handlers/bindings/<name>.hpp`, namespace `kb::handlers::<name>`, include guard `KB_HANDLERS_BINDINGS_<NAME>_HPP`
+- [ ] `KB_ENABLE_<NAME>` builds it and links `<chip>::<chip>`; nothing in `handlers/common/` changed
+- [ ] MCU-bound driver: row in `cmake/kb_mcu_gates.cmake`, matching its `driver.yml`
+- [ ] Includes only the driver, `kb/interfaces/`, `kb/rtos/`, `kb/utils/`, `kb/handlers/common/`; no `#if` on an MCU, board or product; no virtual functions
 
-### Shape
-- [ ] Constructor stores references only: no I/O, no driver creation, no allocation; not copyable or movable
-- [ ] Driver stored in place (`std::optional<Driver>`); no `make_unique`, `new` or `shared_ptr`
-- [ ] `EnsureInitialized()` returns `kb::Result<void>`, retries cleanly after a failure
-- [ ] `Deinitialize()` and `IsInitialized()`
-- [ ] Own `RtosMutex` taken by every public method; optional bus mutex, taken after the handler mutex
-- [ ] Typed methods return `kb::Result<T>`; no driver result types, `esp_err_t` or `bool` for fallible calls
-- [ ] `ToStatus(<chip>::Error)` in the adapter header: every enumerator listed, no `default:`
-- [ ] `VisitDriver(fn)` returns `kb::Status`, refuses before init; no public `GetDriver()` or driver pointer
-- [ ] `GetDiagnostics()` returns a struct starting with `kb::DiagnosticsHeader`, updated on every call
-- [ ] Wrappers (if any) owned in fixed storage, created by `EnsureInitialized()`
-- [ ] Product choices come in through the handler config or a table passed in
+### Binding
+- [ ] `ToStatus(::<chip>::Error)`: every enumerator listed, ending with `default: break;` (KB-CPP-053), base set per errors.md
+- [ ] `Port<Bus>` over the bus's CRTP hook base, constrained by the `kb::iface` concept
+- [ ] `Config` (driver config, `HandlerConfig`, deadlines, address), `Snapshot`, `Op` / `Command` / `Reply` covering the driver's features
+- [ ] `Handler<Bus>` on `HandlerCore`: `kStartupPlan` (each stage kind once, in order), `kRequiresOwner`, `kBus`, the binding hooks
+- [ ] Constructor stores only: no I/O, no RTOS object, cannot fail; driver emplaced in place by the plan
+- [ ] App calls templated on the access, working through both `OwnerAccess` and `Guarded`
+- [ ] Actuator chip: a stop sequence and a read-back with `ReadBackProof`; the page's "Safe stop" section says which proof
+- [ ] Board and product values only through `Config`
 
 ### Tests and docs
-- [ ] Host test over fake `Base*` objects and the driver's mock, with `KB_RTOS=NONE` and `KB_MCU=HOST`: no I/O in the constructor, retry after failed init, bus failure maps to `Status::Bus`, `VisitDriver()` before init, diagnostics counts
-- [ ] Handler page in `kb-core/docs/handlers/`: API, chip-specific `Error` mapping, locking, diagnostics fields
+- [ ] Integration test in `tests/integration/<name>/` over the driver's chip model: no I/O in the constructor, failed start retried from the first stage, every bus failure mapped, `NotReady` before start, health thresholds, unproved stop read-back reported unconfirmed
+- [ ] Handler page `docs/handlers/<name>.md`: what it gives, thread model, start-up, health, error mapping, safe stop, example
 - [ ] kb-core `CHANGELOG.md` entry under `## [Unreleased]`
 ```

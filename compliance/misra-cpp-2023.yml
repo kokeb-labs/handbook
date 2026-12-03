@@ -1764,7 +1764,7 @@ guidelines:
     verification:
       - {by: clang-tidy, how: "fuchsia-virtual-inheritance"}
       - {by: codeql, how: "virtual-inheritance-not-allowed (pack 2.62.0; TV-CQL-RULE-13-1-1-01)"}
-    note: "Raised to required: no Kokeb design uses virtual bases (ADR-0016)."
+    note: "Raised to required: no Kokeb design uses virtual functions at all (ADR-0024)."
   - id: Rule 13.1.2
     kind: rule
     category: required

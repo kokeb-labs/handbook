@@ -17,7 +17,7 @@ What workflows may run and how they are written.
 | [KB-CI-010](#kb-ci-010) Every example builds in CI, and a platform arrives with its job | must | driver, library, hal, firmware, template | planned |
 | [KB-CI-011](#kb-ci-011) kb-core CI builds every part for every MCU family and for no MCU | must | library | planned |
 | [KB-CI-012](#kb-ci-012) Tables generated from compat.yml are never stale | must | library | planned |
-| [KB-CI-013](#kb-ci-013) Every board HAL runs the kb-hal-common lints | must | hal | planned |
+| [KB-CI-013](#kb-ci-013) Every HAL runs the HAL checks | must | hal | planned |
 | [KB-CI-014](#kb-ci-014) version\_lock.txt matches the submodule pins | must | hal, firmware | planned |
 | [KB-CI-015](#kb-ci-015) ESP-IDF builds run the declared IDF matrix, validated first | guide | driver, library, hal, firmware, template | review |
 | [KB-CI-016](#kb-ci-016) CI keeps the test and coverage reports as artifacts | should | driver, library, hal, firmware (high level and above) | planned |
@@ -219,25 +219,28 @@ fails.
 
 *Explained in:* [standards/library.md](../standards/library.md)
 
-## KB-CI-013: Every board HAL runs the kb-hal-common lints { #kb-ci-013 }
+## KB-CI-013: Every HAL runs the HAL checks { #kb-ci-013 }
 
 !!! note "Proposed"
 
-    Warns until 2027-03-01, then fails CI. The lints live only in kb-hal-common; there is no reusable workflow for board
-    HALs yet.
+    Warns until 2027-03-01, then fails CI. The checks ship with kb-core's tools; there is no reusable workflow for HALs yet.
 
 **MUST** · hal · since 1.0 · enforced from 2027-03-01
 
-Board HAL CI runs the boundary, driver-access, allocation and lock lints that kb-hal-common ships. An exception sits in
-the lint's allow-list with the issue that will remove it.
+HAL CI runs the include-boundary, ownership, allocation, table and board checks on the HAL page: the include checker
+with the HAL's zone file over the HAL and its product, no manager reference outside its composition and no lock or
+`Guarded` in owner-context code, no heap after start-up, the part table's `static_assert`s, and `kb dt check` with every
+finding fixed or covered by a deviation. An exception sits in the check's allow-list with the issue that will remove it.
+
+*Why:* A HAL holds the hot paths and the safe stop; each check catches a defect class a HAL review found.
 
 *Verified by:*
 
-- `hal-lints` (planned): the kb-hal-common boundary, driver-access, allocation and lock lints pass in the board HAL
+- `hal-lints` (planned): the HAL checks (include boundary, ownership, allocation, tables, kb dt check) pass in the HAL
 
-*See also:* [ADR-0005](../adr/0005-kb-hal-common.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*Explained in:* [standards/hal.md](../standards/hal.md#checks)
 
 ## KB-CI-014: version\_lock.txt matches the submodule pins { #kb-ci-014 }
 
@@ -247,8 +250,8 @@ the lint's allow-list with the issue that will remove it.
 
 **MUST** · hal, firmware · since 1.0 · enforced from 2027-03-01
 
-A board HAL or product lists each submodule in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails when a line
-does not match the pinned commit and its tag.
+A HAL or product lists each pinned repository in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails when a
+line does not match the pinned commit and its tag.
 
 *Verified by:*
 

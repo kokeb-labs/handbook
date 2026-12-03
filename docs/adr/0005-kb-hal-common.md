@@ -1,6 +1,6 @@
 # ADR-0005: A shared `kb-hal-common` repository
 
-- Status: Accepted
+- Status: Superseded by [ADR-0022](0022-product-hals-on-kb-core.md)
 - Date: 2026-11-03
 
 ## Context

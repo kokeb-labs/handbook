@@ -212,14 +212,14 @@ and the folders `.github/`, `.claude/`, `_config/`, `cmake/`, `docs/`, `examples
    | --- | --- | --- |
    | Chip driver | [`driver-template`](https://github.com/kokeb-labs/driver-template) | `tools/setup.py --kind driver` |
    | Standalone library | [`driver-template`](https://github.com/kokeb-labs/driver-template) | `tools/setup.py --kind library` |
-   | kb-core handler | `templates/handler/` in kb-core | its scaffold script, see kb-core `AGENTS.md` |
-   | Board HAL | `board-hal-template` (planned); until then the example in `kb-hal-common` | in the product's organization |
+   | kb-core handler | one binding header in kb-core | the [handler checklist](../checklists/new-handler.md) |
+   | Product HAL | `hal-template` (planned); until then a copy of the newest HAL | in `kokeb-labs`, private until a product ships |
 
 2. **Add the metadata** in `org/` by PR to `kokeb-labs/.github`; an owner applies it with the settings script.
 3. **Apply the settings**: merge settings, security, rulesets and labels, by the settings script.
 4. **Require the gate** once the first CI run has produced `CI gate / gate` ([The required check](#the-required-check)).
-5. **Wire it in**: for a driver, add it to kb-core as `drivers/driver-<chip>/`, pinned to its first release tag,
-   with its handler and its `catalog/compat.yml` entry ([handler checklist](../checklists/new-handler.md)).
+5. **Wire it in**: for a driver, add it to kb-core as `components/drivers/driver-<chip>/`, pinned to its first
+   release tag, with its handler and its `catalog/compat.yml` entry ([handler checklist](../checklists/new-handler.md)).
 
 Then follow the checklist for its kind in [`checklists/`](../checklists/new-driver.md).
 

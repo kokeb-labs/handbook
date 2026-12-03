@@ -1,6 +1,6 @@
 # ADR-0013: kb-core is one monorepo with four targets and one version
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-05
 
 ## Context

@@ -14,9 +14,9 @@ What every repository contains and declares.
 | [KB-REPO-007](#kb-repo-007) File names follow the layer's convention | should | driver, library, hal, template | planned |
 | [KB-REPO-008](#kb-repo-008) A standalone library starts from driver-template and keeps its layout | must | library | checked |
 | [KB-REPO-009](#kb-repo-009) kb-core keeps its monorepo layout | must | library | checked |
-| [KB-REPO-010](#kb-repo-010) A board HAL has the board HAL layout | must | hal | checked |
+| [KB-REPO-010](#kb-repo-010) A HAL has the HAL layout | must | hal | checked |
 | [KB-REPO-011](#kb-repo-011) A product has the product layout | must | firmware | checked |
-| [KB-REPO-012](#kb-repo-012) Board HALs and products live in the product's organisation | guide | hal, firmware | review |
+| [KB-REPO-012](#kb-repo-012) HALs live in kokeb-labs; products in their product's organisation | guide | hal, firmware | review |
 | [KB-REPO-013](#kb-repo-013) Each example platform stands alone, and sources have one home | should | driver, library, template | checked |
 | [KB-REPO-014](#kb-repo-014) No symlinks anywhere in a repository | must | all | planned |
 | [KB-REPO-015](#kb-repo-015) \_config/ holds the org's tool configs unchanged, and tools are pointed at it | must | driver, library, hal, firmware, template | planned |
@@ -24,7 +24,7 @@ What every repository contains and declares.
 | [KB-REPO-017](#kb-repo-017) No ESP-IDF wrapper component or idf\_component.yml unless the registry is chosen | should | driver, library, template | planned |
 | [KB-REPO-018](#kb-repo-018) Every driver declares itself in driver.yml | must | driver, template | checked |
 | [KB-REPO-019](#kb-repo-019) Third-party code keeps its own licence under third\_party/ | must | all | planned |
-| [KB-REPO-020](#kb-repo-020) Hardware is CERN-OHL-P-2.0; a product owner picks the board HAL licence | should | all | review |
+| [KB-REPO-020](#kb-repo-020) Hardware is CERN-OHL-P-2.0; a product owner picks the product's licence | should | all | review |
 | [KB-REPO-021](#kb-repo-021) CODEOWNERS gives every path a default owner | should | all | planned |
 | [KB-REPO-022](#kb-repo-022) Vulnerabilities are reported privately, as SECURITY.md says | must | all | planned |
 | [KB-REPO-023](#kb-repo-023) Issues use the org forms and labels | should | all | planned |
@@ -133,14 +133,14 @@ A driver keeps `inc/<chip>.hpp`, `inc/<chip>_<bus>_interface.hpp`, `inc/<chip>_t
 
 **SHOULD** · driver, library, hal, template · since 1.0 · enforced from 2027-03-01
 
-Driver files are `<chip>_<part>.hpp` and `.ipp`; kb-core and board HAL files are PascalCase `.h` and `.cpp` named for
-the class they hold; tests are `test_<subject>.cpp`.
+Driver files are `<chip>_<part>.hpp` and `.ipp`; kb-core, port, shared-library and HAL files are `snake_case` `.hpp` and
+`.cpp` named for what the file holds; tests are `test_<subject>.cpp`.
 
 *Verified by:*
 
 - `file-names` (planned): source and test file names match the pattern for the repository's kind
 
-*See also:* [ADR-0008](../adr/0008-naming.md)
+*See also:* [ADR-0008](../adr/0008-naming.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
 *Explained in:* [standards/naming-and-style.md](../standards/naming-and-style.md)
 
@@ -172,19 +172,20 @@ A library outside kb-core is generated with `driver-template --kind library` and
 
 **MUST** · library · since 1.0 · enforced from 2027-03-01
 
-kb-core holds `utils/`, `rtos/`, `interfaces/` (base, `mcu/<family>/`, host), `handlers/`, `drivers/` with one submodule
-per driver, `cmake/kb_build_settings.cmake` and `catalog/compat.yml`.
+kb-core holds `components/lib/<part>/` (`utils`, `rtos`, `dma`, `interfaces`, `handlers`, `runtime`),
+`components/ports/` (until each port moves to `port-<family>`), `components/drivers/` with one submodule per driver,
+`dts/`, `cmake/kb_build_settings.cmake` and `catalog/compat.yml`; paths are decided once in `tools/layout/paths.yml`.
 
 *Verified by:*
 
 - `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)
 
-*See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md)
+*See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/library.md](../standards/library.md)
+*Explained in:* [standards/library.md](../standards/library.md#kb-core)
 
-## KB-REPO-010: A board HAL has the board HAL layout { #kb-repo-010 }
+## KB-REPO-010: A HAL has the HAL layout { #kb-repo-010 }
 
 !!! note "Proposed"
 
@@ -192,18 +193,19 @@ per driver, `cmake/kb_build_settings.cmake` and `catalog/compat.yml`.
 
 **MUST** · hal · since 1.0 · enforced from 2027-03-01
 
-A board HAL has `lib/common` (kb-hal-common) and `lib/core` (kb-core) submodules, one `board/<board>/` folder of bus,
-chip and pin tables (data, not logic), a `bsp_bind/<family>/` per family plus `bsp_bind/host/`, and `_config/`. Its only
-root extras are `CMakePresets.json` and `version_lock.txt`.
+A product HAL has `api/<name>/hal/` (the mission API target), `service/` (the service target), `managers/`, `compose/`
+(part and context tables, one composition per domain), `boards/<board>/` (binding, image entries, board tree,
+`deviations.yml`), `host/` and `tests/`, and `_config/`. kb-core, its ports and any `lib-<domain>` are pinned to release
+or rc tags. Its only root extras are `CMakePresets.json` and `version_lock.txt`.
 
 *Verified by:*
 
 - `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)
 
-*See also:* [ADR-0005](../adr/0005-kb-hal-common.md); [ADR-0011](../adr/0011-repository-root-layout.md)
+*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*Explained in:* [standards/hal.md](../standards/hal.md#repository)
 
 ## KB-REPO-011: A product has the product layout { #kb-repo-011 }
 
@@ -225,20 +227,21 @@ A product holds `main/` (or `app/`), `platform/`, `hal/`, `version_lock.txt`, `s
 
 *Explained in:* [standards/product.md](../standards/product.md)
 
-## KB-REPO-012: Board HALs and products live in the product's organisation { #kb-repo-012 }
+## KB-REPO-012: HALs live in kokeb-labs; products in their product's organisation { #kb-repo-012 }
 
 **GUIDE** · hal, firmware · since 1.0
 
-kokeb-labs holds reusable code only. A board HAL or product lives in its product's organisation (HardFOC is one) and
-starts from the board HAL template.
+A product HAL lives in `kokeb-labs` as `hal-<name>`, private until a product ships, and starts as a copy of
+`hal-template` once it exists (a starting copy, never a dependency). A product repository lives in its product's
+organisation and pins its HAL.
 
 *Verified by:*
 
-- review: A new board HAL or product repository is created in the product organisation.
+- review: A new HAL is `hal-<name>` in kokeb-labs; a new product repository is in its product organisation.
 
-*See also:* [ADR-0005](../adr/0005-kb-hal-common.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*Explained in:* [standards/hal.md](../standards/hal.md#repository)
 
 ## KB-REPO-013: Each example platform stands alone, and sources have one home { #kb-repo-013 }
 
@@ -372,12 +375,12 @@ It is never mixed into the repository's own sources.
 
 *Explained in:* [standards/repo-governance.md](../standards/repo-governance.md)
 
-## KB-REPO-020: Hardware is CERN-OHL-P-2.0; a product owner picks the board HAL licence { #kb-repo-020 }
+## KB-REPO-020: Hardware is CERN-OHL-P-2.0; a product owner picks the product's licence { #kb-repo-020 }
 
 **SHOULD** · all · since 1.0
 
-Hardware designs are licensed CERN-OHL-P-2.0. A board HAL in a product organisation carries the licence its product
-owner chooses in LICENSE. No licence grants use of the Kokeb Labs name or logos.
+Hardware designs are licensed CERN-OHL-P-2.0. A product repository in a product organisation carries the licence its
+product owner chooses in LICENSE. No licence grants use of the Kokeb Labs name or logos.
 
 *Verified by:*
 
@@ -490,11 +493,11 @@ successor, and is then archived.
 
 **SHOULD** · hal, firmware · since 1.0
 
-Generated STM32CubeMX code is committed together with its `.ioc` project, so a reviewer can regenerate it and diff. Both
-sit under the family's `bsp_bind/<family>/`, not at the root.
+Generated STM32CubeMX code is committed together with its `.ioc` project, so a reviewer can regenerate it and diff. In a
+HAL both sit under `boards/<board>/`; in a port, in its boundary files; never at the root.
 
 *Verified by:*
 
 - review: The .ioc in the pull request regenerates exactly the generated code it carries.
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*Explained in:* [standards/hal.md](../standards/hal.md#repository)

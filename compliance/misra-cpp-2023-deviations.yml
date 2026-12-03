@@ -31,7 +31,7 @@ deviations:
       the same pull request.
     justification: >-
       ADR-0010 fixes C++20 for the whole stack. Concepts state each port's contract at compile time, which keeps
-      drivers free of virtual dispatch (ADR-0003, ADR-0016); std::span replaces pointer-and-length pairs and the
+      drivers free of virtual dispatch (ADR-0003, ADR-0024); std::span replaces pointer-and-length pairs and the
       pointer arithmetic MISRA restricts; designated initialisers make every Config field explicit; constexpr,
       consteval and static_assert move register and configuration checks to build time; <bit> and std::in_range
       give unsigned-only bit operations and checked narrowing. Each covered feature removes a class of defect the
@@ -81,7 +81,7 @@ deviations:
   - id: MD-CPP-003
     guideline: Rule 8.2.5
     scope: >-
-      Memory-mapped register access in MCU port and board bind code (`mcu/<family>/`, `bsp_bind/`), and nowhere
+      Memory-mapped register access in MCU port boundary files and a HAL's `boards/<board>/`, and nowhere
       else (KB-CPP-007, KB-CPP-086). Drivers, libraries and handlers comply.
     justification: >-
       A peripheral register is an object at a fixed address defined by the silicon; reaching it from C++ needs a

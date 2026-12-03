@@ -2,18 +2,18 @@
 # Hardware and porting
 
 Porting the stack to an MCU family, bringing up a board, working with vendor-generated code, and what shipping firmware
-must do on the hardware. The MCU port lives in kb-core's interfaces/mcu/&lt;family&gt;/; the board side is in the board
-HAL's bind.
+must do on the hardware. The MCU port is its own project that satisfies kb-core's contracts; the board side is the HAL's
+board tree and its boards/&lt;board&gt;/ binding.
 
 | Rule | Level | Applies to | Verified |
 | --- | --- | --- | --- |
-| [KB-HW-001](#kb-hw-001) Every MCU family implements the foundation interfaces | must | library | planned |
+| [KB-HW-001](#kb-hw-001) Every MCU port satisfies the foundation contracts | must | library | planned |
 | [KB-HW-002](#kb-hw-002) A port passes the conformance suite before it is done | must | library, hal | planned |
 | [KB-HW-003](#kb-hw-003) The port owns vendor-callback bridging, one entry point per interrupt family | must | library, hal | review |
 | [KB-HW-004](#kb-hw-004) Configure peripherals the way the vendor SDK expects | guide | library, hal | none |
 | [KB-HW-005](#kb-hw-005) Clock speeds and bus settings come from configuration, not literals | should | library, hal | review |
 | [KB-HW-006](#kb-hw-006) A port publishes its measured performance | should | library | review |
-| [KB-HW-007](#kb-hw-007) A board HAL starts from a complete hardware picture | guide | hal | none |
+| [KB-HW-007](#kb-hw-007) A HAL board starts from a complete hardware picture | guide | hal | none |
 | [KB-HW-008](#kb-hw-008) STM32 ports use CubeMX, the STM32 HAL, CMake and FreeRTOS by default | guide | library, hal | none |
 | [KB-HW-009](#kb-hw-009) Vendor-generated code is regenerable and never hand-edited outside its markers | must | hal, firmware | planned |
 | [KB-HW-010](#kb-hw-010) Heavily used buses use DMA, with a timed-out polled fallback | should | library, hal | review |
@@ -27,7 +27,7 @@ HAL's bind.
 | [KB-HW-018](#kb-hw-018) Control outputs reach their inactive level before they are enabled | must | driver, library, hal, firmware, template | planned |
 | [KB-HW-019](#kb-hw-019) Port conformance covers the shared-bus faults found on hardware | must | library, hal | planned |
 
-## KB-HW-001: Every MCU family implements the foundation interfaces { #kb-hw-001 }
+## KB-HW-001: Every MCU port satisfies the foundation contracts { #kb-hw-001 }
 
 !!! note "Proposed"
 
@@ -35,21 +35,22 @@ HAL's bind.
 
 **MUST** · library · since 1.0 · enforced from 2027-03-01
 
-Each real MCU family in `interfaces/mcu/<family>/` implements `BaseSpi`, `BaseI2c`, `BaseGpio`, `BaseAdc`, `BaseNvs`,
-`BaseLogger`, `BaseTemperature` and `BasePeriodicTimer`. Other `Base*` interfaces are implemented when the MCU has the
-hardware and a consumer needs it; there are no stubs, and enabling one the family lacks fails at CMake configure time.
+Each real MCU port satisfies the foundation contracts of `kb::iface` (the buses, pins, ADC, clock, busy-wait and log
+sink the handlers and HALs need), each proved by a `static_assert` beside the type. Other contracts are satisfied when
+the MCU has the hardware and a consumer needs them; there are no stubs, and enabling a driver the family cannot serve
+fails at CMake configure time through the MCU gate.
 
-*Why:* Every handler, manager and HAL then compiles on a new family without change. A stub that compiles but does
-nothing turns a configuration mistake into a bench fault.
+*Why:* Every handler and HAL then compiles on a new family without change. A stub that compiles but does nothing turns a
+configuration mistake into a bench fault.
 
 *Verified by:*
 
-- `mcu-foundation-set` (planned): each real family under interfaces/mcu/ implements the eight foundation Base\*
-  interfaces, and enabling an optional one the family lacks fails at CMake configure time
+- `mcu-foundation-set` (planned): each real MCU port satisfies the foundation kb::iface contracts (static\_assert per
+  type), and enabling an optional one the family lacks fails at CMake configure time
 
-*See also:* [ADR-0014](../adr/0014-three-kinds-of-specific.md)
+*See also:* [ADR-0014](../adr/0014-three-kinds-of-specific.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
-*Explained in:* [standards/library.md](../standards/library.md#interfaces)
+*Explained in:* [standards/library.md](../standards/library.md#mcu-ports)
 
 ## KB-HW-002: A port passes the conformance suite before it is done { #kb-hw-002 }
 
@@ -59,32 +60,33 @@ nothing turns a configuration mistake into a bench fault.
 
 **MUST** · library, hal · since 1.0 · enforced from 2027-03-01
 
-A new or changed MCU port passes the `Base*` conformance tests: on the host against a mocked vendor SDK where the SDK
+A new or changed MCU port passes the contract conformance tests: on the host against a mocked vendor SDK where the SDK
 allows, and as loopback tests on a board (SPI MOSI to MISO, UART TX to RX, GPIO pairs). After a port, vendor-callback
 wiring, MCU-gated drivers and the family's build options are re-tested on the board.
 
 *Verified by:*
 
-- `port-conformance` (planned): the Base\* conformance suite passes for the named MCU family, on the host against a
+- `port-conformance` (planned): the contract conformance suite passes for the named MCU port, on the host against a
   mocked SDK and, on a scheduled job with a board, as loopback tests
 - review: The pull request links the loopback run on a board, or is marked not verified on hardware.
 
-*Explained in:* [checklists/new-board-hal.md](../checklists/new-board-hal.md)
+*Explained in:* [standards/library.md](../standards/library.md#mcu-ports)
 
 ## KB-HW-003: The port owns vendor-callback bridging, one entry point per interrupt family { #kb-hw-003 }
 
 **MUST** · library, hal · since 1.0
 
 The family's port bridges vendor callbacks (`HAL_GPIO_EXTI_Callback`, DMA completion) to its objects through a static
-dispatch table or a handle lookup, with one documented entry point per interrupt family. The bridge takes no mutex; it
-sets an `OsEventFlags` bit or gives a `SignalSemaphore` and returns.
+dispatch table or a handle lookup, with one documented entry point per interrupt family. The bridge takes no mutex and
+calls no manager or handler; it sets a `kb::rtos::EventFlags` bit, writes a cell or notifies the owner thread, and
+returns.
 
 *Verified by:*
 
 - review: Each interrupt family has one entry point documented in the port header, and no code reached from it takes a
   mutex.
 
-*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#one-lock)
+*Explained in:* [standards/threading-and-timing.md](../standards/threading-and-timing.md#owner-contexts)
 
 ## KB-HW-004: Configure peripherals the way the vendor SDK expects { #kb-hw-004 }
 
@@ -92,22 +94,22 @@ sets an `OsEventFlags` bit or gives a `SignalSemaphore` and returns.
 
 Where the vendor's culture is a configuration tool (STM32CubeMX, MCUXpresso), the port wraps the generated handles;
 where the SDK has a full run-time API (ESP-IDF), the port configures the peripheral itself from a spec. Either way the
-rest of the stack sees only the `Base*` interface.
+rest of the stack sees only the `kb::iface` contract.
 
-*Explained in:* [standards/library.md](../standards/library.md#interfaces)
+*Explained in:* [standards/library.md](../standards/library.md#mcu-ports)
 
 ## KB-HW-005: Clock speeds and bus settings come from configuration, not literals { #kb-hw-005 }
 
 **SHOULD** · library, hal · since 1.0
 
-A port object takes clock speed, mode and pins from its constructor spec or the board config; it hard-codes none of
-them.
+A port object takes clock speed, mode and pins from its constructor spec, which the HAL's board binding fills from the
+devicetree; it hard-codes none of them.
 
 *Verified by:*
 
-- review: Bus clocks, modes and pins in the port come from the spec or the board config.
+- review: Bus clocks, modes and pins in the port come from the spec, filled from the board tree.
 
-*Explained in:* [standards/hal.md](../standards/hal.md#the-platform-bind)
+*Explained in:* [standards/hal.md](../standards/hal.md#board-description)
 
 ## KB-HW-006: A port publishes its measured performance { #kb-hw-006 }
 
@@ -122,12 +124,13 @@ path needs more.
 - review: The port's documentation has a measured timing table for the foundation operations.
 
 
-## KB-HW-007: A board HAL starts from a complete hardware picture { #kb-hw-007 }
+## KB-HW-007: A HAL board starts from a complete hardware picture { #kb-hw-007 }
 
 **GUIDE** · hal · since 1.0
 
-Before writing a board HAL, have the schematic and pin-out, the full chip list, the chosen MCU variant, and a released
-driver and kb-core support for every chip and peripheral on the board. A missing peripheral goes into kb-core first.
+Before writing a HAL or a new board of one, have the schematic and pin-out, the full chip list, the chosen MCU variant,
+the board's devicetree with the evidence of each safety fact, and a released driver, handler and port support for every
+chip and peripheral on the board. A missing contract or handler goes into kb-core first.
 
 *Explained in:* [checklists/new-board-hal.md](../checklists/new-board-hal.md)
 
@@ -245,8 +248,8 @@ itself. A product that signs its images verifies the signature before booting an
 
 **SHOULD** · firmware · since 1.0
 
-On every start the firmware logs the reset reason from the bind and its own version, release train and provenance
-header.
+On every start the firmware logs the reset reason from the board binding and its own version, release train and
+provenance header.
 
 *Verified by:*
 
@@ -296,7 +299,7 @@ first driver call.
 
 *Verified by:*
 
-- `port-conformance` (planned): the Base\* conformance suite passes for the named MCU family, on the host against a
+- `port-conformance` (planned): the contract conformance suite passes for the named MCU port, on the host against a
   mocked SDK and, on a scheduled job with a board, as loopback tests
 - review: Each port sets the output level before the direction; the Porting page lists every control pin with its idle
   level; on a real MCU the bench bring-up checks the pins at reset.
@@ -323,8 +326,8 @@ caller's stack or in a function-local static.
 
 *Verified by:*
 
-- `port-conformance` (planned): the Base\* conformance suite passes for the named MCU family, on the host against a
+- `port-conformance` (planned): the contract conformance suite passes for the named MCU port, on the host against a
   mocked SDK and, on a scheduled job with a board, as loopback tests
 - review: The MCU-specific items (DMA-capable memory, first frame after a clock change) are run on the bench.
 
-*Explained in:* [standards/hal.md](../standards/hal.md#the-platform-bind)
+*Explained in:* [standards/library.md](../standards/library.md#mcu-ports)

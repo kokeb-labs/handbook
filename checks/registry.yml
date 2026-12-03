@@ -120,9 +120,10 @@ checks:
   - id: include-guards
     status: implemented
     summary: >-
-      every header in inc/, src/, tests/ and examples/ has an #ifndef/#define/#endif guard that wraps the whole
-      file and is not a reserved name; in inc/ and src/ it is the KB-CPP-019 name; no #pragma or _Pragma anywhere
-      in that code; guard names are unique
+      every header in inc/, include/, src/, tests/, examples/ and components/ has an #ifndef/#define/#endif guard
+      that wraps the whole file and is not a reserved name; below an include root (inc/, include/, src/, or the
+      first one inside components/) it is the KB-CPP-019 name, from the include path; no #pragma or _Pragma
+      anywhere in that code; guard names are unique
     where: >-
       handbook checks/source_checks.py scan (selftest in handbook CI); run by driver-template's repository checks
       and by every repository made from the template
@@ -251,7 +252,9 @@ checks:
       base-tostatus, detail-branch, deadline-compare, isr-calls, bitfield-frames)
   - id: mcu-header-guards
     status: planned
-    summary: 'every header under interfaces/mcu/<family>/ starts with an #error guard on KB_MCU_<FAMILY>'
+    summary: >-
+      named only by retired KB-CPP-017: every header under interfaces/mcu/<family>/ starts with an #error guard on
+      KB_MCU_<FAMILY> (kb-core compiles no MCU source since ADR-0023)
   - id: driver-names
     status: planned
     summary: the driver's namespace, class, CMake target, macro prefix and Kconfig prefix all derive
@@ -392,7 +395,7 @@ checks:
   - id: submodule-graph
     status: planned
     summary: walking .gitmodules across the org's repositories finds no cycle and no submodule that
-      points up the stack (product -> board HAL -> kb-hal-common and kb-core -> drivers)
+      points up the stack (product -> HAL -> MCU ports, lib-<domain> and kb-core -> drivers)
   - id: kb-core-catalog
     status: planned
     summary: every drivers/driver-<chip> gitlink is the commit of a v* release tag, has a handlers/<chip>/
@@ -401,24 +404,24 @@ checks:
   - id: hal-lint
     status: planned
     parametric: true
-    summary: the kb-hal-common lints run in a board HAL's or product's CI; the parameter names the lint
-      (boundary, driver-access, allocation, lock)
+    summary: a HAL check runs in a HAL's or product's CI; the parameter names it (boundary, driver-access,
+      ownership, allocation, lock)
   - id: hal-startup-test
     status: planned
-    summary: a HAL host test with the host bind injects a failure into each manager in turn and checks
-      that start-up stops, deinitialises the started managers in reverse and reports the failing ManagerId
+    summary: a HAL host test over chip models fails and recovers each part in turn and checks that only
+      platform parts stop start-up, re-probes make bus calls, and a mode with a missing part is refused
   - id: duplicate-code
     status: planned
-    summary: jscpd finds no block in a board HAL that duplicates kb-hal-common code above the configured
-      threshold
+    summary: jscpd finds no block in a HAL that duplicates kb-core or another repository's code above the
+      configured threshold
   - id: mcu-foundation-set
     status: planned
-    summary: each real family under interfaces/mcu/ implements the eight foundation Base* interfaces,
+    summary: each real MCU port satisfies the foundation kb::iface contracts (static_assert per type),
       and enabling an optional one the family lacks fails at CMake configure time
   - id: port-conformance
     status: planned
     parametric: true
-    summary: the Base* conformance suite passes for the named MCU family, on the host against a mocked
+    summary: the contract conformance suite passes for the named MCU port, on the host against a mocked
       SDK and, on a scheduled job with a board, as loopback tests
   - id: cubemx-discipline
     status: planned
@@ -566,7 +569,7 @@ checks:
     summary: regenerating the tables derived from catalog/compat.yml leaves the tree unchanged
   - id: hal-lints
     status: planned
-    summary: the kb-hal-common boundary, driver-access, allocation and lock lints pass in the board
+    summary: the HAL checks (include boundary, ownership, allocation, tables, kb dt check) pass in the
       HAL
   - id: version-lock
     status: planned

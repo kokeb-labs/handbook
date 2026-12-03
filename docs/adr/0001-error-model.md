@@ -1,6 +1,6 @@
 # ADR-0001: Drivers keep their own error type; handlers map to `kb::Status`
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-03
 
 ## Context

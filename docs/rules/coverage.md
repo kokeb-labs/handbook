@@ -7,18 +7,18 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 | Area | Must rules | Checked | Planned | Review | Checked share |
 | --- | --- | --- | --- | --- | --- |
 | [Coding agents](agents.md) | 17 | 5 | 10 | 2 | 29% |
-| [Architecture](architecture.md) | 31 | 3 | 18 | 10 | 9% |
+| [Architecture](architecture.md) | 34 | 4 | 20 | 10 | 11% |
 | [Build and CMake](build.md) | 21 | 5 | 15 | 1 | 23% |
 | [C code](c.md) | 7 | 2 | 3 | 2 | 28% |
 | [CI and supply chain](ci.md) | 12 | 2 | 10 | 0 | 16% |
-| [C++ code](cpp.md) | 108 | 48 | 41 | 19 | 44% |
+| [C++ code](cpp.md) | 102 | 45 | 38 | 19 | 44% |
 | [C++20 profile](cpp20.md) | 40 | 32 | 8 | 0 | 80% |
 | [Documentation](docs.md) | 35 | 15 | 13 | 7 | 42% |
 | [Git, review and release](git.md) | 21 | 6 | 14 | 1 | 28% |
 | [Hardware and porting](hardware.md) | 9 | 0 | 8 | 1 | 0% |
 | [Repository](repo.md) | 16 | 12 | 4 | 0 | 75% |
 | [Testing](testing.md) | 21 | 8 | 11 | 2 | 38% |
-| **All** | 338 | 138 | 155 | 45 | 40% |
+| **All** | 335 | 136 | 154 | 45 | 40% |
 
 ## Checks still to build
 
@@ -76,8 +76,8 @@ is not built yet. *Review*: verified in review against the pull-request checklis
   to NO, WARN\_NO\_PARAMDOC to YES and the org mainpage, compared with the ci-tools baseline
 - `driver-names`: the driver's namespace, class, CMake target, macro prefix and Kconfig prefix all derive from the chip
   name in the repository name (driver-&lt;chip&gt;)
-- `duplicate-code`: jscpd finds no block in a board HAL that duplicates kb-hal-common code above the configured
-  threshold
+- `duplicate-code`: jscpd finds no block in a HAL that duplicates kb-core or another repository's code above the
+  configured threshold
 - `error-enum-values`: a compiled test asserts the enumerator values of an error enum against the table on the errors
   page; the parameter names the enum (driver, kb-status)
 - `error-paths-tested`: every error value the public API can return is asserted by at least one host test
@@ -90,11 +90,11 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 - `file-names`: source and test file names match the pattern for the repository's kind
 - `frozen-specs`: a pull request changes no specification file whose `frozen:` field is set
 - `fuzzing`: each parser's libFuzzer target runs on the host for a fixed time under ASan and UBSan without a finding
-- `hal-lint`: the kb-hal-common lints run in a board HAL's or product's CI; the parameter names the lint (boundary,
-  driver-access, allocation, lock)
-- `hal-lints`: the kb-hal-common boundary, driver-access, allocation and lock lints pass in the board HAL
-- `hal-startup-test`: a HAL host test with the host bind injects a failure into each manager in turn and checks that
-  start-up stops, deinitialises the started managers in reverse and reports the failing ManagerId
+- `hal-lint`: a HAL check runs in a HAL's or product's CI; the parameter names it (boundary, driver-access, ownership,
+  allocation, lock)
+- `hal-lints`: the HAL checks (include boundary, ownership, allocation, tables, kb dt check) pass in the HAL
+- `hal-startup-test`: a HAL host test over chip models fails and recovers each part in turn and checks that only
+  platform parts stop start-up, re-probes make bus calls, and a mode with a missing part is refused
 - `heading-skeleton`: a Markdown file's headings match a required skeleton in order (parameter: contract, readme, adr,
   hf-hal-readme, hf-board-spec, hf-protocol-spec)
 - `hf-spec-metadata`: each HardFOC specification starts with the metadata block (spec type, name, revision, status,
@@ -117,10 +117,10 @@ is not built yet. *Review*: verified in review against the pull-request checklis
   kb::handlers), read from the CMake file API, and each builds alone with KB\_MCU=NONE and KB\_MCU=HOST
 - `lighthouse`: Lighthouse scores of the built site meet the org budget for accessibility, performance, best practices
   and SEO (ru-mkdocs-publish runs Lighthouse; register it as implemented once its failing job is confirmed)
-- `mcu-foundation-set`: each real family under interfaces/mcu/ implements the eight foundation Base\* interfaces, and
+- `mcu-foundation-set`: each real MCU port satisfies the foundation kb::iface contracts (static\_assert per type), and
   enabling an optional one the family lacks fails at CMake configure time
-- `mcu-header-guards`: every header under interfaces/mcu/&lt;family&gt;/ starts with an #error guard on
-  KB\_MCU\_&lt;FAMILY&gt;
+- `mcu-header-guards`: named only by retired KB-CPP-017: every header under interfaces/mcu/&lt;family&gt;/ starts with
+  an #error guard on KB\_MCU\_&lt;FAMILY&gt; (kb-core compiles no MCU source since ADR-0023)
 - `mcu-matrix`: kb-core CI builds every target for each MCU family (STM32 with stub headers), KB\_MCU=HOST and NONE
 - `misra-checker`: a commercial MISRA C++:2023 / C:2025 checker run, mapped to the compliance matrix (safety level)
 - `model-virtual-clock`: a chip model for a driver whose port has DelayUs or DelayMs advances a virtual clock in those
@@ -138,7 +138,7 @@ is not built yet. *Review*: verified in review against the pull-request checklis
   catalog/compat.yml; warns on pull requests to main, fails on release/\* and tag pushes
 - `pin-table-lint`: a HardFOC pin table compiles in a host test that rejects names longer than 32 characters or starting
   with CORE\_, COMM\_, SYS\_ or INTERNAL\_
-- `port-conformance`: the Base\* conformance suite passes for the named MCU family, on the host against a mocked SDK
+- `port-conformance`: the contract conformance suite passes for the named MCU port, on the host against a mocked SDK
   and, on a scheduled job with a board, as loopback tests
 - `pr-body-dod`: the pull-request body has the definition-of-done checklist with every item ticked or marked not
   applicable with a reason, and the hardware line filled (verified, or not verified on hardware with bench steps)
@@ -183,7 +183,7 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 - `stack-usage`: the target build with -fstack-usage reports every task entry and ISR within the stack budget in the
   repository's budget file; unbounded (dynamic) frames fail
 - `submodule-graph`: walking .gitmodules across the org's repositories finds no cycle and no submodule that points up
-  the stack (product -&gt; board HAL -&gt; kb-hal-common and kb-core -&gt; drivers)
+  the stack (product -&gt; HAL -&gt; MCU ports, lib-&lt;domain&gt; and kb-core -&gt; drivers)
 - `test-naming`: host test sources are named test\_&lt;unit&gt;.cpp after an existing unit of the library
 - `test-presence`: every unit of the named kind has a test (handler: tests/host/test\_&lt;chip&gt;\_handler.cpp;
   public-function: each public function is called by a host test)

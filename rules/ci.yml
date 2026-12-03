@@ -199,27 +199,32 @@ rules:
     origin: ["inv:B-LIB-29, B-REL-32"]
 
   - id: KB-CI-013
-    title: Every board HAL runs the kb-hal-common lints
+    title: Every HAL runs the HAL checks
     statement: >-
-      Board HAL CI runs the boundary, driver-access, allocation and lock lints that kb-hal-common ships. An
-      exception sits in the lint's allow-list with the issue that will remove it.
+      HAL CI runs the include-boundary, ownership, allocation, table and board checks on the HAL page: the include
+      checker with the HAL's zone file over the HAL and its product, no manager reference outside its composition and no
+      lock or `Guarded` in owner-context code, no heap after start-up, the part table's `static_assert`s, and `kb dt
+      check` with every finding fixed or covered by a deviation. An exception sits in the check's allow-list with the
+      issue that will remove it.
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [hal]}
     verify: [{check: hal-lints}]
-    refs: [{adr: 5}]
-    page: standards/hal.md
+    rationale: >-
+      A HAL holds the hot paths and the safe stop; each check catches a defect class a HAL review found.
+    refs: [{adr: 22}]
+    page: "standards/hal.md#checks"
     notes: >-
-      Warns until 2027-03-01, then fails CI. The lints live only in kb-hal-common; there is no reusable workflow
-      for board HALs yet.
+      Warns until 2027-03-01, then fails CI. The checks ship with kb-core's tools; there is no reusable workflow for
+      HALs yet.
     origin: ["inv:B-HAL-25, B-CHK-46"]
 
   - id: KB-CI-014
     title: version_lock.txt matches the submodule pins
     statement: >-
-      A board HAL or product lists each submodule in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails
+      A HAL or product lists each pinned repository in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails
       when a line does not match the pinned commit and its tag.
     level: must
     status: proposed

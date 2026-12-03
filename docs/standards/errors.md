@@ -1,185 +1,165 @@
 # Errors
 
 One error model for the whole stack: drivers keep their own small `Error` enum, every layer above a driver speaks
-`kb::Status`, and the original code travels along as `detail`. Decision: [ADR-0001](../adr/0001-error-model.md).
+`kb::Status`, and the original code travels along as `Detail()`. Decisions: [ADR-0001](../adr/0001-error-model.md),
+[ADR-0023](../adr/0023-standard-follows-kb-core.md).
 
-## `kb::Status`
+## `kb::Status` and `kb::Result<T>`
+
+`kb/utils/status.hpp` and `kb/utils/result.hpp` in kb-core's `utils` part, which every other part already depends
+on. Drivers do not include them.
+
+| Value | Name | Meaning |
+| --- | --- | --- |
+| 0 | `Ok` | The call did what was asked; the only success |
+| 1 | `InvalidArgument` | An argument is outside what the call accepts; nothing was done |
+| 2 | `OutOfRange` | A value or index does not fit the destination |
+| 3 | `Timeout` | The bounded wait ended before the event |
+| 4 | `Busy` | The resource is held by someone else; try again |
+| 5 | `NotReady` | The object is not started, or not yet able to serve the call |
+| 6 | `NoDevice` | Nothing answered at the address (an I2C address NACK, a missing chip, a floating bus) |
+| 7 | `Nack` | The device refused a data byte |
+| 8 | `BusError` | The bus failed: arbitration lost, a stuck line, a framing or parity error |
+| 9 | `Overflow` | Data arrived faster than it was consumed, or a result does not fit |
+| 10 | `Full` | A fixed-capacity container or queue has no free slot |
+| 11 | `Empty` | A container or queue has nothing to take |
+| 12 | `Unsupported` | The port, backend or chip does not provide this operation |
+| 13 | `AlreadyStarted` | A start was asked of an object that is already started |
+| 14 | `CrcMismatch` | A received checksum does not match the data |
+| 15 | `Fault` | A failure no other value describes; `Detail()` holds the original code |
+| 16 | `NotPermitted` | The caller holds no valid permission for this effect (an authority epoch); added with the runtime, kb-core ADR-0037 |
+| 17 | `DeviceIdMismatch` | A device answered with a valid reply, but its identity is not the expected part (wrong variant, address strap or chip, another applet, counterfeit); `Detail()` holds the identity read |
 
 ```cpp
-namespace kb {
-
-enum class Status : uint8_t {
-  Ok = 0,
-  NotInitialized = 1,      // the object has not been (successfully) initialised
-  InvalidArgument = 2,     // a parameter is out of range; nothing was done
-  Busy = 3,                // the resource is in use; retrying later can succeed
-  Timeout = 4,             // a wait expired
-  Bus = 5,                 // a transfer failed: NACK, CRC, framing, arbitration, transport error
-  NotFound = 6,            // the device or resource is absent or answered with the wrong identity
-  Fault = 7,               // the device reported a fault, or a check of its state failed
-  Unsupported = 8,         // the operation is not available on this chip, board or build
-  DependencyNotReady = 9,  // something this call needs (a bus, a manager, a handler) failed to start
-  NoMemory = 10,           // a fixed-capacity pool or table is full
-  Unknown = 11,            // anything that maps to none of the above
-};
-
-[[nodiscard]] constexpr const char* ToString(Status status) noexcept;
-
-template <typename T>
-struct [[nodiscard]] Result {
-  T value{};
-  Status status{Status::Ok};
-  uint16_t detail{0};  // the originating layer's own code (driver Error, kb_*_err_t, manager code); 0 if none
-  [[nodiscard]] constexpr bool ok() const noexcept { return status == Status::Ok; }
-  constexpr explicit operator bool() const noexcept { return ok(); }
-};
-
-template <>
-struct [[nodiscard]] Result<void> {
-  Status status{Status::Ok};
-  uint16_t detail{0};
-  [[nodiscard]] constexpr bool ok() const noexcept { return status == Status::Ok; }
-  constexpr explicit operator bool() const noexcept { return ok(); }
-};
-
-} // namespace kb
+kb::Result<uint16_t> r = kb::handlers::pcal9555::ReadInputs(io, kb::Milliseconds{5U});
+if (r.IsOk()) {
+  Use(r.Value());
+} else {
+  Report(r.Error(), r.Detail());  // Error() is the kb::Status, Detail() the driver's code
+}
 ```
-
-`kb::Status` and `kb::Result<T>` live in `kb/utils/Status.h` in kb-core's `utils/general`, a header with no
-dependencies, because `utils` is the lowest part of kb-core and every other part already depends on it. Drivers
-do not include it.
 
 Rules:
 
-- New codes are added only by changing this page and the header together. Values are never renumbered.
-- `detail` is diagnostic. Code MUST NOT branch on `detail`; it branches on `status`.
-- A `Result` that is ignored is a compiler warning (`[[nodiscard]]`), which CI turns into an error.
-- `ToString()` returns a static string for every value.
+- `Result<T>` has `Success(value)`, `Failure(status, detail)`, `IsOk()`, `Value()`, `ValueOr()`, `Error()` and
+  `Detail()`. A default `Result` is a `NotReady` failure and `Failure(Ok)` becomes `Fault`, so nothing reads as a
+  success by accident.
+- New values are added only by changing kb-core's header and this page together. Values are never renumbered.
+- `Detail()` is diagnostic. Code MUST NOT branch on it; it branches on `Error()`.
+- A `Result` that is ignored is a warning (`[[nodiscard]]`), which CI turns into an error.
+- `ToString()` returns a static name for every value and `"Unknown"` otherwise.
 
 ## Which layer returns what
 
 | Layer | Returns | Maps from | Where the mapping lives |
 | --- | --- | --- | --- |
 | Driver | `<chip>::Result<T>` with `<chip>::Error` | port hook `bool` results | the driver |
-| interfaces `Base*` | `kb_<periph>_err_t` (kept) | the vendor SDK's codes | each `mcu/<family>/` class |
-| interfaces | `kb::Status ToStatus(kb_<periph>_err_t) noexcept`, one per error type | `kb_<periph>_err_t` | next to the error list in `base/Base<Periph>.h` |
-| Handler | `kb::Result<T>` | `<chip>::Error` | one `ToStatus(<chip>::Error)` per handler, in its adapter header |
-| Manager (HAL) | `kb::Status`; `GetLastError()` returns the last one | handler `kb::Result<T>` | the manager |
-| Facade (HAL) | `kb::Status` plus the `ManagerId` that failed | manager `kb::Status` | `FacadeBase` |
-| Product | its own fault catalogue (CANopen EMCY codes, fault IDs) | `kb::Status` plus `ManagerId` | one table in the product |
+| Port (`kb::iface` contract) | `kb::Result<T>` or `kb::Status`, the vendor code in `Detail()` | the SDK's codes | the port's boundary files |
+| Handler | `kb::Result<T>` | `<chip>::Error` | one `ToStatus(<chip>::Error)` per binding |
+| HAL manager | `kb::Outcome` for mutators, `kb::Reading<T>` for values, presence for parts | handler results and health | the manager |
+| Product | its own fault catalogue (protocol codes, fault IDs) | `kb::Status` plus the HAL's `Part` | one table in the product |
 
 Each mapping happens once, at the boundary. A layer MUST NOT re-map a `Status` it received from below; it passes
-it up, possibly with its own `detail`.
+it up, possibly with its own detail.
 
 ## Driver `Error` to `kb::Status`
 
-The base set has fixed values ([driver.md](driver.md#errors-and-result)), so every handler starts from the same
-table:
+The driver base set has fixed values ([driver.md](driver.md#errors-and-result)), so every binding starts from the
+same table:
 
 | `<chip>::Error` | `kb::Status` |
 | --- | --- |
 | `Ok` | `Ok` |
-| `NotInitialized` | `NotInitialized` |
+| `NotInitialized` | `NotReady` |
 | `InvalidArgument` | `InvalidArgument` |
-| `Bus` | `Bus` |
+| `Bus` | `BusError` |
 | `Timeout` | `Timeout` |
-| `DeviceIdMismatch` | `NotFound` |
-| `Crc` | `Bus` |
+| `DeviceIdMismatch` | `DeviceIdMismatch` |
+| `Crc` | `CrcMismatch` |
 | `Busy` | `Busy` |
 | `DeviceFault` | `Fault` |
 | `Unsupported` | `Unsupported` |
-| chip-specific | chosen per value by the handler, documented in the handler's page |
+| chip-specific (`NoDevice` → `NoDevice`, ...) | chosen per value by the binding, documented on the handler page |
+
+A device ID mismatch is its own condition, kept apart from `NoDevice` and `Fault`:
+
+- Every binding maps the driver's `DeviceIdMismatch` to `kb::Status::DeviceIdMismatch`.
+- An identity a floating bus produces (all ones, all zeros) is not a mismatch: nothing real answered, so it is
+  `NoDevice`, and a driver reports it that way ([KB-CPP-116](../rules/cpp.md#kb-cpp-116)).
+- In a HAL, `DeviceIdMismatch` makes the part's presence `Faulted` with cause `DeviceIdMismatch` (it answered, but
+  must never be used); `NoDevice` makes it `Absent`. Both are probed again with back-off, so a noisy misread
+  recovers and a wrong part stays `Faulted`.
+
+Reason: on a mismatch the bus and the chip demonstrably work and the wrong part is fitted. Folding it into
+`NoDevice` hides an assembly or configuration error; folding it into `Fault` hides that the part itself is fine.
+kb-core adds the value as `kb::Status::DeviceIdMismatch = 17` and every binding maps to it (owner decision
+2026-12-03).
 
 ```cpp
-// handlers/zp100/HalI2cZp100Comm.h
-namespace kb {
-
-[[nodiscard]] constexpr Status ToStatus(zp100::Error error) noexcept {
+// kb-core/components/lib/handlers/inc/kb/handlers/bindings/zp100.hpp
+[[nodiscard]] constexpr kb::Status ToStatus(::zp100::Error error) noexcept {
+  kb::Status s = kb::Status::Fault;
   switch (error) {
-  case zp100::Error::Ok:               return Status::Ok;
-  case zp100::Error::NotInitialized:   return Status::NotInitialized;
-  case zp100::Error::InvalidArgument:  return Status::InvalidArgument;
-  case zp100::Error::Bus:              return Status::Bus;
-  case zp100::Error::Timeout:          return Status::Timeout;
-  case zp100::Error::DeviceIdMismatch: return Status::NotFound;
-  case zp100::Error::Crc:              return Status::Bus;
-  case zp100::Error::Busy:             return Status::Busy;
-  case zp100::Error::DeviceFault:      return Status::Fault;
-  case zp100::Error::Unsupported:      return Status::Unsupported;
-  case zp100::Error::FifoOverflow:     return Status::Fault;
+  case ::zp100::Error::Ok:
+    s = kb::Status::Ok;
+    break;
+  case ::zp100::Error::NotInitialized:
+    s = kb::Status::NotReady;
+    break;
+  case ::zp100::Error::Bus:
+    s = kb::Status::BusError;
+    break;
+  // ... every enumerator
+  default:
+    break;
   }
-  return Status::Unknown;
+  return s;
 }
-
-template <typename T>
-[[nodiscard]] constexpr Result<T> ToResult(const zp100::Result<T>& r) noexcept {
-  return {r.value, ToStatus(r.error), static_cast<uint16_t>(r.error)};
-}
-
-} // namespace kb
 ```
 
 The switch MUST list every enumerator and end with `default: break;` before the fallback return (MISRA C++
-Rule 9.4.2). The build enables `-Wswitch-enum`, so a new driver value that the handler does not map yet is still a
-warning (KB-CPP-053).
+Rule 9.4.2 requires the default for a scoped enumeration, which can hold a value that is no enumerator). The build
+enables `-Wswitch-enum`, so a new driver value that the binding does not map yet is still a warning
+([KB-CPP-053](../rules/cpp.md#kb-cpp-053)). One exit, through a result variable, as in the rest of kb-core.
 
 ### Common chip-specific codes
 
 Chip-specific values are the driver's own, but three meanings come up in most drivers. When a driver needs one, it
-uses this name, so a reader and a handler know what it means without opening the driver
+uses this name, so a reader and a binding know what it means without opening the driver
 ([KB-CPP-047](../rules/cpp.md#kb-cpp-047)):
 
-| `<chip>::Error` | Meaning | Usual `kb::Status` |
+| `<chip>::Error` | Meaning | `kb::Status` |
 | --- | --- | --- |
-| `NoDevice` | Nothing answers: the reply is one a stuck, floating or looped-back line produces ([KB-CPP-116](../rules/cpp.md#kb-cpp-116)) | `NotFound` |
-| `Pin` | A `GpioSet` or `GpioRead` hook failed | `Bus` |
-| `NotReady` | The chip answered but is not ready, or the value is not a measurement yet ([KB-CPP-124](../rules/cpp.md#kb-cpp-124), [KB-CPP-127](../rules/cpp.md#kb-cpp-127)) | `Busy` |
+| `NoDevice` | Nothing answers: the reply is one a stuck, floating or looped-back line produces ([KB-CPP-116](../rules/cpp.md#kb-cpp-116)) | `NoDevice` |
+| `Pin` | A `GpioSet` or `GpioRead` hook failed | `BusError` |
+| `NotReady` | The chip answered but is not ready, or the value is not a measurement yet ([KB-CPP-124](../rules/cpp.md#kb-cpp-124), [KB-CPP-127](../rules/cpp.md#kb-cpp-127)) | `NotReady` |
 
 The base codes keep their meaning: `Bus` is a transfer the port reported as failed (a failed probe is `Bus`, not
 `NoDevice`), `Timeout` a wait that expired, `Crc` a checksum or reply-tag mismatch, `Busy` a command the chip
 refused while busy.
 
-## Interfaces codes to `kb::Status`
+## HAL managers
 
-The interfaces keep their per-peripheral codes (they carry more detail than a handler needs) and add one
-`ToStatus()` per type. The rules, applied by name:
-
-| `kb_*_err_t` value names | `kb::Status` |
-| --- | --- |
-| `*_SUCCESS` | `Ok` |
-| `*_NOT_INITIALIZED` | `NotInitialized` |
-| `*_INVALID_PARAMETER`, `*_NULL_POINTER`, `*_INVALID_CONFIGURATION`, `*_INVALID_*` | `InvalidArgument` |
-| `*_BUSY`, `*_ALREADY_INITIALIZED` when it means "in use" | `Busy` |
-| `*_TIMEOUT` | `Timeout` |
-| `*_BUS_ERROR`, `*_TRANSFER_FAILED`, `*_COMMUNICATION_FAILURE`, `*_NACK`, `*_ARBITRATION_LOST`, `*_CRC*`, `*_CS_CONTROL_FAILED` | `Bus` |
-| `*_DEVICE_NOT_FOUND`, `*_DEVICE_NOT_RESPONDING`, `*_NOT_AVAILABLE` | `NotFound` |
-| `*_HARDWARE_FAULT`, `*_VOLTAGE_OUT_OF_RANGE`, `*_CLOCK_ERROR` | `Fault` |
-| `*_UNSUPPORTED_OPERATION`, `*_NOT_SUPPORTED` | `Unsupported` |
-| `*_OUT_OF_MEMORY` | `NoMemory` |
-| `*_FAILURE`, `*_SYSTEM_ERROR`, `*_UNKNOWN`, anything else | `Unknown` |
-
-`ALREADY_INITIALIZED` returned from an idempotent `Initialize()` is success, not an error; the `Base*` class
-handles that before mapping.
-
-## Managers and the facade
-
-- Every manager method that can fail returns `kb::Status`, and the manager records it: `GetLastError()` returns
-  the last non-`Ok` status since `ClearLastError()`.
-- A manager whose dependency (a handler, a bus from the bind) failed to start returns `DependencyNotReady` from
-  every call, not the dependency's own status. The dependency's status is in its own diagnostics.
-- The facade's start-up result is `{kb::Status status; kb::hal::ManagerId manager;}`: the first manager that failed
-  and why. See [hal.md](hal.md#facade-and-start-up).
+- A mutator returns `kb::Outcome`: `Done{status}` when the owner verified the effect in the call,
+  `Pending{ticket}` when it is stored or forwarded, `Refused{status}` when nothing was done
+  ([hal.md](hal.md#results)). `Refused(Ok)` becomes `Fault`.
+- An exactly-once request is confirmed by its `kb::Completion`: `Pending`, `Done{status}` or `Lost` (the record was
+  reused or the owner restarted; the effect is unknown). The caller's deadline is its own clock.
+- A value is a `kb::Reading<T>`; its `Quality` (`NotYet`, `Ok`, `Stale`, `Failed`, `OutOfRange`, `NotFitted`)
+  says whether it may be used.
+- A part that cannot be used reports it through presence (`PresenceEntry`: presence, cause, detail, root), not
+  through a last-error field. Presence is derived from handler health, never by touching a bus.
 
 ## Products
 
-A product translates `kb::Status` plus `ManagerId` into its own fault catalogue in one table (for example to a
-CANopen EMCY code and a fault ID). Product code MUST NOT inspect `detail`, driver `Error` values or `kb_*_err_t`
-values. Fault catalogues are product-specific and never live in kb-core.
+A product translates `kb::Status` plus the HAL's `Part` into its own fault catalogue in one table (for example a
+protocol emergency code and a fault ID). Product code MUST NOT inspect `Detail()` or driver `Error` values. Fault
+catalogues are product-specific and never live in kb-core.
 
 ## What is not allowed
 
 - Returning `bool` from a call that can fail for more than one reason.
-- Logging an error and returning `Ok`.
-- `esp_err_t`, `HAL_StatusTypeDef` or any vendor type above `bsp_bind`.
+- Logging an error and returning `Ok`, or returning `Done` for an effect the caller did not verify.
+- An SDK error type (`esp_err_t`, `HAL_StatusTypeDef`) above the port.
 - A second error enum for a layer that already has one (`ManagerError`, `HalError`, `CommError`).
 - Exceptions. Every repository builds with `-fno-exceptions`.

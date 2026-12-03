@@ -1,6 +1,6 @@
 # ADR-0008: One naming scheme, enforced by `clang-tidy`
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0022](0022-product-hals-on-kb-core.md) and [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-03
 
 ## Context
