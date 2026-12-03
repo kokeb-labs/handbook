@@ -11,14 +11,14 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 | [Build and CMake](build.md) | 21 | 5 | 15 | 1 | 23% |
 | [C code](c.md) | 7 | 2 | 3 | 2 | 28% |
 | [CI and supply chain](ci.md) | 12 | 2 | 10 | 0 | 16% |
-| [C++ code](cpp.md) | 102 | 45 | 38 | 19 | 44% |
+| [C++ code](cpp.md) | 103 | 46 | 38 | 19 | 44% |
 | [C++20 profile](cpp20.md) | 40 | 32 | 8 | 0 | 80% |
 | [Documentation](docs.md) | 35 | 15 | 13 | 7 | 42% |
 | [Git, review and release](git.md) | 21 | 6 | 14 | 1 | 28% |
 | [Hardware and porting](hardware.md) | 9 | 0 | 8 | 1 | 0% |
 | [Repository](repo.md) | 16 | 12 | 4 | 0 | 75% |
 | [Testing](testing.md) | 21 | 8 | 11 | 2 | 38% |
-| **All** | 336 | 137 | 154 | 45 | 40% |
+| **All** | 337 | 138 | 154 | 45 | 40% |
 
 ## Checks still to build
 

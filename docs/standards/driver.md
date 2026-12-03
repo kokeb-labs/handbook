@@ -241,7 +241,10 @@ enum class Error : uint8_t {
   Busy = 7,             // the chip refused the command because it is busy
   DeviceFault = 8,      // the chip reported a fault (status register, error frame)
   Unsupported = 9,      // the hook or feature this call needs is absent
-  // Chip-specific values start at 16.
+  NoDevice = 10,        // nothing answered: a NACK, silence, or a reply only a stuck, floating or looped line gives
+  InvalidReply = 11,    // something answered, but the frame breaks the protocol (sync, echo, length, reserved bits)
+  OutOfRange = 12,      // a valid frame whose value is outside the datasheet range, or a reserved "no data" code
+  // 13 to 15 are reserved for the base set. Chip-specific values start at 16.
   FifoOverflow = 16,
 };
 
@@ -272,14 +275,42 @@ Rules:
 - The base set MUST be declared with the values above, so one mapping table serves every driver. A driver MAY
   never return some base values; its API guide says which.
 - Each chip-specific value MUST be returned by at least one call. Unused values are deleted.
-- Every port failure MUST propagate as `Error::Bus` (or `Crc`, `Timeout` when that is what happened). A getter that
-  returns a stale or zero value after a failed read is a defect.
+- Every port failure MUST propagate as `Error::Bus` (or `Crc`, `Timeout` when that is what happened). An address
+  NACK the port reports through its `LastFailure()` hook is `NoDevice`, not `Bus`. A getter that returns a stale or
+  zero value after a failed read is a defect.
 - `T` MUST be default-constructible and trivially copyable. A failed call leaves `value` default-initialised.
 - Sticky chip status (fault latches, error counters) is extra: a getter MAY expose it, but it never replaces the
   `Result` of the call that hit the error.
 - `ToString()` returns a static string for every value.
-- `NoDevice`, `Pin` and `NotReady`, when a driver needs them, mean what [errors.md](errors.md#common-chip-specific-codes)
-  says.
+- `Pin` and `NotReady`, when a driver needs them, mean what [errors.md](errors.md#common-chip-specific-codes) says.
+
+### Failure context
+
+A failed call also records why the driver concluded its error, in 16 bytes the driver owns and reads back through
+`[[nodiscard]] const ErrorContext& LastErrorContext() const noexcept`. The types live in
+`inc/<chip>_error_types.hpp` and are the same in every driver, so one decoder reads them all:
+
+| Field | Holds |
+| --- | --- |
+| `observed`, `expected` (`uint32_t`) | The field that decided it and what was due: ID read and ID expected, raw reply and anchor, CRC received and computed, value read and written, raw value and limit |
+| `where` (`uint16_t`) | The datasheet register or command number; `kNoRegister` (0xFFFF) for none |
+| `sequence` (`uint16_t`) | +1 on every recorded failure, wraps and skips 0; 0 means never failed |
+| `error`, `evidence`, `attempts`, `reserved` (`uint8_t`) | The `Error`, the `Evidence`, the transfers tried, and 0 |
+
+- `Evidence` has fixed values, appended only: `None`, `PortFailure`, `NoAck`, `Silence`, `LineLow`, `LineHigh`,
+  `Loopback`, `Repeat`, `Checksum`, `Structure`, `Identity`, `ReadBack`, `Range`, `Unstable`, `ChipStatus`, `Wait`
+  (0 to 15).
+- One private helper, `fail()`, builds every failure `Result` and is the only writer of the context. A successful
+  call leaves it untouched, so success costs nothing; a caller compares `sequence` to tell a new failure from an
+  old one.
+- The context is plain data: trivially copyable, standard layout, no padding, unions or bit-fields. kb-core keeps
+  a twin with the same layout and copies it field by field.
+- `tools/gen_decode.py` writes `docs/decode.json` (error and evidence names, register names) for each release, and
+  the release attaches it, so a host tool can turn a stored record into text without the driver's source.
+
+Reason: an error code alone says what failed but not how the driver knew or what it saw. A wrong-part ID, a
+floating line and a corrupted frame are different repairs. Sixteen bytes per driver, written only on failure, keep
+the answer without a log string or a heap.
 
 ## Replies, retries and resynchronisation
 
