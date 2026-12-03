@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -102,72 +103,6 @@
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/standards/handler/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -1085,7 +1020,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1177,10 +1112,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#shape" class="md-nav__link">
+  <a href="#what-a-binding-holds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shape
+        What a binding holds
       
     </span>
   </a>
@@ -1211,21 +1146,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#locking" class="md-nav__link">
+  <a href="#access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Locking
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#driver-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Driver access
+        Access
       
     </span>
   </a>
@@ -1244,32 +1168,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-adapter" class="md-nav__link">
+  <a href="#safe-stop-helpers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The adapter
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#wrappers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wrappers
+        Safe stop helpers
       
     </span>
   </a>
@@ -1289,6 +1191,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hot-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot path
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1570,6 +1483,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1719,10 +1638,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#shape" class="md-nav__link">
+  <a href="#what-a-binding-holds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Shape
+        What a binding holds
       
     </span>
   </a>
@@ -1753,21 +1672,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#locking" class="md-nav__link">
+  <a href="#access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Locking
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#driver-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Driver access
+        Access
       
     </span>
   </a>
@@ -1786,32 +1694,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-adapter" class="md-nav__link">
+  <a href="#safe-stop-helpers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The adapter
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#wrappers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wrappers
+        Safe stop helpers
       
     </span>
   </a>
@@ -1831,6 +1717,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hot-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot path
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1871,163 +1768,135 @@
 
 
 <h1 id="handler-contract">Handler contract<a class="headerlink" href="#handler-contract" title="Permanent link">&para;</a></h1>
-<p>What every handler in <code>kb-core/handlers/&lt;chip&gt;/</code> provides. A handler turns one platform-free driver into a
-thread-safe, <code>kb::Status</code>-speaking object that a board HAL can own. There is one handler family.</p>
+<p>What every handler in kb-core provides. A handler binds one platform-free driver to one device on a bus, one
+configuration and one health record, and gives the HAL a typed API that returns <code>kb::Result</code>. It is the only object
+a HAL manager uses for that chip. Decisions: <a href="../../adr/0023-standard-follows-kb-core/">ADR-0023</a>, kb-core ADR-0006,
+ADR-0009 and ADR-0010; detail in kb-core's <code>docs/design/handlers.md</code>.</p>
 <h2 id="files-and-names">Files and names<a class="headerlink" href="#files-and-names" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>kb-core/handlers/&lt;chip&gt;/
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── &lt;Chip&gt;Handler.h / .cpp      the handler: class kb::&lt;Chip&gt;Handler
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── Hal&lt;Bus&gt;&lt;Chip&gt;Comm.h / .cpp  the adapter: implements the driver's port with Base* calls, plus ToStatus()
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>└── &lt;Chip&gt;&lt;Periph&gt;Wrapper.h      optional: presents part of the chip as a Base* (BaseAdc, BaseGpio, ...)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>kb-core/components/lib/handlers/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── inc/kb/handlers/common/          HandlerCore, the facades, BusDomain, hook bases, seqlock, health, read-back
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── inc/kb/handlers/bindings/&lt;name&gt;.hpp   one binding per driver, namespace kb::handlers::&lt;name&gt;
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>└── tests/                           core, facade, thread and compile-fail tests
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>kb-core/tests/integration/&lt;name&gt;/    the binding against the driver's own chip model
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>kb-core/docs/handlers/&lt;name&gt;.md      the handler page
 </span></code></pre></div>
 <ul>
-<li>Handlers live in <code>namespace kb</code>: <code>kb::Zp100Handler</code>, <code>kb::Tmc9660Handler</code>.</li>
-<li>Adapters are named <code>Hal{Bus}{Chip}Comm</code>: <code>HalSpiTmc9660Comm</code>, <code>HalUartTmc9660Comm</code>, <code>HalI2cZp100Comm</code>.</li>
-<li>Each handler compiles only when its switch is on: <code>KB_ENABLE_&lt;CHIP&gt;</code> (the single feature switch,
-  <a href="../library/#kb-core-build">library.md</a>). Its driver is a submodule in <code>drivers/driver-&lt;chip&gt;/</code>, pinned to a
-  release tag, and has an entry in <code>catalog/compat.yml</code>.</li>
-<li>Includes use one style: <code>#include "kb/interfaces/BaseI2c.h"</code>, <code>#include "zp100.hpp"</code>,
-  <code>#include "kb/rtos/RtosMutex.h"</code>.</li>
+<li><code>&lt;name&gt;</code> is the driver's <code>driver.yml</code> name (<code>pcal9555</code>, <code>tmc9660</code>). One header holds the whole binding.</li>
+<li>A handler compiles only when its switch is on: <code>KB_ENABLE_&lt;DRIVER&gt;</code> (names in <code>cmake/kb_drivers.cmake</code>). Its
+  driver is a submodule in <code>components/drivers/driver-&lt;chip&gt;/</code>, pinned to a release or rc tag.</li>
+<li>Adding a handler adds one binding header, one test folder and one page; nothing in <code>common/</code> changes. A change to
+  <code>common/</code> is a change to every handler and is reviewed as one.</li>
 </ul>
-<h2 id="shape">Shape<a class="headerlink" href="#shape" title="Permanent link">&para;</a></h2>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">namespace</span><span class="w"> </span><span class="nn">kb</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">struct</span><span class="w"> </span><span class="nc">Zp100HandlerConfig</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x47</span><span class="p">;</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="n">zp100</span><span class="o">::</span><span class="n">Config</span><span class="w"> </span><span class="n">driver</span><span class="p">{};</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">};</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">struct</span><span class="w"> </span><span class="nc">Zp100Diagnostics</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="n">DiagnosticsHeader</span><span class="w"> </span><span class="n">header</span><span class="p">;</span><span class="w">          </span><span class="c1">// always first</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">fifo_overflows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">       </span><span class="c1">// chip-specific counters follow</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">};</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">Zp100Handler</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">public</span><span class="o">:</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="n">Zp100Handler</span><span class="p">(</span><span class="n">BaseI2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Zp100HandlerConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{},</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">               </span><span class="n">RtosMutex</span><span class="o">*</span><span class="w"> </span><span class="n">bus_mutex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span><span class="w">   </span><span class="c1">// stores references; no I/O</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span><span class="n">Zp100Handler</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Zp100Handler</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">delete</span><span class="p">;</span>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="n">Zp100Handler</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Zp100Handler</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">delete</span><span class="p">;</span>
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span><span class="n">Result</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">EnsureInitialized</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span><span class="w">   </span><span class="c1">// builds the driver in place, runs its EnsureInitialized()</span>
-</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span><span class="n">Result</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Deinitialize</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">IsInitialized</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span><span class="n">Result</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ReadPressurePa</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span><span class="w">     </span><span class="c1">// the typed API: each call locks, maps, counts</span>
-</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Fn</span><span class="o">&gt;</span>
-</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span><span class="n">Status</span><span class="w"> </span><span class="n">VisitDriver</span><span class="p">(</span><span class="n">Fn</span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">fn</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span><span class="w">        </span><span class="c1">// fn(zp100::ZP100&lt;HalI2cZp100Comm&gt;&amp;) -&gt; Status</span>
-</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">Zp100Diagnostics</span><span class="w"> </span><span class="n">GetDiagnostics</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>
-</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="k">private</span><span class="o">:</span>
-</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">Driver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zp100</span><span class="o">::</span><span class="n">ZP100</span><span class="o">&lt;</span><span class="n">HalI2cZp100Comm</span><span class="o">&gt;</span><span class="p">;</span>
-</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="w">  </span><span class="n">HalI2cZp100Comm</span><span class="w"> </span><span class="n">comm_</span><span class="p">;</span>
-</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">Driver</span><span class="o">&gt;</span><span class="w"> </span><span class="n">driver_</span><span class="p">;</span><span class="w">   </span><span class="c1">// in place: no heap</span>
-</span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="w">  </span><span class="n">Zp100HandlerConfig</span><span class="w"> </span><span class="n">config_</span><span class="p">;</span>
-</span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="w">  </span><span class="k">mutable</span><span class="w"> </span><span class="n">RtosMutex</span><span class="w"> </span><span class="n">mutex_</span><span class="p">;</span>
-</span><span id="__span-1-38"><a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="w">  </span><span class="n">RtosMutex</span><span class="o">*</span><span class="w"> </span><span class="n">bus_mutex_</span><span class="p">;</span>
-</span><span id="__span-1-39"><a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="w">  </span><span class="n">Zp100Diagnostics</span><span class="w"> </span><span class="n">diag_</span><span class="p">{};</span>
-</span><span id="__span-1-40"><a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="p">};</span>
-</span><span id="__span-1-41"><a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>
-</span><span id="__span-1-42"><a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace kb</span>
-</span></code></pre></div>
+<h2 id="what-a-binding-holds">What a binding holds<a class="headerlink" href="#what-a-binding-holds" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ToStatus(::&lt;chip&gt;::Error)</code></td>
+<td>The one mapping of every driver error to <code>kb::Status</code> (<a href="../errors/#driver-error-to-kbstatus">errors.md</a>)</td>
+</tr>
+<tr>
+<td><code>Port&lt;Bus&gt;</code></td>
+<td>Satisfies the driver's port concept over a <code>kb::iface</code> contract, through the CRTP hook base for its bus (<code>I2cHooks</code>, <code>SpiHooks</code>, <code>UartHooks</code>, <code>AdcHooks</code>, <code>GpioHooks</code>)</td>
+</tr>
+<tr>
+<td><code>Config</code></td>
+<td>The driver's <code>Config</code>, the <code>HandlerConfig</code> (health thresholds, recovery, polling), deadlines, address</td>
+</tr>
+<tr>
+<td><code>Snapshot</code></td>
+<td>What the periodic read publishes (plain data)</td>
+</tr>
+<tr>
+<td><code>Op</code>, <code>Command</code>, <code>Reply</code></td>
+<td>The typed operations: an <code>Op</code> enumerator per driver feature, its arguments, its result</td>
+</tr>
+<tr>
+<td><code>Handler&lt;Bus&gt;</code></td>
+<td>Derives from <code>HandlerCore&lt;Handler, Driver, Snapshot, Command, Reply&gt;</code>; declares <code>kStartupPlan</code>, <code>kRequiresOwner</code>, <code>kBus</code>; implements the binding hooks (<code>EmplaceDriver</code>, <code>RunStage</code>, <code>Measure</code>, <code>Run</code>, <code>StopDriver</code>, ...)</td>
+</tr>
+<tr>
+<td>App calls</td>
+<td>Free functions templated on the access (<code>WriteOutputs(Access&amp; io, ..., timeout)</code>) that work through either facade</td>
+</tr>
+</tbody>
+</table>
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <h3 id="construction-and-lifecycle">Construction and lifecycle<a class="headerlink" href="#construction-and-lifecycle" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The constructor MUST NOT touch hardware, create the driver or allocate. It stores references to <code>Base*</code>
-  interfaces that the HAL owns and that outlive the handler.</li>
-<li>Handlers are neither copyable nor movable.</li>
-<li>Driver storage is in place: <code>std::optional&lt;Driver&gt;</code> (or aligned storage) emplaced by <code>EnsureInitialized()</code>.
-  <code>make_unique</code>, <code>new</code> and <code>nothrow new</code> are not allowed.</li>
-<li><code>EnsureInitialized()</code> returns <code>Result&lt;void&gt;</code>. On first call it emplaces the driver over the adapter and runs the
-  driver's <code>EnsureInitialized()</code>; on failure it destroys the driver again, so the next call retries from scratch.
-  It returns at once when already initialised.</li>
-<li><code>EnsureInitialized()</code> is the handler's one start-up entry point
-  (<a href="../../adr/0021-one-start-up-entry-point/">ADR-0021</a>). Reads and writes do not call it: every public method
-  that needs the chip returns <code>NotInitialized</code> until the handler has been started, which the HAL does once, in its
-  fixed start-up order.</li>
-<li><code>Deinitialize()</code> runs the driver's <code>Deinitialize()</code> and destroys it.</li>
+<li>The constructor stores references and configuration, does no I/O, touches no RTOS object and cannot fail, so a
+  handler can be a static object.</li>
+<li>The driver lives in place (<code>std::optional&lt;Driver&gt;</code>), emplaced by the start-up plan and destroyed on a failed
+  start or <code>Deinitialize()</code>. No <code>new</code>, <code>make_unique</code> or <code>shared_ptr</code>.</li>
+<li><code>EnsureInitialized()</code> is the one start (<a href="../../adr/0021-one-start-up-entry-point/">ADR-0021</a>). It runs the
+  binding's <code>constexpr</code> <code>kStartupPlan</code> (stages <code>Power</code>, <code>HostReset</code>, <code>Boot</code>, <code>Link</code>, <code>Identify</code>, <code>Secure</code>,
+  <code>Configure</code>, <code>Verify</code>, each listed once and in that order). On a failure it records a <code>StartupReport</code>, destroys
+  the driver, and the next start begins at the first stage.</li>
+<li><code>StartStep(now)</code> runs at most one step of the plan, so an owner task never blocks on a start-up.</li>
+<li>Reads and writes never start or restart the chip: before a start has succeeded they return <code>NotReady</code> and send
+  nothing.</li>
+<li>Health is a <code>HealthRecord</code> (<code>Unknown</code>, <code>Starting</code>, <code>Ready</code>, <code>Degraded</code>, <code>Faulted</code>, <code>Recovering</code>), read
+  lock-free. Failures in a row past the fault threshold, or a fatal driver error, make it <code>Faulted</code>; recovery is
+  <code>Recover()</code> and the plan again.</li>
 </ul>
-<h3 id="locking">Locking<a class="headerlink" href="#locking" title="Permanent link">&para;</a></h3>
+<h3 id="access">Access<a class="headerlink" href="#access" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Each handler has its own <code>RtosMutex</code> (from <code>kb::rtos</code>, <a href="../threading-and-timing/">threading-and-timing.md</a>).
-  Every public method takes it with <code>MutexLockGuard</code> for its whole duration.</li>
-<li>Devices that share a bus MAY share a bus mutex passed to the constructor. The order is always handler mutex,
-  then bus mutex, and both are released before the method returns.</li>
-<li>A handler MUST NOT call another handler while holding its locks.</li>
-</ul>
-<h3 id="driver-access">Driver access<a class="headerlink" href="#driver-access" title="Permanent link">&para;</a></h3>
-<ul>
-<li>There is no public <code>GetDriver()</code>, raw driver pointer or reference. Code that needs a driver feature the typed
-  API does not wrap uses <code>VisitDriver()</code>:</li>
-</ul>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kt">uint32_t</span><span class="w"> </span><span class="n">fifo_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">kb</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zp100</span><span class="p">.</span><span class="n">VisitDriver</span><span class="p">([</span><span class="o">&amp;</span><span class="p">](</span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">drv</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">drv</span><span class="p">.</span><span class="n">ReadFifoLevel</span><span class="p">();</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="n">fifo_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">value</span><span class="p">;</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">kb</span><span class="o">::</span><span class="n">ToStatus</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">error</span><span class="p">);</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">});</span>
-</span></code></pre></div>
-<ul>
-<li><code>VisitDriver()</code> takes the handler lock (and the bus lock), returns <code>NotInitialized</code> without calling <code>fn</code> if the
-  handler is not initialised, otherwise calls <code>fn</code> with the driver and returns its <code>Status</code>. <code>fn</code> MUST NOT store the
-  reference.</li>
-<li>A feature used through <code>VisitDriver()</code> in more than one place SHOULD become a typed method.</li>
+<li>The core is single-threaded and holds no lock. Every mutating call takes a <code>ServiceKey</code>, which only the facades
+  and the owner's service pass can make, so code that reaches a core another way does not compile.</li>
+<li>Each bus declares its thread model in its type: <code>BusDomain&lt;Bus, ThreadModel::Owner&gt;</code> or
+  <code>BusDomain&lt;Bus, ThreadModel::Guarded&gt;</code>. A facade that does not match its bus does not compile.</li>
+<li><strong>Owner</strong> (<code>OwnerAccess&lt;H&gt;</code>, the default for real-time buses): one thread owns the bus and calls <code>Service(now)</code>
+  every step; other threads read <code>Latest()</code> and <code>Health()</code> lock-free and post <code>Request()</code>s the owner completes.
+  The owner itself calls its handlers inline through <code>Held(hold)</code> (<code>OwnerHeld</code>), with no lock and no queue.</li>
+<li><strong>Guarded</strong> (<code>Guarded&lt;H&gt;</code>, slow devices shared by several threads): every call takes the handler mutex, then the
+  bus mutex, both with a bounded <code>TryLockFor</code>; a call that cannot get both in time returns <code>Timeout</code> and sends
+  nothing. A chip with <code>kRequiresOwner = true</code> cannot be guarded.</li>
+<li>The two facades expose the same caller API (<code>EnsureStarted</code>, <code>Request</code>, <code>Sample</code>, <code>Latest</code>, <code>Health</code>,
+  <code>Startup</code>, <code>RequestRecovery</code>, <code>Stop</code>), so a bus can change model without its callers changing.</li>
+<li>No lock is held across another handler or a user callback. Interrupts never call a handler; they set a flag or
+  notify the owner.</li>
+<li>There is no <code>GetDriver()</code>, no driver pointer and no <code>VisitDriver()</code>. A driver feature the binding does not offer
+  becomes a new <code>Op</code> in the binding (a kb-core PR); a HAL never reaches past the handler.</li>
 </ul>
 <h3 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Typed methods return <code>kb::Result&lt;T&gt;</code>. Driver errors are mapped once, by the <code>ToStatus(&lt;chip&gt;::Error)</code> in the
-  adapter header (<a href="../errors/#driver-error-to-kbstatus">errors.md</a>), with the driver code as <code>detail</code>.</li>
-<li>Handlers MUST NOT return driver result types, <code>esp_err_t</code> or <code>bool</code> from a call that can fail.</li>
+<li>Every call returns <code>kb::Result&lt;T&gt;</code> or <code>kb::Result&lt;void&gt;</code>; the driver's error goes in <code>Detail()</code>
+  (<a href="../errors/">errors.md</a>).</li>
+<li><code>ToStatus()</code> lists every driver enumerator and ends with <code>default: break;</code> (MISRA C++ Rule 9.4.2,
+  <a href="../../rules/cpp/#kb-cpp-053">KB-CPP-053</a>); <code>-Wswitch-enum</code> still flags a new driver value.</li>
+<li>A handler never returns a driver result type, an SDK error type or a bare <code>bool</code> from a call that can fail.</li>
 </ul>
-<h3 id="the-adapter">The adapter<a class="headerlink" href="#the-adapter" title="Permanent link">&para;</a></h3>
+<h3 id="safe-stop-helpers">Safe stop helpers<a class="headerlink" href="#safe-stop-helpers" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The adapter derives from the driver's port base (<code>zp100::I2cInterface&lt;HalI2cZp100Comm&gt;</code>) and implements its
-  hooks with <code>BaseI2c</code> / <code>BaseSpi</code> / <code>BaseUart</code> / <code>BaseGpio</code> calls. It translates <code>kb_*_err_t</code> failures into
-  <code>false</code>, which the driver reports as <code>Error::Bus</code>.</li>
-<li>The delay hooks call <code>kb::DelayUs()</code> / <code>kb::DelayMs()</code> from <code>handlers/common/</code>, which follow
-  <a href="../threading-and-timing/#delays">threading-and-timing.md</a>; the <code>Log</code> hook forwards to the kb-core logger.</li>
-<li>Shared adapter bases in <code>handlers/common/</code> (<code>HalSpiCommBase</code>, <code>HalI2cCommBase</code>, <code>HalUartCommBase</code>) hold the bus
-  reference, the CS / pin mapping and the delay and log hooks, so a new adapter only adds what is chip-specific.</li>
+<li>A binding whose chip drives an actuator offers its stop sequence and a read-back with proof read in the same
+  transaction (<code>kb::handlers::ReadBackProof</code>: identity, status bits, enable bit or a measurement). A read-back
+  without proof is never "off" (<a href="../hal/#safe-stop">hal.md</a>).</li>
+<li>The handler page has a "Safe stop" section that says which proof the chip gives.</li>
 </ul>
-<h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
-<p>Every handler has <code>GetDiagnostics()</code>, returning a struct whose first member is the common header:</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">namespace</span><span class="w"> </span><span class="nn">kb</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">struct</span><span class="w"> </span><span class="nc">DiagnosticsHeader</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">initialized</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ok_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">          </span><span class="c1">// calls that returned Ok</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">error_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">       </span><span class="c1">// calls that returned anything else</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="n">Status</span><span class="w"> </span><span class="n">last_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Status</span><span class="o">::</span><span class="n">Ok</span><span class="p">;</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">last_error_detail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="c1">// the driver's Error value</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">last_error_us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">     </span><span class="c1">// kb::MonotonicUs() at the last error</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">};</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace kb</span>
-</span></code></pre></div>
-<p>The header is updated by the handler on every typed call and every <code>VisitDriver()</code>. Chip-specific counters and
-sticky chip status follow it. <code>GetDiagnostics()</code> takes the lock, copies, and returns.</p>
-<h3 id="wrappers">Wrappers<a class="headerlink" href="#wrappers" title="Permanent link">&para;</a></h3>
-<p>A wrapper that presents part of a chip as a <code>Base*</code> (<code>Tmc9660AdcWrapper</code>, a <code>BaseGpio</code> per expander pin) is owned
-by the handler in a fixed array, created by <code>EnsureInitialized()</code>, and forwards through the handler's locked API.
-It is not created with <code>std::shared_ptr</code> or on demand.</p>
 <h3 id="platform-and-product-independence">Platform and product independence<a class="headerlink" href="#platform-and-product-independence" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Handlers include only <code>Base*</code> headers, drivers, <code>kb/rtos/</code>, <code>kb/utils/</code> and <code>kb/handlers/common/</code>
-  (<a href="../layers/#includes">layers.md</a>). They compile for every MCU family and on the host.</li>
-<li>A handler MUST NOT take <code>gpio_num_t</code>, return <code>esp_err_t</code>, or contain <code>#ifdef</code> blocks for one MCU or product. A
-  chip that needs an MCU peripheral directly (WS2812 on the RMT) has a <code>Base*</code> interface for it, implemented in
-  <code>interfaces/mcu/&lt;family&gt;/</code>, and a row in the MCU gate table (<a href="../layers/#mcu-specific-code">layers.md</a>).</li>
-<li>What a product chooses (channels in use, profiles, limits) comes in through the handler config or a table passed
-  in, never through a product macro (<a href="../layers/#product-specific-code">layers.md</a>).</li>
+<li>Handlers include only the driver, <code>kb/interfaces/</code>, <code>kb/rtos/</code>, <code>kb/utils/</code> and <code>kb/handlers/common/</code>. No MCU,
+  RTOS or board knowledge, no <code>#if</code> on a platform macro, no virtual functions.</li>
+<li>Board and product values (addresses, deadlines, channel masks, profile tables) arrive in <code>Config</code>.</li>
+<li>A driver is never changed to suit a handler; the binding adapts.</li>
 </ul>
+<h2 id="hot-path">Hot path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h2>
+<p>On an owner bus the path manager → handler → driver → port has no lock, no queue and no indirect call: the facade,
+core, driver and port are templates on concrete types, and the <code>switch</code> on a constant <code>Op</code> folds away. <code>Guarded</code>
+costs two bounded mutex calls per operation and <code>Request()</code> from another thread costs a queue round trip and up
+to one owner period; neither belongs on a real-time path (<a href="../layers/#hot-paths">layers.md</a>).</p>
 <h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Every handler has a host test in <code>kb-core/tests/host/</code> that builds it over a fake <code>Base*</code> and the driver's mock:
-  construction does no I/O, <code>EnsureInitialized()</code> retries after failure, every typed method maps a bus failure to
-  <code>Status::Bus</code>, <code>VisitDriver()</code> refuses before init, and the diagnostics header counts.</li>
-<li>The test runs with <code>KB_RTOS=NONE</code> and <code>KB_MCU=HOST</code>.</li>
+<li>Core and facades: unit tests with <code>KB_RTOS=NONE</code>, thread tests on the host backend, compile-fail tests for a
+  missing key, a mismatched facade and a guarded <code>kRequiresOwner</code> chip.</li>
+<li>Each binding: an integration test in <code>tests/integration/&lt;name&gt;/</code> over the driver's chip model: no I/O in the
+  constructor, a failed start retried from the first stage, every bus failure mapped, <code>NotReady</code> before start, the
+  health thresholds, and the stop read-back without proof reported as unconfirmed.</li>
 </ul>
 
 
@@ -2066,7 +1935,7 @@ It is not created with <code>std::shared_ptr</code> or on demand.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../hal/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Board HAL contract">
+          <a href="../hal/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Product HAL contract">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2076,7 +1945,7 @@ It is not created with <code>std::shared_ptr</code> or on demand.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Board HAL contract
+                Product HAL contract
               </div>
             </div>
           </a>
@@ -2148,10 +2017,64 @@ It is not created with <code>std::shared_ptr</code> or on demand.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>

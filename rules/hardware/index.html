@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -102,72 +103,6 @@
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/rules/hardware/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -904,7 +839,7 @@
   <a href="#kb-hw-001" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB-HW-001: Every MCU family implements the foundation interfaces
+        KB-HW-001: Every MCU port satisfies the foundation contracts
       
     </span>
   </a>
@@ -970,7 +905,7 @@
   <a href="#kb-hw-007" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB-HW-007: A board HAL starts from a complete hardware picture
+        KB-HW-007: A HAL board starts from a complete hardware picture
       
     </span>
   </a>
@@ -1604,6 +1539,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1745,7 +1686,7 @@
   <a href="#kb-hw-001" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB-HW-001: Every MCU family implements the foundation interfaces
+        KB-HW-001: Every MCU port satisfies the foundation contracts
       
     </span>
   </a>
@@ -1811,7 +1752,7 @@
   <a href="#kb-hw-007" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB-HW-007: A board HAL starts from a complete hardware picture
+        KB-HW-007: A HAL board starts from a complete hardware picture
       
     </span>
   </a>
@@ -1978,8 +1919,8 @@
 <!-- generated by checks/handbook.py from rules/*.yml: edit those, then run `python checks/handbook.py gen` -->
 <h1 id="hardware-and-porting">Hardware and porting<a class="headerlink" href="#hardware-and-porting" title="Permanent link">&para;</a></h1>
 <p>Porting the stack to an MCU family, bringing up a board, working with vendor-generated code, and what shipping firmware
-must do on the hardware. The MCU port lives in kb-core's interfaces/mcu/&lt;family&gt;/; the board side is in the board
-HAL's bind.</p>
+must do on the hardware. The MCU port is its own project that satisfies kb-core's contracts; the board side is the HAL's
+board tree and its boards/&lt;board&gt;/ binding.</p>
 <table>
 <thead>
 <tr>
@@ -1991,7 +1932,7 @@ HAL's bind.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="#kb-hw-001">KB-HW-001</a> Every MCU family implements the foundation interfaces</td>
+<td><a href="#kb-hw-001">KB-HW-001</a> Every MCU port satisfies the foundation contracts</td>
 <td>must</td>
 <td>library</td>
 <td>planned</td>
@@ -2027,7 +1968,7 @@ HAL's bind.</p>
 <td>review</td>
 </tr>
 <tr>
-<td><a href="#kb-hw-007">KB-HW-007</a> A board HAL starts from a complete hardware picture</td>
+<td><a href="#kb-hw-007">KB-HW-007</a> A HAL board starts from a complete hardware picture</td>
 <td>guide</td>
 <td>hal</td>
 <td>none</td>
@@ -2106,66 +2047,68 @@ HAL's bind.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="kb-hw-001">KB-HW-001: Every MCU family implements the foundation interfaces<a class="headerlink" href="#kb-hw-001" title="Permanent link">&para;</a></h2>
+<h2 id="kb-hw-001">KB-HW-001: Every MCU port satisfies the foundation contracts<a class="headerlink" href="#kb-hw-001" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Proposed</p>
 <p>Warns until 2027-03-01, then fails CI. The foundation set is new to the Kokeb standard.</p>
 </div>
 <p><strong>MUST</strong> · library · since 1.0 · enforced from 2027-03-01</p>
-<p>Each real MCU family in <code>interfaces/mcu/&lt;family&gt;/</code> implements <code>BaseSpi</code>, <code>BaseI2c</code>, <code>BaseGpio</code>, <code>BaseAdc</code>, <code>BaseNvs</code>,
-<code>BaseLogger</code>, <code>BaseTemperature</code> and <code>BasePeriodicTimer</code>. Other <code>Base*</code> interfaces are implemented when the MCU has the
-hardware and a consumer needs it; there are no stubs, and enabling one the family lacks fails at CMake configure time.</p>
-<p><em>Why:</em> Every handler, manager and HAL then compiles on a new family without change. A stub that compiles but does
-nothing turns a configuration mistake into a bench fault.</p>
+<p>Each real MCU port satisfies the foundation contracts of <code>kb::iface</code> (the buses, pins, ADC, clock, busy-wait and log
+sink the handlers and HALs need), each proved by a <code>static_assert</code> beside the type. Other contracts are satisfied when
+the MCU has the hardware and a consumer needs them; there are no stubs, and enabling a driver the family cannot serve
+fails at CMake configure time through the MCU gate.</p>
+<p><em>Why:</em> Every handler and HAL then compiles on a new family without change. A stub that compiles but does nothing turns a
+configuration mistake into a bench fault.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li><code>mcu-foundation-set</code> (planned): each real family under interfaces/mcu/ implements the eight foundation Base*
-  interfaces, and enabling an optional one the family lacks fails at CMake configure time</li>
+<li><code>mcu-foundation-set</code> (planned): each real MCU port satisfies the foundation kb::iface contracts (static_assert per
+  type), and enabling an optional one the family lacks fails at CMake configure time</li>
 </ul>
-<p><em>See also:</em> <a href="../../adr/0014-three-kinds-of-specific/">ADR-0014</a></p>
-<p><em>Explained in:</em> <a href="../../standards/library/#interfaces">standards/library.md</a></p>
+<p><em>See also:</em> <a href="../../adr/0014-three-kinds-of-specific/">ADR-0014</a>; <a href="../../adr/0023-standard-follows-kb-core/">ADR-0023</a></p>
+<p><em>Explained in:</em> <a href="../../standards/library/#mcu-ports">standards/library.md</a></p>
 <h2 id="kb-hw-002">KB-HW-002: A port passes the conformance suite before it is done<a class="headerlink" href="#kb-hw-002" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Proposed</p>
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
 <p><strong>MUST</strong> · library, hal · since 1.0 · enforced from 2027-03-01</p>
-<p>A new or changed MCU port passes the <code>Base*</code> conformance tests: on the host against a mocked vendor SDK where the SDK
+<p>A new or changed MCU port passes the contract conformance tests: on the host against a mocked vendor SDK where the SDK
 allows, and as loopback tests on a board (SPI MOSI to MISO, UART TX to RX, GPIO pairs). After a port, vendor-callback
 wiring, MCU-gated drivers and the family's build options are re-tested on the board.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li><code>port-conformance</code> (planned): the Base* conformance suite passes for the named MCU family, on the host against a
+<li><code>port-conformance</code> (planned): the contract conformance suite passes for the named MCU port, on the host against a
   mocked SDK and, on a scheduled job with a board, as loopback tests</li>
 <li>review: The pull request links the loopback run on a board, or is marked not verified on hardware.</li>
 </ul>
-<p><em>Explained in:</em> <a href="../../checklists/new-board-hal/">checklists/new-board-hal.md</a></p>
+<p><em>Explained in:</em> <a href="../../standards/library/#mcu-ports">standards/library.md</a></p>
 <h2 id="kb-hw-003">KB-HW-003: The port owns vendor-callback bridging, one entry point per interrupt family<a class="headerlink" href="#kb-hw-003" title="Permanent link">&para;</a></h2>
 <p><strong>MUST</strong> · library, hal · since 1.0</p>
 <p>The family's port bridges vendor callbacks (<code>HAL_GPIO_EXTI_Callback</code>, DMA completion) to its objects through a static
-dispatch table or a handle lookup, with one documented entry point per interrupt family. The bridge takes no mutex; it
-sets an <code>OsEventFlags</code> bit or gives a <code>SignalSemaphore</code> and returns.</p>
+dispatch table or a handle lookup, with one documented entry point per interrupt family. The bridge takes no mutex and
+calls no manager or handler; it sets a <code>kb::rtos::EventFlags</code> bit, writes a cell or notifies the owner thread, and
+returns.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li>review: Each interrupt family has one entry point documented in the port header, and no code reached from it takes a
   mutex.</li>
 </ul>
-<p><em>Explained in:</em> <a href="../../standards/threading-and-timing/#one-lock">standards/threading-and-timing.md</a></p>
+<p><em>Explained in:</em> <a href="../../standards/threading-and-timing/#owner-contexts">standards/threading-and-timing.md</a></p>
 <h2 id="kb-hw-004">KB-HW-004: Configure peripherals the way the vendor SDK expects<a class="headerlink" href="#kb-hw-004" title="Permanent link">&para;</a></h2>
 <p><strong>GUIDE</strong> · library, hal · since 1.0</p>
 <p>Where the vendor's culture is a configuration tool (STM32CubeMX, MCUXpresso), the port wraps the generated handles;
 where the SDK has a full run-time API (ESP-IDF), the port configures the peripheral itself from a spec. Either way the
-rest of the stack sees only the <code>Base*</code> interface.</p>
-<p><em>Explained in:</em> <a href="../../standards/library/#interfaces">standards/library.md</a></p>
+rest of the stack sees only the <code>kb::iface</code> contract.</p>
+<p><em>Explained in:</em> <a href="../../standards/library/#mcu-ports">standards/library.md</a></p>
 <h2 id="kb-hw-005">KB-HW-005: Clock speeds and bus settings come from configuration, not literals<a class="headerlink" href="#kb-hw-005" title="Permanent link">&para;</a></h2>
 <p><strong>SHOULD</strong> · library, hal · since 1.0</p>
-<p>A port object takes clock speed, mode and pins from its constructor spec or the board config; it hard-codes none of
-them.</p>
+<p>A port object takes clock speed, mode and pins from its constructor spec, which the HAL's board binding fills from the
+devicetree; it hard-codes none of them.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li>review: Bus clocks, modes and pins in the port come from the spec or the board config.</li>
+<li>review: Bus clocks, modes and pins in the port come from the spec, filled from the board tree.</li>
 </ul>
-<p><em>Explained in:</em> <a href="../../standards/hal/#the-platform-bind">standards/hal.md</a></p>
+<p><em>Explained in:</em> <a href="../../standards/hal/#board-description">standards/hal.md</a></p>
 <h2 id="kb-hw-006">KB-HW-006: A port publishes its measured performance<a class="headerlink" href="#kb-hw-006" title="Permanent link">&para;</a></h2>
 <p><strong>SHOULD</strong> · library · since 1.0</p>
 <p>A port's documentation lists measured timings for the foundation operations (an 8-byte SPI transfer, a GPIO set, an ADC
@@ -2175,10 +2118,11 @@ path needs more.</p>
 <ul>
 <li>review: The port's documentation has a measured timing table for the foundation operations.</li>
 </ul>
-<h2 id="kb-hw-007">KB-HW-007: A board HAL starts from a complete hardware picture<a class="headerlink" href="#kb-hw-007" title="Permanent link">&para;</a></h2>
+<h2 id="kb-hw-007">KB-HW-007: A HAL board starts from a complete hardware picture<a class="headerlink" href="#kb-hw-007" title="Permanent link">&para;</a></h2>
 <p><strong>GUIDE</strong> · hal · since 1.0</p>
-<p>Before writing a board HAL, have the schematic and pin-out, the full chip list, the chosen MCU variant, and a released
-driver and kb-core support for every chip and peripheral on the board. A missing peripheral goes into kb-core first.</p>
+<p>Before writing a HAL or a new board of one, have the schematic and pin-out, the full chip list, the chosen MCU variant,
+the board's devicetree with the evidence of each safety fact, and a released driver, handler and port support for every
+chip and peripheral on the board. A missing contract or handler goes into kb-core first.</p>
 <p><em>Explained in:</em> <a href="../../checklists/new-board-hal/">checklists/new-board-hal.md</a></p>
 <h2 id="kb-hw-008">KB-HW-008: STM32 ports use CubeMX, the STM32 HAL, CMake and FreeRTOS by default<a class="headerlink" href="#kb-hw-008" title="Permanent link">&para;</a></h2>
 <p><strong>GUIDE</strong> · library, hal · since 1.0</p>
@@ -2261,8 +2205,8 @@ itself. A product that signs its images verifies the signature before booting an
 </ul>
 <h2 id="kb-hw-015">KB-HW-015: Firmware logs why it booted and what it is<a class="headerlink" href="#kb-hw-015" title="Permanent link">&para;</a></h2>
 <p><strong>SHOULD</strong> · firmware · since 1.0</p>
-<p>On every start the firmware logs the reset reason from the bind and its own version, release train and provenance
-header.</p>
+<p>On every start the firmware logs the reset reason from the board binding and its own version, release train and
+provenance header.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li>review: The boot log has the reset reason and the version and provenance.</li>
@@ -2298,7 +2242,7 @@ Porting page) as logical ACTIVE and INACTIVE.</p>
 first driver call.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li><code>port-conformance</code> (planned): the Base* conformance suite passes for the named MCU family, on the host against a
+<li><code>port-conformance</code> (planned): the contract conformance suite passes for the named MCU port, on the host against a
   mocked SDK and, on a scheduled job with a board, as loopback tests</li>
 <li>review: Each port sets the output level before the direction; the Porting page lists every control pin with its idle
   level; on a real MCU the bench bring-up checks the pins at reset.</li>
@@ -2319,11 +2263,11 @@ caller's stack or in a function-local static.</p>
 <p><em>Why:</em> Observed on hardware, each of these host faults looked like a chip fault on the bench.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li><code>port-conformance</code> (planned): the Base* conformance suite passes for the named MCU family, on the host against a
+<li><code>port-conformance</code> (planned): the contract conformance suite passes for the named MCU port, on the host against a
   mocked SDK and, on a scheduled job with a board, as loopback tests</li>
 <li>review: The MCU-specific items (DMA-capable memory, first frame after a clock change) are run on the bench.</li>
 </ul>
-<p><em>Explained in:</em> <a href="../../standards/hal/#the-platform-bind">standards/hal.md</a></p>
+<p><em>Explained in:</em> <a href="../../standards/library/#mcu-ports">standards/library.md</a></p>
 
 
 
@@ -2443,10 +2387,64 @@ caller's stack or in a function-local static.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>

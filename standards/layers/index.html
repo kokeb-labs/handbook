@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -102,72 +103,6 @@
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/standards/layers/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -1085,7 +1020,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1249,17 +1184,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#the-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The test
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -1290,6 +1214,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hot-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot paths
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1543,6 +1478,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1736,17 +1677,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#the-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The test
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -1777,6 +1707,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hot-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot paths
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1817,40 +1758,34 @@
 
 
 <h1 id="layers">Layers<a class="headerlink" href="#layers" title="Permanent link">&para;</a></h1>
-<p>The Kokeb Labs stack, what each layer promises to the one above, what it may depend on, and which includes are
-allowed. The per-layer pages give the detail; this page is the contract between them.</p>
+<p>The Kokeb Labs stack, what each layer promises to the one above, what it may depend on, which includes are allowed,
+and what each hop costs on a real-time path. The per-layer pages give the detail; this page is the contract between
+them.</p>
 <h2 id="the-stack">The stack<a class="headerlink" href="#the-stack" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> ┌──────────────────────────────────────────────────────────────────────────────┐
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a> │ Product app            product repository, product org namespace &lt;board&gt;::app│
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> │   uses the HAL facade and managers, kb::rtos, the kb-core logger             │
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a> ├──────────────────────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a> │ Board HAL              board HAL repository, product org  namespace &lt;board&gt;  │
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a> │   board config, pin table, board managers, on kb-hal-common (kb::hal)        │
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a> │  ┌────────────────────────────────────────────────────────────────────────┐  │
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a> │  │ Platform bind      bsp_bind/&lt;family&gt;   creates the MCU family's objects│  │
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a> │  └────────────────────────────────────────────────────────────────────────┘  │
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a> ├──────────────────────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a> │ kb-core handlers       kb-core/handlers/&lt;chip&gt;, handlers/common  namespace kb│
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a> │   one handler per chip: lock, lifecycle, error mapping, VisitDriver          │
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a> ├──────────────────────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a> │ kb-core interfaces     kb-core/interfaces: base/ (Base*), mcu/&lt;family&gt;/      │
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a> ├──────────────────────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a> │ kb-core rtos           kb-core/rtos: the only RTOS access                    │
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a> ├──────────────────────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a> │ kb-core utils          kb-core/utils/general, utils/canopen                  │
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a> ├──────────────────────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a> │ Chip drivers           driver-&lt;chip&gt;, in kb-core/drivers/ as submodules      │
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a> │   platform-free C++20 templates on a CRTP port            namespace &lt;chip&gt;   │
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a> └──────────────────────────────────────────────────────────────────────────────┘
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> layer                  where                                 namespace
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a> ─────────────────────  ────────────────────────────────────  ────────────────
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> Product application    product repository                    &lt;name&gt;::app
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a> Product HAL            hal-&lt;name&gt;; boards/&lt;board&gt;/ creates   &lt;name&gt;, API in
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>                        the ports and handlers                &lt;name&gt;::hal
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a> Shared domain library  lib-&lt;domain&gt; (optional)               kb::&lt;domain&gt;
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a> kb-core runtime        components/lib/runtime                kb::runtime
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a> kb-core handlers       components/lib/handlers               kb::handlers
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a> kb-core interfaces     components/lib/interfaces (concepts)  kb::iface
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a> kb-core rtos, dma      components/lib/rtos, dma              kb::rtos, kb::dma
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a> kb-core utils          components/lib/utils                  kb, kb::utils
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a> Chip drivers           driver-&lt;chip&gt;, in components/drivers/ &lt;chip&gt;
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a> MCU ports (components/ports/&lt;mcu&gt;/, later port-&lt;family&gt;) implement the interfaces
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a> contracts over one SDK; the HAL's boards/&lt;board&gt;/ instantiates them.
 </span></code></pre></div>
-<p>Dependencies point down only. A layer MUST NOT include, link or call anything above it, and the submodule graph
-MUST stay acyclic: product → board HAL → kb-hal-common and kb-core → drivers.</p>
-<p>Inside kb-core the direction is fixed: <code>utils</code> ← <code>rtos</code> ← <code>interfaces</code> ← <code>handlers</code>. Each part MAY depend on the
-parts to its left and MUST NOT depend on the parts to its right. The four parts are separate CMake targets
-(<code>kb::utils</code>, <code>kb::rtos</code>, <code>kb::interfaces</code>, <code>kb::handlers</code>), so a wrong include fails to link
-(<a href="../library/#kb-core-build">library.md</a>).</p>
-<p>Drivers depend on nothing in kb-core, and kb-core's <code>utils</code>, <code>rtos</code> and <code>interfaces</code> do not depend on drivers.
-They meet in the handler, where an adapter implements a driver's port with <code>Base*</code> calls.</p>
+<p>Dependencies point down only. A layer MUST NOT include, link or call anything above it, and the repository graph
+MUST stay acyclic: product → HAL → shared libraries → kb-core → drivers; a port depends on kb-core's installed
+contracts only.</p>
+<p>Inside kb-core the direction is fixed: <code>utils</code> ← <code>rtos</code> ← <code>interfaces</code> ← <code>handlers</code> ← <code>runtime</code>, with <code>dma</code> on
+<code>utils</code>. Each part is its own CMake target (<code>kb::utils</code>, <code>kb::rtos</code>, <code>kb::dma</code>, <code>kb::interfaces</code>, <code>kb::handlers</code>,
+<code>kb::runtime</code>), so a wrong include fails to build (<a href="../library/#kb-core">library.md</a>).</p>
+<p>Drivers depend on nothing in kb-core. They meet kb-core in a handler binding, whose port satisfies the driver's port
+concept over a <code>kb::iface</code> contract.</p>
 <h2 id="what-each-layer-promises-and-depends-on">What each layer promises and depends on<a class="headerlink" href="#what-each-layer-promises-and-depends-on" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1870,50 +1805,57 @@ They meet in the handler, where an adapter implements a driver's port with <code
 </tr>
 <tr>
 <td>utils</td>
-<td>Platform-free helpers, <code>kb::Status</code>, and CANopen frame builders</td>
+<td><code>kb::Status</code>, <code>kb::Result&lt;T&gt;</code>, time types, the application vocabulary (<code>Reading</code>, <code>Outcome</code>, <code>Presence</code>)</td>
 <td>The C++ standard library</td>
 <td><a href="../library/">library.md</a></td>
 </tr>
 <tr>
 <td>rtos</td>
-<td>The only mutex, delay, thread, queue and timer types; the same API on FreeRTOS, ThreadX and none</td>
-<td>utils; the selected RTOS, only inside its backend folder</td>
+<td>The only mutex, sleep, thread, queue, event and timer types; the same API on every backend</td>
+<td>utils; the selected RTOS, only in its boundary files</td>
 <td><a href="../library/">library.md</a></td>
 </tr>
 <tr>
 <td>interfaces</td>
-<td><code>Base*</code> peripheral classes with the same behaviour on every MCU family; <code>ToStatus()</code> for every error type; the monotonic clock</td>
-<td>utils, rtos; the vendor SDK, only inside <code>mcu/&lt;family&gt;/</code></td>
+<td>Contracts as concepts (<code>I2cBus</code>, <code>SpiDevice</code>, <code>GpioOutput</code>, <code>MonotonicClock</code>, <code>LogSink</code>, ...), <code>*Ref</code> for run-time choice, the host port</td>
+<td>utils, rtos</td>
 <td><a href="../library/">library.md</a></td>
 </tr>
 <tr>
+<td>MCU port</td>
+<td>Types that satisfy the contracts on one SDK, proved by <code>static_assert</code></td>
+<td>kb-core's installed headers; the SDK in its boundary files</td>
+<td><a href="../library/#mcu-ports">library.md</a></td>
+</tr>
+<tr>
 <td>Handler</td>
-<td>A thread-safe, typed API per chip returning <code>kb::Result&lt;T&gt;</code>; <code>VisitDriver()</code> for the rest; diagnostics</td>
-<td>Drivers, <code>Base*</code>, rtos, utils</td>
+<td>A single-threaded core per chip behind an owner or guarded facade; typed operations returning <code>kb::Result&lt;T&gt;</code>; start plan; health</td>
+<td>Drivers, interfaces, rtos, utils</td>
 <td><a href="../handler/">handler.md</a></td>
 </tr>
 <tr>
-<td>Platform bind</td>
-<td><code>Base*</code> objects for the board's buses and pins, created and destroyed by slot; reset reason, restart, heap figures, LED strip</td>
-<td>The MCU family's <code>Esp*</code> / <code>Stm*</code> / <code>Host*</code> classes and SDK</td>
+<td>Runtime</td>
+<td>Part table, start runner, presence, cells, rings, safe stop, authority</td>
+<td>handlers and below</td>
 <td><a href="../hal/">hal.md</a></td>
 </tr>
 <tr>
-<td>Board HAL</td>
-<td>One facade with ordered, fail-closed start-up, one manager per board function, <code>kb::Status</code> everywhere, one <code>CollectDiagnostics()</code></td>
-<td><code>kb-hal-common</code>, handlers, <code>Base*</code>, rtos, <code>pincfg</code>, its bind</td>
+<td>Product HAL</td>
+<td>A mission API of concepts and observations; one owner per bus and manager; presence per part; two-stage safe stop</td>
+<td>kb-core, <code>lib-&lt;domain&gt;</code>, its ports</td>
 <td><a href="../hal/">hal.md</a></td>
 </tr>
 <tr>
 <td>Product</td>
-<td>The board's behaviour: tasks, protocols, faults</td>
-<td>The HAL facade and managers, rtos, the kb-core logger</td>
+<td>The board's behaviour: modes, laws, protocols, faults</td>
+<td>The HAL's <code>api/</code> target, utils, rtos</td>
 <td><a href="../product/">product.md</a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="three-kinds-of-specific">Three kinds of "specific"<a class="headerlink" href="#three-kinds-of-specific" title="Permanent link">&para;</a></h2>
-<p>Code is specific to a chip, to an MCU, or to a product. Each kind has one place, and the rules differ:</p>
+<p>Code is specific to a chip, to an MCU, or to a product. Each kind has one place
+(<a href="../../adr/0014-three-kinds-of-specific/">ADR-0014</a>):</p>
 <table>
 <thead>
 <tr>
@@ -1926,55 +1868,36 @@ They meet in the handler, where an adapter implements a driver's port with <code
 <tbody>
 <tr>
 <td>Chip-specific</td>
-<td>The register map and start-up sequence of a fictional ZP100 pressure sensor</td>
-<td>Its own driver (<code>driver-zp100</code>) and its handler (<code>handlers/zp100/</code>)</td>
-<td>Fine there. Nothing outside the driver and its handler knows the chip's registers.</td>
+<td>The register map and start-up of a fictional ZP100 pressure sensor</td>
+<td>Its driver and its handler binding</td>
+<td>Fine there. Nothing else knows the chip's registers.</td>
 </tr>
 <tr>
 <td>MCU-specific</td>
-<td>ESP-IDF I2C master calls, the STM32 HAL, the ESP32 RMT peripheral</td>
-<td>Only <code>interfaces/mcu/&lt;family&gt;/</code> in kb-core (and, above core, a board HAL's <code>bsp_bind/&lt;family&gt;/</code> and a product's <code>platform/</code>)</td>
-<td>The build selects one family and compiles only that folder. Each header there <code>#error</code>s in any other build.</td>
+<td>ESP-IDF I2C master calls, the STM32 HAL, the ESP32 RMT</td>
+<td>The MCU port's boundary files; a HAL's <code>boards/&lt;board&gt;/</code>; a product's <code>platform/</code></td>
+<td>The build selects the port; no file outside those tests a platform macro.</td>
 </tr>
 <tr>
 <td>Product-specific</td>
-<td>A board's pin numbers, a product's fault codes, its motor limits, which channels it uses</td>
-<td>The product's board HAL or the product repository</td>
-<td>Never in kb-core or a driver. A product need becomes a generic extension point there.</td>
+<td>A board's pins, a product's fault codes, its limits, which channels it uses</td>
+<td>The HAL, its board tree, or the product</td>
+<td>Never in kb-core, a driver or a <code>lib-&lt;domain&gt;</code>. A product need becomes a generic extension point there.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="mcu-specific-code">MCU-specific code<a class="headerlink" href="#mcu-specific-code" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>KB_MCU=ESP32|STM32|HOST|NONE</code> selects the family (<a href="../library/#interfaces">library.md</a>). Only
-  <code>interfaces/mcu/&lt;family&gt;/</code> for that family is compiled; the other family folders are not on the include path.</li>
-<li>Every header in <code>interfaces/mcu/&lt;family&gt;/</code> stops a build for any other family:</li>
+<li><code>KB_MCU=HOST|ESP32|STM32</code> selects the MCU gate and the default RTOS. kb-core compiles no MCU source and produces
+  no platform macro: the build picks folders, code does not pick itself.</li>
+<li>A port is its own CMake project that uses kb-core only through the installed package, with its own boundary
+  files and deviations. It proves each contract with <code>static_assert(kb::iface::I2cBus&lt;Port&gt;)</code> beside the type.</li>
+<li>A driver that needs one MCU's peripheral (WS2812 timing on the ESP32 RMT) is a row in kb-core's MCU gate table.
+  Enabling it for another MCU stops CMake at configure time.</li>
+<li>Differences between variants of one family use the vendor's capability macros, only inside that port.</li>
 </ul>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// interfaces/mcu/esp32/include/kb/interfaces/esp32/EspI2c.h</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="cp">#ifndef KB_ESP_I2C_H</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cp">#define KB_ESP_I2C_H</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="cp">#if !defined(KB_MCU_ESP32)</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="cp">#error "EspI2c.h is ESP32 code; this build selects another KB_MCU"</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="cp">#endif</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">// ...</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="cp">#endif </span><span class="c1">// KB_ESP_I2C_H</span>
-</span></code></pre></div>
-<ul>
-<li>A driver that needs one MCU's peripheral (WS2812 timing on the ESP32 RMT) is listed in the MCU gate table in
-  <code>cmake/kb_build_settings.cmake</code>. Enabling it for another MCU stops CMake at configure time instead of failing
-  later at link time or on the bench:</li>
-</ul>
-<div class="language-cmake highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># &lt;CHIP&gt;:&lt;MCU&gt;:&lt;peripheral&gt;, generated from catalog/compat.yml (release.md)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">set</span><span class="p">(</span><span class="s">KB_MCU_GATES</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="s2">"WS2812:ESP32:RMT"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">)</span>
-</span></code></pre></div>
-<p>With <code>KB_ENABLE_WS2812=ON</code> and <code>KB_MCU=STM32</code>, configure fails with a message naming the gate.
-- Differences between variants of one family (ESP32-C6 and ESP32-S3, two STM32 lines) use the vendor's capability
-  macros (<code>SOC_*_SUPPORTED</code>, the STM32 <code>HAL_*_MODULE_ENABLED</code> and peripheral defines) and only inside
-  <code>mcu/&lt;family&gt;/</code>.</p>
 <h3 id="product-specific-code">Product-specific code<a class="headerlink" href="#product-specific-code" title="Permanent link">&para;</a></h3>
-<p>Product needs reach kb-core and drivers only as generic extension points:</p>
+<p>Product needs reach kb-core, drivers and shared libraries only as generic extension points:</p>
 <table>
 <thead>
 <tr>
@@ -1985,31 +1908,26 @@ They meet in the handler, where an adapter implements a driver's port with <code
 <tbody>
 <tr>
 <td><code>#ifdef MY_PRODUCT</code> around a channel or a feature</td>
-<td>A config mask in the handler or driver <code>Config</code> (<code>channel_mask</code>, <code>features</code>)</td>
+<td>A mask in the driver or handler <code>Config</code> (<code>channel_mask</code>, <code>features</code>)</td>
 </tr>
 <tr>
 <td>A hard-coded table of motor or sensor profiles</td>
-<td>A profile table the board HAL passes in (<code>std::span&lt;const Profile&gt;</code>)</td>
+<td>A table the HAL passes in (<code>std::span&lt;const Profile&gt;</code>)</td>
 </tr>
 <tr>
 <td>A product's own transport or storage in core</td>
-<td>A backend interface in <code>interfaces/base/</code> that the board HAL implements</td>
+<td>A contract (concept) in <code>kb::iface</code> that the port or HAL satisfies</td>
 </tr>
 <tr>
-<td>A product's log format or sink in core</td>
-<td>An injected logger: the kb-core logger takes a sink from the HAL</td>
+<td>A product's log format in core</td>
+<td>A <code>LogSink</code> the HAL provides</td>
 </tr>
 </tbody>
 </table>
-<h3 id="the-test">The test<a class="headerlink" href="#the-test" title="Permanent link">&para;</a></h3>
-<p>Shared code (drivers, kb-core outside <code>interfaces/mcu/</code>, <code>kb-hal-common</code>) MUST NOT test <code>ESP_PLATFORM</code>,
-<code>STM32*</code>, <code>__ZEPHYR__</code>, a board or a product macro, or any similar platform switch.</p>
-<p>For any change to kb-core or a driver, ask: <strong>could a second, made-up product with a different board use it
-without editing core?</strong> If not, the change is product-specific and belongs in that product's board HAL or
-repository, or it needs a generic extension point first.</p>
+<p>For any change to kb-core, a driver or a <code>lib-&lt;domain&gt;</code>, ask: <strong>could a second, made-up product with a different
+board use it without editing core?</strong> If not, it belongs in that product's HAL or repository, or it needs a generic
+extension point first.</p>
 <h2 id="includes">Includes<a class="headerlink" href="#includes" title="Permanent link">&para;</a></h2>
-<p>Paths below use the one-root-per-part layout from <a href="../naming-and-style/#include-roots-and-headers">naming-and-style.md</a>
-(<code>kb/interfaces/...</code>, <code>kb/rtos/...</code>).</p>
 <table>
 <thead>
 <tr>
@@ -2021,53 +1939,63 @@ repository, or it needs a generic extension point first.</p>
 <tbody>
 <tr>
 <td>Driver (<code>inc/</code>, <code>src/</code>)</td>
-<td><code>&lt;cstdint&gt;</code>, <code>&lt;cstddef&gt;</code>, <code>&lt;array&gt;</code>, <code>&lt;algorithm&gt;</code>, <code>&lt;type_traits&gt;</code>, <code>&lt;concepts&gt;</code>, <code>&lt;limits&gt;</code>, <code>&lt;cmath&gt;</code>, <code>&lt;cstring&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;utility&gt;</code>, <code>&lt;optional&gt;</code>, <code>&lt;bit&gt;</code>; its own headers</td>
-<td>Anything from kb-core or another Kokeb Labs repository; any vendor SDK, RTOS or <code>esp_*</code> header; <code>&lt;iostream&gt;</code>, <code>&lt;cstdio&gt;</code>, <code>&lt;string&gt;</code>, <code>&lt;functional&gt;</code>, <code>&lt;memory&gt;</code>, <code>&lt;vector&gt;</code>, <code>&lt;map&gt;</code>, <code>&lt;thread&gt;</code>, <code>&lt;mutex&gt;</code></td>
+<td>the target library subset; its own headers</td>
+<td>anything from kb-core or another Kokeb Labs repository; any SDK or RTOS header</td>
 </tr>
 <tr>
-<td><code>utils/general</code>, <code>utils/canopen</code></td>
-<td>Standard headers; other <code>kb/utils/</code> headers</td>
-<td>rtos, interfaces, handlers; any RTOS or vendor SDK header</td>
+<td>kb-core <code>utils</code></td>
+<td>standard headers; other <code>kb/utils/</code> headers</td>
+<td>any other part; any RTOS or SDK header</td>
 </tr>
 <tr>
-<td><code>rtos/</code></td>
-<td>Standard headers; <code>kb/utils/</code>; the selected RTOS, only in its backend folder and the <code>.cpp</code> files</td>
-<td>interfaces; handlers; any HAL or driver</td>
+<td>kb-core <code>rtos</code></td>
+<td>standard headers; <code>kb/utils/</code>; the selected RTOS, only in its boundary files</td>
+<td>interfaces, handlers, runtime</td>
 </tr>
 <tr>
-<td><code>interfaces/base/</code></td>
-<td>Standard headers; <code>kb/utils/</code>; <code>kb/rtos/</code>; other <code>base/</code> headers</td>
-<td>Any <code>mcu/&lt;family&gt;/</code> header; any vendor SDK or RTOS header</td>
+<td>kb-core <code>interfaces</code></td>
+<td><code>kb/utils/</code>, <code>kb/rtos/</code></td>
+<td>handlers, runtime; any SDK header; anything from <code>components/ports/</code></td>
 </tr>
 <tr>
-<td><code>interfaces/mcu/&lt;family&gt;/</code></td>
-<td>Its family's SDK; <code>base/</code>; <code>kb/utils/</code>; <code>kb/rtos/</code></td>
-<td>Another family's headers; rtos backend internals</td>
+<td>kb-core <code>handlers</code></td>
+<td>its driver's headers; <code>kb/interfaces/</code>, <code>kb/rtos/</code>, <code>kb/utils/</code></td>
+<td>runtime; any SDK or RTOS header; any port</td>
 </tr>
 <tr>
-<td>Handler (<code>handlers/</code>)</td>
-<td>Its driver's umbrella header; <code>kb/interfaces/Base*.h</code>; <code>kb/rtos/</code>; <code>kb/utils/</code>; <code>kb/handlers/common/</code></td>
-<td><code>mcu/&lt;family&gt;/</code> headers; vendor SDK or RTOS headers; HAL or product headers</td>
+<td>kb-core <code>runtime</code></td>
+<td><code>kb/handlers/</code> and the parts below</td>
+<td>any SDK or RTOS header; any port; HAL headers</td>
 </tr>
 <tr>
-<td>Platform bind (<code>bsp_bind/&lt;family&gt;/</code>)</td>
-<td>Everything below it, including <code>Esp*</code> / <code>Stm*</code> / <code>Host*</code> and the SDK</td>
-<td>Product headers; another family's bind</td>
+<td>MCU port</td>
+<td>kb-core's installed <code>kb/&lt;part&gt;/</code> headers; its SDK in its boundary files</td>
+<td>kb-core sources or private headers</td>
 </tr>
 <tr>
-<td>HAL outside <code>bsp_bind/</code></td>
-<td><code>kb-hal-common</code>; handlers; <code>kb/interfaces/Base*.h</code>; <code>kb/rtos/</code>; <code>pincfg</code>; the bind's interface header</td>
-<td>Vendor SDK, <code>esp_*</code>, FreeRTOS headers; <code>mcu/&lt;family&gt;/</code>; driver headers (drivers are reached through <code>VisitDriver()</code>)</td>
+<td><code>lib-&lt;domain&gt;</code></td>
+<td>kb-core headers</td>
+<td>any HAL or product header; any SDK header</td>
+</tr>
+<tr>
+<td>HAL outside <code>boards/</code></td>
+<td>kb-core parts, <code>lib-&lt;domain&gt;</code>, the generated <code>kb_dt_&lt;domain&gt;.hpp</code></td>
+<td>SDK and RTOS headers; port headers</td>
+</tr>
+<tr>
+<td>HAL <code>boards/&lt;board&gt;/</code></td>
+<td>everything above plus its ports and SDK</td>
+<td>another board's files; product headers</td>
 </tr>
 <tr>
 <td>Product outside <code>platform/</code></td>
-<td>The HAL's public API headers (facade and managers); <code>kb/rtos/</code>; the kb-core logger</td>
-<td>Handlers; drivers; <code>Base*</code>; <code>mcu/&lt;family&gt;/</code>; vendor SDK or raw FreeRTOS</td>
+<td>the HAL's <code>api/</code> headers, <code>kb/utils/</code>, <code>kb/rtos/</code></td>
+<td><code>kb/interfaces/</code>, <code>kb/handlers/</code>, <code>kb/runtime/</code>; drivers; ports; SDK or raw RTOS</td>
 </tr>
 <tr>
 <td>Product <code>platform/</code></td>
-<td>The vendor SDK, for start-up, partitions, OTA and the console</td>
-<td>Handlers and drivers</td>
+<td>the SDK, for start-up, partitions, OTA and the console</td>
+<td>handlers, drivers, managers</td>
 </tr>
 </tbody>
 </table>
@@ -2075,23 +2003,113 @@ repository, or it needs a generic extension point first.</p>
 <h3 id="how-the-rules-are-enforced">How the rules are enforced<a class="headerlink" href="#how-the-rules-are-enforced" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Drivers</strong>: the host test build compiles every header with <code>-fno-exceptions -fno-rtti</code> and no platform include
-  paths, so a forbidden include fails to compile.</li>
-<li><strong>kb-core</strong>: each part is its own target and links only the parts to its left, so an upward include fails. CI
-  builds every target with <code>KB_MCU=NONE</code> and <code>KB_MCU=HOST</code>, and a lint rejects platform macros (<code>ESP_PLATFORM</code>,
-  <code>STM32*</code>, <code>__ZEPHYR__</code>) outside <code>interfaces/mcu/</code>.</li>
-<li><strong>HALs</strong>: the boundary lint in <code>kb-hal-common</code> rejects SDK, RTOS and driver includes outside <code>bsp_bind/</code>, and
-  calls that reach a driver without <code>VisitDriver()</code>.</li>
-<li><strong>Products</strong>: the same lint, run over everything outside <code>platform/</code>.</li>
+  paths.</li>
+<li><strong>kb-core</strong>: CMake visibility (backends and parts linked PRIVATE where the table says so), the include and
+  dependency checker (<code>tools/include_checker/</code>), the poison build (an <code>#if</code> on a platform macro fails) and a symbol
+  lint on linked objects.</li>
+<li><strong>HALs and products</strong>: the same include checker with the HAL's own zone file, run over the HAL and the product.</li>
 <li><strong>Everyone</strong>: reviewers check the tables above; a new exception is a change to this page.</li>
 </ul>
-<h2 id="layer-skips-are-defects">Layer skips are defects<a class="headerlink" href="#layer-skips-are-defects" title="Permanent link">&para;</a></h2>
-<p>Code that reaches past the layer below it is a defect even when it works, because the skipped layer's lock,
-lifecycle or error mapping no longer applies. Fix it by adding the missing call to the layer that was skipped.
-Typical cases:</p>
+<h2 id="hot-paths">Hot paths<a class="headerlink" href="#hot-paths" title="Permanent link">&para;</a></h2>
+<p>Drivers bind to their port at compile time (CRTP, <a href="../../adr/0003-crtp-ports/">ADR-0003</a>). The layers above keep that
+property on every real-time path (<a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>). What each hop costs:</p>
+<table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>Mechanism</th>
+<th>Cost per call</th>
+<th>Inlines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>application → manager, same context</td>
+<td>direct call, templated on the API concept</td>
+<td>none</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>application → manager through a <code>*Ref</code></td>
+<td>function pointer from a constant table and a context pointer</td>
+<td>one indirect call; blocks inlining</td>
+<td>no</td>
+</tr>
+<tr>
+<td>read another context's data</td>
+<td>snapshot cell or handler <code>Latest()</code></td>
+<td>a copy of the struct (retried if torn)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>intent to another context</td>
+<td>snapshot cell publish</td>
+<td>a copy; latency up to the receiver's period</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>exactly-once command</td>
+<td>request ring post, completion later</td>
+<td>a copy; latency at least one owner step</td>
+<td>yes, never on a hot path</td>
+</tr>
+<tr>
+<td>manager → handler, owner context</td>
+<td>owner pass (<code>OwnerHeld</code>), constant <code>Op</code></td>
+<td>none; the <code>switch</code> folds</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>manager → handler through <code>Guarded</code></td>
+<td>handler mutex then bus mutex, bounded</td>
+<td>two RTOS calls; priority inversion risk</td>
+<td>no</td>
+</tr>
+<tr>
+<td>caller → handler through <code>OwnerAccess::Request</code></td>
+<td>queue post, wait for the owner</td>
+<td>a context switch and up to one owner period</td>
+<td>no</td>
+</tr>
+<tr>
+<td>handler → driver → port</td>
+<td>CRTP on the concrete port type</td>
+<td>none down to the SDK call</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>driver → port through a <code>*Ref</code> port</td>
+<td>function pointer per hook</td>
+<td>one indirect call per hook</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>The bus transfer itself dominates (microseconds for an SPI frame, milliseconds for a UART exchange). The hops that
+matter are the ones that wait (mutexes, queues) and the ones that block inlining. Rules:</p>
 <ul>
-<li>A manager calling a driver through a handler's <code>GetDriver()</code>, which bypasses the handler lock.</li>
-<li>An application calling an <code>Esp*</code> class or raw FreeRTOS instead of the facade and <code>kb::rtos</code>.</li>
-<li>Middleware including a handler header.</li>
+<li>Inside an owner context the control loop, manager, handler, driver and port MUST be templates on concepts,
+  instantiated with concrete types by the HAL's composition.</li>
+<li>Type-erased <code>*Ref</code> values MUST NOT sit inside a real-time step or under a per-transfer hook when the type is
+  known at build time. They are for cold boundaries: an application built without the concrete type, or a choice
+  made once at start-up.</li>
+<li>No mutex and no queue on a real-time path. <code>Guarded</code> is for slow devices shared by several threads.</li>
+<li>Crossing a context costs a copy and a period. Cells carry small plain structs; a loop that writes an actuator
+  every step runs in that actuator's owner context.</li>
+<li>No virtual functions and no function pointers on a chip-touching or real-time path; kb-core has none at all.
+  Above the real-time path (application logic, a HAL's application side, tools) a class hierarchy is allowed where
+  it is the clearest design, on the conditions of <a href="../../adr/0024-virtual-functions-by-layer/">ADR-0024</a>
+  (KB-ARCH-050): never called from a real-time step, an interrupt or the safe stop, never in shared memory, never on
+  the heap, and only in folders listed in <code>.kokeb/handbook.yml</code>.</li>
+</ul>
+<h2 id="layer-skips-are-defects">Layer skips are defects<a class="headerlink" href="#layer-skips-are-defects" title="Permanent link">&para;</a></h2>
+<p>Code that reaches past the layer below it is a defect even when it works, because the skipped layer's ownership,
+start-up or error mapping no longer applies. Fix it by adding the missing call to the layer that was skipped. A
+layer is never skipped for speed: the owner path is already as fast as a direct call. Typical cases:</p>
+<ul>
+<li>A manager calling a driver directly, or a handler of a bus it does not own.</li>
+<li>An application including a handler, a port or a generated board header instead of the HAL's <code>api/</code>.</li>
+<li>A second thread calling a manager's mutator instead of posting to its owner.</li>
 </ul>
 
 
@@ -2212,10 +2230,64 @@ Typical cases:</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>

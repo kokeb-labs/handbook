@@ -27,7 +27,7 @@
     
     
       
-        <title>Board HAL contract - Kokeb Labs handbook</title>
+        <title>Product HAL contract - Kokeb Labs handbook</title>
       
     
     
@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -98,76 +99,10 @@
   <meta name="theme-color" content="#1b2140" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kokeb Labs">
-  <meta property="og:title" content="Board HAL contract - Kokeb Labs handbook">
+  <meta property="og:title" content="Product HAL contract - Kokeb Labs handbook">
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/standards/hal/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -188,7 +123,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#board-hal-contract" class="md-skip">
+        <a href="#product-hal-contract" class="md-skip">
           Skip to content
         </a>
       
@@ -226,7 +161,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Board HAL contract
+              Product HAL contract
             
           </span>
         </div>
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -1094,7 +1029,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1112,7 +1047,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1149,10 +1084,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#managers" class="md-nav__link">
+  <a href="#the-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Managers
+        The model
       
     </span>
   </a>
@@ -1160,10 +1095,104 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#facade-and-start-up" class="md-nav__link">
+  <a href="#rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Facade and start-up
+        Rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#start-up-and-presence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start-up and presence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#real-time-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Real-time steps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safe-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safe stop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hot-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#board-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Board description
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository
       
     </span>
   </a>
@@ -1171,10 +1200,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-platform-bind" class="md-nav__link">
+  <a href="#adding-without-touching-what-exists" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The platform bind
+        Adding without touching what exists
       
     </span>
   </a>
@@ -1182,10 +1211,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#board-config" class="md-nav__link">
+  <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Board config
+        Checks
       
     </span>
   </a>
@@ -1193,21 +1222,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lints" class="md-nav__link">
+  <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lints
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tests-and-docs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tests and docs
+        Tests
       
     </span>
   </a>
@@ -1509,6 +1527,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1658,10 +1682,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#managers" class="md-nav__link">
+  <a href="#the-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Managers
+        The model
       
     </span>
   </a>
@@ -1669,10 +1693,104 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#facade-and-start-up" class="md-nav__link">
+  <a href="#rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Facade and start-up
+        Rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#start-up-and-presence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start-up and presence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#real-time-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Real-time steps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safe-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safe stop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hot-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#board-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Board description
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository
       
     </span>
   </a>
@@ -1680,10 +1798,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-platform-bind" class="md-nav__link">
+  <a href="#adding-without-touching-what-exists" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The platform bind
+        Adding without touching what exists
       
     </span>
   </a>
@@ -1691,10 +1809,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#board-config" class="md-nav__link">
+  <a href="#checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Board config
+        Checks
       
     </span>
   </a>
@@ -1702,21 +1820,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lints" class="md-nav__link">
+  <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lints
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tests-and-docs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tests and docs
+        Tests
       
     </span>
   </a>
@@ -1748,213 +1855,256 @@
   
 
 
-<h1 id="board-hal-contract">Board HAL contract<a class="headerlink" href="#board-hal-contract" title="Permanent link">&para;</a></h1>
-<p>What a board HAL provides, what lives in the shared <code>kb-hal-common</code>, and the shape of the platform bind
-(<code>bsp_bind/&lt;family&gt;</code>). Decision: <a href="../../adr/0005-kb-hal-common/">ADR-0005</a>.</p>
+<h1 id="product-hal-contract">Product HAL contract<a class="headerlink" href="#product-hal-contract" title="Permanent link">&para;</a></h1>
+<p>What a product HAL provides and how it is built on kb-core. Decision: <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>.
+The mechanism is kb-core's <code>kb::runtime</code> (kb-core ADR-0037, with the exact types); this page is the contract a HAL
+follows.</p>
 <h2 id="what-lives-where">What lives where<a class="headerlink" href="#what-lives-where" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Repository / folder</th>
+<th>Code</th>
 <th>Where</th>
-<th>Contains</th>
 <th>Namespace</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>kb-hal-common</code></td>
-<td><code>kokeb-labs</code></td>
-<td><code>ManagerBase</code>, <code>FacadeBase</code>, <code>ManagerId</code>, the <code>PlatformBind</code> interface, the six common managers (NVS, LED, GPIO, ADC, temperature, comms), the diagnostics collector, the boundary lints and a board HAL example</td>
-<td><code>kb::hal</code></td>
+<td>Vocabulary the application sees: <code>Reading</code>, <code>Quality</code>, <code>Outcome</code>, <code>Completion</code>, <code>Presence</code>, <code>PartSet</code></td>
+<td>kb-core <code>kb::utils</code></td>
+<td><code>kb</code></td>
 </tr>
 <tr>
-<td>A board HAL</td>
-<td>The product's organization or repository</td>
-<td>The board config (bus table, chip list), the board's pin table, the bind for its MCU family, the board-specific managers (for example motor, IMU or valves), the board facade, its examples</td>
-<td><code>&lt;board&gt;</code></td>
+<td>Mechanism: part table, start runner, presence hub, snapshot cells, request rings, safe line, safe worker, stop lines, authority</td>
+<td>kb-core <code>kb::runtime</code></td>
+<td><code>kb::runtime</code></td>
 </tr>
 <tr>
-<td><code>bsp_bind/&lt;family&gt;/</code> in the HAL</td>
-<td>The board HAL</td>
-<td>The code that creates the MCU family's <code>Esp*</code> / <code>Stm*</code> / <code>Host*</code> objects from the board config</td>
-<td><code>&lt;board&gt;::bsp</code></td>
+<td>Chip access: one handler per chip</td>
+<td>kb-core <code>kb::handlers</code> (<a href="../handler/">handler.md</a>)</td>
+<td><code>kb::handlers::&lt;chip&gt;</code></td>
+</tr>
+<tr>
+<td>Product-agnostic domain code two HALs share (a valve bank, a pressure stream, an axis)</td>
+<td><code>lib-&lt;domain&gt;</code>, created on the second use (<a href="../library/#shared-domain-libraries">library.md</a>)</td>
+<td><code>kb::&lt;domain&gt;</code></td>
+</tr>
+<tr>
+<td>Managers, part table, compositions, board bindings, mission and service API</td>
+<td>the HAL, <code>hal-&lt;name&gt;</code> in <code>kokeb-labs</code></td>
+<td><code>&lt;name&gt;</code>; the application API in <code>&lt;name&gt;::hal</code></td>
+</tr>
+<tr>
+<td>Modes, policy, control laws, required parts per mode, fault grading</td>
+<td>the product application (<a href="../product/">product.md</a>)</td>
+<td><code>&lt;name&gt;::app</code></td>
 </tr>
 </tbody>
 </table>
-<p>Board HALs are product code: they live with the product, not in <code>kokeb-labs</code>. New board HALs start from
-<code>kokeb-labs/board-hal-template</code> once it exists, and from the example in <code>kb-hal-common</code> until then.</p>
-<p>A board HAL MUST NOT carry its own copy of anything in <code>kb-hal-common</code>. A manager that two boards need, written
-without anything product-specific, moves to <code>kb-hal-common</code>; a manager only one board needs stays in that HAL.</p>
-<p>A board HAL consumes <code>kb-hal-common</code> (<code>lib/common</code>) and <code>kb-core</code> (<code>lib/core</code>) as submodules pinned to release
-tags.</p>
-<h2 id="managers">Managers<a class="headerlink" href="#managers" title="Permanent link">&para;</a></h2>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">namespace</span><span class="w"> </span><span class="nn">kb</span><span class="o">::</span><span class="nn">hal</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">ManagerId</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="n">Nvs</span><span class="p">,</span><span class="w"> </span><span class="n">Led</span><span class="p">,</span><span class="w"> </span><span class="n">Gpio</span><span class="p">,</span><span class="w"> </span><span class="n">Adc</span><span class="p">,</span><span class="w"> </span><span class="n">Temperature</span><span class="p">,</span><span class="w"> </span><span class="n">Comms</span><span class="p">,</span><span class="w">  </span><span class="c1">// common managers</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="n">Board</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w">                               </span><span class="c1">// board-specific managers number from here</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">};</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">ManagerBase</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">public</span><span class="o">:</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">ManagerBase</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">virtual</span><span class="w"> </span><span class="n">ManagerId</span><span class="w"> </span><span class="n">Id</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">virtual</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">Name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">kb</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="nf">Initialize</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">    </span><span class="c1">// idempotent</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">kb</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="nf">Deinitialize</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">  </span><span class="c1">// to the safe state</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">IsInitialized</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">kb</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">GetLastError</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">ClearLastError</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">CollectDiagnostics</span><span class="p">(</span><span class="n">DiagnosticsSink</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sink</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">};</span>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace kb::hal</span>
-</span></code></pre></div>
-<p>Rules:</p>
-<ul>
-<li>One manager per board function. A manager owns the handlers for its function and the <code>Base*</code> objects the bind
-  created for them.</li>
-<li>Managers reach chips only through their handlers' typed API or <code>VisitDriver()</code>. A manager MUST NOT include a
-  driver header or hold a driver pointer.</li>
-<li>Every fallible method returns <code>kb::Status</code> (<a href="../errors/#managers-and-the-facade">errors.md</a>). There is no
-  <code>ManagerError</code> enum.</li>
-<li>Managers are created by the facade in static storage. No heap after start-up; allocation during <code>Initialize()</code>
-  is allowed only for objects that live until reset, and the HAL's allocation lint lists them.</li>
-<li>Managers are thread-safe: each public method takes the manager's <code>RtosMutex</code> or delegates to a thread-safe
-  handler.</li>
-<li><code>CollectDiagnostics()</code> writes the manager's state and the <code>DiagnosticsHeader</code> of each handler it owns into the
-  sink; it does not log.</li>
-<li>The common managers in <code>kb-hal-common</code> take everything board-specific as configuration (which channels, which
-  LEDs, which NVS namespaces); they never name a board.</li>
-</ul>
-<h2 id="facade-and-start-up">Facade and start-up<a class="headerlink" href="#facade-and-start-up" title="Permanent link">&para;</a></h2>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">namespace</span><span class="w"> </span><span class="nn">kb</span><span class="o">::</span><span class="nn">hal</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">struct</span><span class="w"> </span><span class="nc">StartupResult</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="n">kb</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kb</span><span class="o">::</span><span class="n">Status</span><span class="o">::</span><span class="n">Ok</span><span class="p">;</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="n">ManagerId</span><span class="w"> </span><span class="n">manager</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ManagerId</span><span class="o">::</span><span class="n">Nvs</span><span class="p">;</span><span class="w">  </span><span class="c1">// the first manager that failed; meaningless when status is Ok</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">};</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">FacadeBase</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">public</span><span class="o">:</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="n">StartupResult</span><span class="w"> </span><span class="n">Initialize</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span><span class="w">   </span><span class="c1">// ordered, fail-closed</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">Deinitialize</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span><span class="w">          </span><span class="c1">// reverse order</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">CollectDiagnostics</span><span class="p">(</span><span class="n">DiagnosticsSink</span><span class="o">&amp;</span><span class="w"> </span><span class="n">sink</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">protected</span><span class="o">:</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">FacadeBase</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">ManagerBase</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="o">&gt;</span><span class="w"> </span><span class="n">start_order</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">};</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace kb::hal</span>
-</span></code></pre></div>
-<ul>
-<li>The board facade (<code>&lt;board&gt;::Hal</code>) derives from <code>FacadeBase</code> and passes its managers in start-up order. The order
-  is fixed at compile time and documented on the HAL's Architecture page.</li>
-<li><strong>Fail-closed</strong>: <code>Initialize()</code> starts managers in order and stops at the first failure. It then deinitialises
-  the managers already started, in reverse, so every output is back in its safe state, and returns the failing
-  manager and its status.</li>
-<li>A manager the board can run without is marked optional in the start order; its failure is recorded in the
-  diagnostics and start-up continues. Safety-relevant managers (motor, valves, power) are never optional.</li>
-<li>The facade is the product's only entry point. It exposes the managers by reference and nothing below them.</li>
-<li><code>CollectDiagnostics()</code> visits every manager. It is the one diagnostics call a product makes.</li>
-<li>The facade passes the kb-core logger its sink during start-up (<a href="../library/#handlers">library.md</a>).</li>
-</ul>
-<h2 id="the-platform-bind">The platform bind<a class="headerlink" href="#the-platform-bind" title="Permanent link">&para;</a></h2>
-<p>The bind turns the board config into <code>Base*</code> objects. It is the only code in a board HAL that names the MCU
-family. There is one interface, declared in <code>kb-hal-common</code>:</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">namespace</span><span class="w"> </span><span class="nn">kb</span><span class="o">::</span><span class="nn">hal</span><span class="o">::</span><span class="nn">bind</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">// Peripherals, created and destroyed by slot. Specs carry raw pins resolved from the board's pin table.</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">BaseGpio</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateGpio</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">slot</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">GpioSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kt">void</span><span class="w"> </span><span class="nf">DestroyGpio</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">slot</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kt">bool</span><span class="w"> </span><span class="nf">CreateSpiBus</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">SpiBusSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">BaseSpi</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateSpiDevice</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">SpiDeviceSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="kt">void</span><span class="w"> </span><span class="nf">DestroySpiBus</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">bus</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">BaseI2c</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateI2cDevice</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">I2cDeviceSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">BaseUart</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateUart</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">UartSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">BaseCan</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateCan</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">CanSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">BaseAdc</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateInternalAdc</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">channel_mask</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">BaseTemperature</span><span class="o">*</span><span class="w"> </span><span class="nf">CreateDieTemperature</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">BaseNvs</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">NvsRegion</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">slot</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name_space</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1">// LED strip</span>
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="kt">bool</span><span class="w"> </span><span class="nf">LedStripBegin</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">LedStripSpec</span><span class="o">&amp;</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="kt">void</span><span class="w"> </span><span class="nf">LedStripSetPixel</span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">rgb</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="kt">bool</span><span class="w"> </span><span class="nf">LedStripShow</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="kt">void</span><span class="w"> </span><span class="nf">LedStripEnd</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1">// System</span>
-</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="kt">uint64_t</span><span class="w"> </span><span class="nf">MonotonicMicros</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">LastResetReason</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="p">[[</span><span class="na">noreturn</span><span class="p">]]</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">SystemRestart</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">FreeHeapBytes</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">LargestFreeHeapBlock</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
-</span><span id="__span-2-29"><a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace kb::hal::bind</span>
-</span></code></pre></div>
-<p>Rules:</p>
-<ul>
-<li>Verbs are <code>Create*</code> / <code>Destroy*</code> (and <code>Acquire*</code> for singletons the SDK owns). Each <code>Create*</code> returns <code>nullptr</code>
-  or <code>false</code> on failure and is idempotent per slot.</li>
-<li>Buses are slots (<code>bus</code>, <code>slot</code> indices below <code>kMax*</code> constants), so a board with two SPI controllers and four
-  devices each needs no new API.</li>
-<li>The bind stores every object it creates in static storage sized by the <code>kMax*</code> constants. It does not allocate
-  after start-up.</li>
-<li>The bind creates the <code>Esp*</code> / <code>Stm*</code> / <code>Host*</code> objects that kb-core's <code>interfaces/mcu/&lt;family&gt;/</code> provides. It
-  does not reimplement a peripheral; a peripheral kb-core lacks is added to kb-core first.</li>
-<li>Every family the board runs on has a bind: <code>esp32c6/</code>, <code>esp32s3/</code>, <code>stm32h7/</code> as boards need them, and <code>host/</code>,
-  which backs the host tests with fakes and a settable clock.</li>
-<li>The bind's interface header includes only <code>Base*</code> headers and standard headers, so the HAL above it compiles
-  for every family.</li>
-</ul>
-<h2 id="board-config">Board config<a class="headerlink" href="#board-config" title="Permanent link">&para;</a></h2>
-<ul>
-<li>One <code>board/&lt;board&gt;/</code> folder holds the bus table, the chip list and the board's pin table, written with the
-  generic <code>pincfg</code> framework (<a href="../library/#pincfg">library.md</a>). It contains data, not logic.</li>
-<li>Raw pin numbers appear only in the pin table and the bind; managers use functional pin names.</li>
-<li>Product choices that reach kb-core (channel masks, profile tables, limits) are declared here and passed in
-  through configuration.</li>
-</ul>
-<h2 id="lints">Lints<a class="headerlink" href="#lints" title="Permanent link">&para;</a></h2>
-<p><code>kb-hal-common</code> ships the lints, run in every board HAL's CI:</p>
+<p>A HAL never inherits a base class from another repository and never copies kb-core code: what it would copy is
+used from kb-core, or moved there by a kb-core ADR.</p>
+<h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Lint</th>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td>Code that shares one address space and one presence table: one image, or one core role of an SMP image</td>
+</tr>
+<tr>
+<td>Owner context</td>
+<td>One thread; the only caller of its managers' mutators and the only user of its buses</td>
+</tr>
+<tr>
+<td>Safety context</td>
+<td>One per domain, highest priority, owns no bus: stage-1 cuts, liveness verdict, watchdog, presence hub</td>
+</tr>
+<tr>
+<td>Part</td>
+<td>Anything with a presence: a chip, a platform resource, a provider</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Plain words that one context writes and others copy; the only way state crosses contexts</td>
+</tr>
+</tbody>
+</table>
+<p>A call travels like this; results come back as <code>Done</code> from the owner, or as a ticket confirmed later:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> application              api/ only; same context: direct call; other context: cell, ring or safe line
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   ▼
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> manager (HAL)            one owner context; adds meaning: roles, polarity, laws, authority
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   ▼ owner pass, no lock
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a> handler (kb-core)        start plan, health, error mapping
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   ▼ CRTP
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a> driver                   chip registers
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   ▼ template on the concrete port
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a> port                     SDK, DMA
+</span></code></pre></div>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<h3 id="ownership">Ownership<a class="headerlink" href="#ownership" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Every bus, pin group, timer and DMA stream MUST have one owner context, declared in the devicetree
+  (<code>kb,owner-context</code>) and in the HAL's context table. Reason: two writers on one bus or one manager was a review
+  blocker class.</li>
+<li>A manager MUST be created by its domain's composition and passed by reference. No singletons, no
+  <code>GetInstance()</code>. Reason: hidden construction order and hidden callers.</li>
+<li>Only the owner context calls a manager's mutators. Other contexts use a snapshot reader, a latest-wins intent
+  cell, a request ring (commands that must run exactly once), a safe-line trip or an authority revoke.</li>
+<li>Owner code reaches its handlers through the owner pass (<code>OwnerHeld</code>, the owner's <code>ServiceKey</code>), never through
+  <code>Guarded</code> or a request to itself (<a href="../handler/#access">handler.md</a>). Reason: no lock and no queue on a path the
+  context already owns.</li>
+</ul>
+<h3 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A mutator returns <code>kb::Outcome</code>: <code>Done</code> only when the owner verified the effect in the call; <code>Pending{ticket}</code>
+  when it is stored or forwarded (confirmed from the observation's <code>applied_seq</code> or the ring's completion);
+  <code>Refused{status}</code> when nothing was done. Code outside the owner MUST NOT return <code>Done</code>.</li>
+<li>A reading is a <code>kb::Reading&lt;T&gt;</code>: value, quality, <code>sample_seq</code>, <code>sampled_at_us</code>. A failed read is a failed
+  sample; a value is never re-stamped. Readers age values by sequence on their own clock.</li>
+</ul>
+<h3 id="start-up-and-presence">Start-up and presence<a class="headerlink" href="#start-up-and-presence" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The part table is <code>constexpr</code> and checked with <code>static_assert</code>. Only platform parts are fatal (clocks and
+  timebase, the channel region, watchdog arm, settings storage where needed, register-level stop lines); every
+  other part has a presence: <code>NotFitted</code>, <code>Probing</code>, <code>Ok</code>, <code>Degraded</code>, <code>Absent</code>, <code>Faulted</code> or <code>Blocked</code>.
+  <code>NoDevice</code> from the part's start makes it <code>Absent</code>; <code>DeviceIdMismatch</code> makes it <code>Faulted</code> with cause
+  <code>DeviceIdMismatch</code>, because a wrong part answered and must never be used
+  (<a href="../errors/#driver-error-to-kbstatus">errors.md</a>).</li>
+<li>Start-up never blocks a context: the runner makes at most one probe step per owner step. Every attempt starts
+  from scratch (the handler's restart); parts are probed again with back-off for as long as they are missing.</li>
+<li>Accessors never start anything. The application reads <code>Missing(required)</code> and refuses a mode whose parts are
+  missing.</li>
+</ul>
+<h3 id="real-time-steps">Real-time steps<a class="headerlink" href="#real-time-steps" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A real-time step does at most one bus transaction per bus (a write and its read-back count as one). Multi-chip
+  work stores targets and returns <code>Pending</code>.</li>
+<li>Each owner context's <code>Step()</code> runs in this order, written out in the composition, not hidden in a helper: stage
+  2 of the safe stop, the periodic work, ring drains, one runner step, publishes; the thread's liveness beat
+  follows. A host test proves stage 2 runs with every ring full.</li>
+</ul>
+<h3 id="safe-stop">Safe stop<a class="headerlink" href="#safe-stop" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Stage 1: revoke authority and cut every register-level stop line, from any context or an interrupt, with no
+  bus, lock or queue. Another domain MAY cut a line marked <code>kb,stop-shared</code>, only to its safe level, with one
+  set/reset write.</li>
+<li>Stage 2: each owner context drives its bus-backed targets to safe, one transaction per step, until each is
+  confirmed with proof read in the same transaction (identity, status or enable bit, a fresh measurement). Zero
+  without proof is <code>Unconfirmed</code>. A late target is flagged overdue and still worked.</li>
+<li>Nothing energises without a valid <code>Authority</code> epoch. Only the owner grants, only on an explicit request after a
+  revoke.</li>
+<li>The safety context kicks the watchdog only on a clean liveness verdict. A silent peer domain is reported; the HAL
+  trips its own safe line only when the local application context is also stale.</li>
+</ul>
+<h3 id="hot-paths">Hot paths<a class="headerlink" href="#hot-paths" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Inside an owner context the loop, manager, handler, driver and port bind at compile time (templates on
+  concepts). <code>*Ref</code> values, locks and queues only at cold boundaries. The cost of each hop is in
+  <a href="../layers/#hot-paths">layers.md</a>.</li>
+</ul>
+<h3 id="board-description">Board description<a class="headerlink" href="#board-description" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Board facts come from the devicetree (kb-core ADR-0034, ADR-0035); every safety fact carries <code>kb,evidence</code>.
+  Stop-critical lines carry <code>kb,stop-critical</code> and <code>kb,safe-level</code>. A <code>KB-DT-SAF-*</code> finding is fixed or accepted
+  by a hardware deviation in <code>boards/&lt;board&gt;/deviations.yml</code>.</li>
+<li>New board revisions SHOULD put stop-critical lines on MCU GPIOs with hardware pull-downs; a line behind a bus
+  expander needs a recorded deviation.</li>
+<li>Only <code>boards/&lt;board&gt;/</code> creates port objects and handlers and may call <code>native()</code>.</li>
+</ul>
+<h2 id="repository">Repository<a class="headerlink" href="#repository" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hal-&lt;name&gt;/
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── api/&lt;name&gt;/hal/       mission API: concepts, *Ref values, observations; kb vocabulary only  &lt;name&gt;_hal_api
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── service/              bring-up and bench access; refused in a ship build                    &lt;name&gt;_hal_service
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── managers/             one per product function; owner context named in each header
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── compose/              part and context tables, one composition per domain, shared region, requires.yaml
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── boards/&lt;board&gt;/       binding, entry per image, board tree, deviations.yml
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>├── host/, tests/host/    chip models with fault injection; one folder per area
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>└── tests/bench/          identity and stop-timing runs, dated evidence
+</span></code></pre></div>
+<ul>
+<li>The service target is refused twice in a ship build: a header <code>#error</code> and a configure-time link check.</li>
+<li>A new HAL starts as a copy of <code>hal-template</code> once it exists, a starting copy and never a dependency.</li>
+</ul>
+<h2 id="adding-without-touching-what-exists">Adding without touching what exists<a class="headerlink" href="#adding-without-touching-what-exists" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>To add</th>
+<th>Change only</th>
+<th>Never</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A board for an existing HAL</td>
+<td><code>boards/&lt;board&gt;/</code> and its tree; the part table only if the parts change</td>
+<td>Edit managers for one board, or <code>#if</code> on a board</td>
+</tr>
+<tr>
+<td>A part or manager</td>
+<td>one manager, its part rows, its four <code>PartTargets</code> cases, its owner context's <code>Step()</code>, its tests</td>
+<td>A registry that every manager edits</td>
+</tr>
+<tr>
+<td>A HAL</td>
+<td>a new <code>hal-&lt;name&gt;</code> from the template</td>
+<td>Edit kb-core or another HAL for it</td>
+</tr>
+<tr>
+<td>Shared domain code</td>
+<td>a <code>lib-&lt;domain&gt;</code> when a second HAL needs it, then a pin in both HALs</td>
+<td>Make one HAL depend on another</td>
+</tr>
+<tr>
+<td>Runtime mechanism</td>
+<td>a kb-core ADR and a kb-core release, then a pin bump</td>
+<td>Write it in the HAL first and copy it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
 <th>Fails on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Boundary</td>
-<td>an ESP-IDF, FreeRTOS, <code>mcu/&lt;family&gt;/</code> or driver include outside <code>bsp_bind/</code></td>
+<td>Include boundary</td>
+<td>the application including anything but <code>api/</code>, <code>kb/utils</code>, <code>kb/rtos</code>; an SDK header outside <code>boards/</code></td>
 </tr>
 <tr>
-<td>Driver access</td>
-<td><code>GetDriver()</code>, a driver pointer, or a driver call outside <code>VisitDriver()</code></td>
+<td>Ownership</td>
+<td>a manager reference outside its composition; a lock or <code>Guarded</code> in owner-context code</td>
 </tr>
 <tr>
 <td>Allocation</td>
-<td><code>new</code>, <code>malloc</code>, <code>make_unique</code>, <code>make_shared</code>, <code>std::vector</code> growth outside the allowlisted start-up code</td>
+<td>heap use after start-up</td>
 </tr>
 <tr>
-<td>Lock</td>
-<td>a raw RTOS lock, or a manager holding its lock across a call into another manager</td>
+<td>Tables</td>
+<td>an invalid part table (<code>static_assert</code>)</td>
+</tr>
+<tr>
+<td>Board</td>
+<td><code>kb dt check</code> findings without a deviation</td>
 </tr>
 </tbody>
 </table>
-<p>An exception goes in the lint's allowlist file in the HAL, with a comment naming the issue that removes it.</p>
-<h2 id="tests-and-docs">Tests and docs<a class="headerlink" href="#tests-and-docs" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The HAL builds on the host with the <code>host/</code> bind, and <code>tests/host/</code> covers start-up order, fail-closed
-  behaviour (inject a failure into each manager in turn), and <code>CollectDiagnostics()</code>.</li>
-<li>Examples in <code>examples/esp32/</code> (or the board's family) build in CI for the board's MCU.</li>
-<li>The HAL page set in <a href="../docs/">docs.md</a>, with the start-up order and the manager table on the Architecture page.</li>
-</ul>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p>Every HAL runs, on the host, with real managers over chip models: each part failing and recovering (with bus
+calls on re-probe), a stuck-zero read-back giving <code>Unconfirmed</code>, stage 2 retried past its deadline, no energise
+after a stop until re-grant, a stop with every ring full, a ring slot reused after a caller gave up, a frozen
+producer going <code>Stale</code> then <code>Failed</code>, a silent peer, and a starved context withholding the watchdog kick. Every
+watchdog and heartbeat path is also injected on the bench before release. The HAL page set is in
+<a href="../docs/">docs.md</a>.</p>
 
 
 
@@ -2074,10 +2224,64 @@ family. There is one interface, declared in <code>kb-hal-common</code>:</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>

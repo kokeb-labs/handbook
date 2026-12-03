@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -102,72 +103,6 @@
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/standards/library/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -1085,7 +1020,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1222,28 +1157,29 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#kb-core-layout" class="md-nav__link">
+  <a href="#kb-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        kb-core layout
+        kb-core
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="kb-core">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parts
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#every-part-of-kb-core" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Every part of kb-core
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#utils" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1252,14 +1188,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="utils">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
-  <a href="#utilsgeneral" class="md-nav__link">
+  <a href="#rtos" class="md-nav__link">
     <span class="md-ellipsis">
       
-        utils/general
+        rtos
       
     </span>
   </a>
@@ -1267,10 +1202,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#utilscanopen" class="md-nav__link">
+  <a href="#interfaces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        utils/canopen
+        interfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handlers-and-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        handlers and runtime
       
     </span>
   </a>
@@ -1283,10 +1229,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rtos" class="md-nav__link">
+  <a href="#mcu-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        rtos
+        MCU ports
       
     </span>
   </a>
@@ -1294,10 +1240,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#interfaces" class="md-nav__link">
+  <a href="#shared-domain-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        interfaces
+        Shared domain libraries
       
     </span>
   </a>
@@ -1305,10 +1251,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#handlers" class="md-nav__link">
+  <a href="#other-standalone-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        handlers
+        Other standalone libraries
       
     </span>
   </a>
@@ -1323,34 +1269,6 @@
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#standalone-libraries" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Standalone libraries
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Standalone libraries">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pincfg" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        pincfg
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1565,6 +1483,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1703,28 +1627,29 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#kb-core-layout" class="md-nav__link">
+  <a href="#kb-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        kb-core layout
+        kb-core
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="kb-core">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parts
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#every-part-of-kb-core" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Every part of kb-core
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#utils" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1733,14 +1658,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="utils">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
-  <a href="#utilsgeneral" class="md-nav__link">
+  <a href="#rtos" class="md-nav__link">
     <span class="md-ellipsis">
       
-        utils/general
+        rtos
       
     </span>
   </a>
@@ -1748,10 +1672,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#utilscanopen" class="md-nav__link">
+  <a href="#interfaces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        utils/canopen
+        interfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handlers-and-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        handlers and runtime
       
     </span>
   </a>
@@ -1764,10 +1699,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rtos" class="md-nav__link">
+  <a href="#mcu-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        rtos
+        MCU ports
       
     </span>
   </a>
@@ -1775,10 +1710,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#interfaces" class="md-nav__link">
+  <a href="#shared-domain-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        interfaces
+        Shared domain libraries
       
     </span>
   </a>
@@ -1786,10 +1721,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#handlers" class="md-nav__link">
+  <a href="#other-standalone-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        handlers
+        Other standalone libraries
       
     </span>
   </a>
@@ -1804,34 +1739,6 @@
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#standalone-libraries" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Standalone libraries
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Standalone libraries">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pincfg" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        pincfg
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1861,211 +1768,181 @@
 
 
 <h1 id="library-contract">Library contract<a class="headerlink" href="#library-contract" title="Permanent link">&para;</a></h1>
-<p>What the libraries between the drivers and the board HALs provide: the <code>utils</code>, <code>rtos</code> and <code>interfaces</code> parts of
-kb-core, how kb-core builds them with its handlers and drivers, and the rules for standalone libraries such as
-<code>pincfg</code>. Decision: <a href="../../adr/0013-kb-core-monorepo/">ADR-0013</a>.</p>
-<h2 id="kb-core-layout">kb-core layout<a class="headerlink" href="#kb-core-layout" title="Permanent link">&para;</a></h2>
+<p>What the libraries between the drivers and the HALs provide: kb-core's parts, the MCU ports, the shared domain
+libraries, and other standalone libraries. Decisions: <a href="../../adr/0013-kb-core-monorepo/">ADR-0013</a>,
+<a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>, <a href="../../adr/0023-standard-follows-kb-core/">ADR-0023</a>; kb-core's
+own records (ADR-0001, ADR-0006, ADR-0007, ADR-0014) hold the detail.</p>
+<h2 id="kb-core">kb-core<a class="headerlink" href="#kb-core" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>kb-core/
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── utils/
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ├── general/                  include/kb/utils/: Status.h, SoftwareVersion, ring buffers, ...
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   └── canopen/                  include/kb/canopen/: frame builders, CiA 402 helpers
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── rtos/                         include/kb/rtos/; backends in freertos/, threadx/, none/
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── interfaces/
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   ├── base/                     include/kb/interfaces/: Base* classes, Time.h, error lists
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│   └── mcu/
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│       ├── esp32/                include/kb/interfaces/esp32/: Esp* on ESP-IDF
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│       ├── stm32/                include/kb/interfaces/stm32/: Stm* on the STM32 HAL
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│       └── host/                 include/kb/interfaces/host/: Host* for host builds and tests
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>├── handlers/
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│   ├── common/                   include/kb/handlers/common/: adapter bases, Delay.h, Logger.h, diagnostics
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│   └── &lt;chip&gt;/                   one folder per handler (handler.md)
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>├── drivers/
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   └── driver-&lt;chip&gt;/            git submodules, each pinned to a driver release tag
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>├── catalog/compat.yml            built from each driver's driver.yml (release.md)
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>├── cmake/kb_build_settings.cmake version, options, targets, MCU gate table
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>├── tests/, examples/, docs/, _config/, .github/, .claude/
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>└── CMakeLists.txt, README.md, LICENSE (MIT), CHANGELOG.md, AGENTS.md, CLAUDE.md, .gitignore, .gitmodules
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── components/
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ├── lib/                one folder per part: utils, rtos, dma, interfaces, handlers (runtime: ADR-0037)
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   ├── ports/              esp32 (own CMake project, moves to port-esp32), host (the std::thread RTOS backend)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   └── drivers/            driver submodules pinned to release or rc tags, and drivers.lock.yml
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── catalog/                compat.yml (generated) and the JSON schemas
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>├── dts/                    generic devicetree bindings with the kb, prefix
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── cmake/                  kb_build_settings.cmake (options), kb_drivers.cmake (driver list), MCU gates
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>├── tests/, tools/, docs/, examples/, configurator/, third_party/, deviations/, _config/
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>└── README.md, AGENTS.md, CHANGELOG.md, LICENSE, CMakeLists.txt, .gitignore, .gitmodules
 </span></code></pre></div>
-<h2 id="every-part-of-kb-core">Every part of kb-core<a class="headerlink" href="#every-part-of-kb-core" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>One CMake target per part</strong>, each with one include root:</li>
-</ul>
+<p>Paths are decided once in kb-core's <code>tools/layout/paths.yml</code>; CMake and the tools read it.</p>
+<h3 id="parts">Parts<a class="headerlink" href="#parts" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Part</th>
 <th>Target</th>
 <th>Include root</th>
+<th>Namespace</th>
 <th>Depends on</th>
+<th>Who may use it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>utils/general</code>, <code>utils/canopen</code></td>
+<td><code>utils</code></td>
 <td><code>kb::utils</code></td>
-<td><code>kb/utils/</code>, <code>kb/canopen/</code></td>
-<td>The C++ standard library</td>
+<td><code>kb/utils/</code></td>
+<td><code>kb</code>, <code>kb::utils</code></td>
+<td>the C++ standard library</td>
+<td>everyone</td>
 </tr>
 <tr>
-<td><code>rtos/</code></td>
+<td><code>rtos</code></td>
 <td><code>kb::rtos</code></td>
 <td><code>kb/rtos/</code></td>
-<td><code>kb::utils</code>, the selected RTOS</td>
+<td><code>kb::rtos</code></td>
+<td>utils; one backend</td>
+<td>everyone</td>
 </tr>
 <tr>
-<td><code>interfaces/</code></td>
+<td><code>dma</code></td>
+<td><code>kb::dma</code></td>
+<td><code>kb/dma/</code></td>
+<td><code>kb::dma</code></td>
+<td>utils</td>
+<td>HALs, handlers, ports</td>
+</tr>
+<tr>
+<td><code>interfaces</code></td>
 <td><code>kb::interfaces</code></td>
 <td><code>kb/interfaces/</code></td>
-<td><code>kb::rtos</code>, <code>kb::utils</code>, the selected family's SDK</td>
+<td><code>kb::iface</code></td>
+<td>utils, rtos</td>
+<td>HALs, handlers, ports</td>
 </tr>
 <tr>
-<td><code>handlers/</code></td>
+<td><code>handlers</code></td>
 <td><code>kb::handlers</code></td>
 <td><code>kb/handlers/</code></td>
-<td><code>kb::interfaces</code>, <code>kb::rtos</code>, <code>kb::utils</code>, each enabled driver's <code>&lt;chip&gt;::&lt;chip&gt;</code></td>
+<td><code>kb::handlers</code></td>
+<td>interfaces and below; enabled drivers</td>
+<td>HALs</td>
+</tr>
+<tr>
+<td><code>runtime</code></td>
+<td><code>kb::runtime</code></td>
+<td><code>kb/runtime/</code></td>
+<td><code>kb::runtime</code></td>
+<td>handlers and below</td>
+<td>HALs (kb-core ADR-0037)</td>
 </tr>
 </tbody>
 </table>
+<p>Rules for every part:</p>
 <ul>
-<li><strong>Separately consumable</strong>: each target works after <code>add_subdirectory()</code> of kb-core and is also installable as
-  its own package (<code>find_package(kb_utils)</code> → <code>kb::utils</code>, and the same for <code>kb_rtos</code>, <code>kb_interfaces</code>,
-  <code>kb_handlers</code>). A project that needs only <code>kb::utils</code> gets nothing else.</li>
-<li><strong>One version</strong> for all of kb-core, in <code>cmake/kb_build_settings.cmake</code>; every package carries it.</li>
-<li><strong>One include root per part</strong>: every public header is reached as <code>#include "kb/&lt;root&gt;/&lt;Header&gt;.h"</code>. Two parts
-  MUST NOT ship headers that resolve to the same include path.</li>
-<li><strong>No macros that leak</strong>: no <code>MIN</code>, <code>MAX</code>, <code>ARRAY_SIZE</code> or similar in public headers. Use <code>std::min</code>,
-  <code>std::size</code> or a <code>constexpr</code> function in the library's namespace. Public macros carry the <code>KB_</code> prefix.</li>
-<li><strong>Namespace</strong> <code>kb</code> (or <code>kb::&lt;area&gt;</code>). The C-style APIs kept from the code kb-core was built from (<code>os_*</code> in
-  rtos, the <code>kb_*_t</code> types in interfaces) keep their names; new API is C++ in <code>kb</code>.</li>
-<li><strong>Host tests</strong> in <code>tests/host/</code> on gcc and clang, and compiled doc snippets in <code>tests/docs/</code>.</li>
-<li><strong>A Contract page</strong> in the docs (<a href="../docs/#the-contract-page">docs.md</a>), with a section per part.</li>
-<li>C++20, MIT, the org clang configs, no exceptions, no RTTI.</li>
-<li><strong>Platform-free outside <code>interfaces/mcu/</code> and the rtos backends</strong> (<a href="../layers/#three-kinds-of-specific">layers.md</a>):
-  no other file tests <code>ESP_PLATFORM</code> or an MCU macro. The <code>mcu/</code> implementations and the RTOS backends are
-  platform code by purpose; their portable parts (<code>base/</code>, the rtos API) still follow the rule.</li>
+<li>One target and one include root per part; every public header is <code>#include "kb/&lt;root&gt;/&lt;file&gt;.hpp"</code>. Two parts
+  MUST NOT ship headers that resolve to the same path.</li>
+<li>One version for all of kb-core; each part is also installable on its own (<code>find_package(kb COMPONENTS ...)</code>).</li>
+<li><code>KB_PARTS</code> selects the parts a consumer builds; their dependencies are added. A project that needs only
+  <code>kb::utils</code> gets nothing else.</li>
+<li>Platform-free: no SDK or RTOS header outside the boundary files listed in <code>deviations/boundary-files.yml</code>, and no
+  <code>#if</code> on a platform macro anywhere.</li>
+<li>No virtual functions (kb-core and shared libraries sit below the real-time line,
+  <a href="../../adr/0024-virtual-functions-by-layer/">ADR-0024</a>). Contracts are concepts; a base class exists only where
+  shared behaviour needs it, and each is a row of kb-core ADR-0006's register (the CRTP hook bases,
+  <code>kb::rtos::Thread</code>, <code>HandlerCore</code>).</li>
+<li>No macros that leak (<code>MIN</code>, <code>MAX</code>, <code>ARRAY_SIZE</code>); public macros carry <code>KB_</code>.</li>
+<li>No heap, no exceptions, no RTTI. Host tests on gcc and clang; compiled doc snippets.</li>
 </ul>
-<h2 id="utils">utils<a class="headerlink" href="#utils" title="Permanent link">&para;</a></h2>
-<h3 id="utilsgeneral">utils/general<a class="headerlink" href="#utilsgeneral" title="Permanent link">&para;</a></h3>
-<p>Platform-free helpers (<code>SoftwareVersion</code>, <code>VariableMonitor</code>, <code>TimestampedVariable</code>, ring buffers and the like) and
-<code>kb::Status</code> / <code>kb::Result&lt;T&gt;</code> (<a href="../errors/">errors.md</a>).</p>
+<h3 id="utils">utils<a class="headerlink" href="#utils" title="Permanent link">&para;</a></h3>
+<p><code>kb::Status</code>, <code>kb::Result&lt;T&gt;</code> (<a href="../errors/">errors.md</a>), the time types (<code>kb::Instant</code>, <code>kb::Microseconds</code>,
+<code>kb::Milliseconds</code>), fixed-capacity containers and helpers (<code>static_vector</code>, <code>ring_buffer</code>, <code>fixed_string</code>,
+<code>crc</code>, <code>endian</code>), and, with the runtime (kb-core ADR-0037), the vocabulary an application sees from its HAL
+(<code>Reading</code>, <code>Outcome</code>, <code>Completion</code>, <code>Presence</code>, <code>PartSet</code>). No RTOS, no SDK, no global mutable state.</p>
+<h3 id="rtos">rtos<a class="headerlink" href="#rtos" title="Permanent link">&para;</a></h3>
+<p>The only scheduler access (<a href="../threading-and-timing/">threading-and-timing.md</a>): <code>Mutex</code>, <code>RecursiveMutex</code>,
+<code>LockGuard</code>, <code>Semaphore</code>, <code>EventFlags</code>, <code>Queue&lt;T, N&gt;</code>, <code>Timer</code>, <code>Thread&lt;Derived, StackBytes&gt;</code>, <code>CriticalSection</code>
+with <code>SpinLock</code>, <code>Now()</code>, <code>SleepFor()</code>, <code>Periodic</code>. One backend per build (<code>KB_RTOS=NONE|HOST|FREERTOS|THREADX</code>);
+static allocation only; the public API is the same on all of them.</p>
+<h3 id="interfaces">interfaces<a class="headerlink" href="#interfaces" title="Permanent link">&para;</a></h3>
+<p>The contracts of buses, pins, clocks and logs as C++20 concepts in <code>kb::iface</code> (<code>I2cBus</code>, <code>SpiDevice</code>, <code>UartPort</code>,
+<code>GpioOutput</code>, <code>GpioInput</code>, <code>AdcChannel</code>, <code>CanBus</code>, <code>PwmOutput</code>, <code>MonotonicClock</code>, <code>BusyWait</code>, <code>LogSink</code>, ...), the
+vocabulary types they use, type-erased <code>*Ref</code> values where a HAL needs a run-time choice, and the host test port
+with fault injection (<code>kb::interfaces_host</code>).</p>
 <ul>
-<li>Headers and <code>.cpp</code> files; no RTOS, no vendor SDK, no global mutable state.</li>
-<li>A helper that needs a lock or a clock takes it as a parameter or template argument; it does not include
-  <code>kb/rtos/</code>.</li>
-<li>One guide page per helper: purpose, a compiled example, complexity and memory.</li>
+<li>A <code>*Ref</code> is added for a contract only when a HAL needs one; it is the one recorded library deviation (MISRA Rule
+  8.2.6, DEV-KBC-004) and costs one indirect call per operation (<a href="../layers/#hot-paths">layers.md</a>).</li>
+<li>A contract that only one MCU family can satisfy (the ESP32 RMT) is still a concept; the drivers that need it are
+  rows in the MCU gate table.</li>
 </ul>
-<h3 id="utilscanopen">utils/canopen<a class="headerlink" href="#utilscanopen" title="Permanent link">&para;</a></h3>
-<p>CANopen frame builders and CiA 402 helpers over a self-contained <code>CanFrame</code>.</p>
+<h3 id="handlers-and-runtime">handlers and runtime<a class="headerlink" href="#handlers-and-runtime" title="Permanent link">&para;</a></h3>
+<p>One binding per driver over <code>HandlerCore</code> (<a href="../handler/">handler.md</a>), and the product-HAL runtime
+(<a href="../hal/">hal.md</a>).</p>
+<h2 id="mcu-ports">MCU ports<a class="headerlink" href="#mcu-ports" title="Permanent link">&para;</a></h2>
+<p>A port implements kb-core's contracts over one vendor SDK (kb-core ADR-0007, ADR-0008).</p>
 <ul>
-<li>No dependency on interfaces or a CAN driver; the caller sends the frame.</li>
-<li>No allocation; frames are values.</li>
+<li>It lives in <code>components/ports/&lt;mcu&gt;/</code> until the contracts are stable, then in its own repository
+  <code>port-&lt;family&gt;</code> in <code>kokeb-labs-drivers</code>; new families start in their own repository.</li>
+<li>It is its own CMake project, uses kb-core only through the installed package, and has its own boundary files,
+  deviations (<code>DEV-KBP-&lt;MCU&gt;-NNN</code>), SOUP rows, examples and CI.</li>
+<li>Code names: namespace <code>kb::port::&lt;family&gt;</code>, target <code>kb::port_&lt;family&gt;</code>, include root <code>kb/port/&lt;family&gt;/</code>.</li>
+<li>Every type proves its contract with <code>static_assert</code> beside its definition.</li>
+<li>Adding a family adds a port and one row to kb-core's supported-MCU list; no kb-core source changes.</li>
 </ul>
-<h2 id="rtos">rtos<a class="headerlink" href="#rtos" title="Permanent link">&para;</a></h2>
-<p>The only RTOS access above the bind (<a href="../threading-and-timing/">threading-and-timing.md</a>).</p>
+<h2 id="shared-domain-libraries">Shared domain libraries<a class="headerlink" href="#shared-domain-libraries" title="Permanent link">&para;</a></h2>
+<p>Product-agnostic domain code that two HALs share (a valve bank, a pressure stream, an axis) lives in a <code>lib-&lt;domain&gt;</code>
+repository (<a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>).</p>
 <table>
 <thead>
 <tr>
-<th>Provides</th>
-<th>Types</th>
+<th>Home</th>
+<th>What goes there</th>
+<th>Test</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Locking</td>
-<td><code>RtosMutex</code>, <code>MutexLockGuard</code>, <code>CriticalGuard</code></td>
+<td>kb-core, by a kb-core ADR</td>
+<td>mechanism with no domain meaning</td>
+<td>Would a robot arm, a pump and a sensor hub all use it unchanged?</td>
 </tr>
 <tr>
-<td>Delay and time in ticks</td>
-<td><code>os_delay_msec()</code>, <code>OsUtility</code> helpers</td>
+<td><code>lib-&lt;domain&gt;</code></td>
+<td>domain code used by two or more HALs: managers as templates, domain laws, host models</td>
+<td>Does it name a domain (valves, pressure, axes) but no product, board or context?</td>
 </tr>
 <tr>
-<td>Tasks</td>
-<td><code>BaseThread</code>, <code>BaseThreadsManager</code></td>
-</tr>
-<tr>
-<td>Communication</td>
-<td><code>OsQueue</code>, <code>OsEventFlags</code>, <code>SignalSemaphore</code>, <code>SeqlockSnapshot</code></td>
-</tr>
-<tr>
-<td>Timers</td>
-<td><code>PeriodicTimer</code></td>
+<td>the HAL</td>
+<td>product and board meaning: part tables, compositions, roles, chosen laws, bindings</td>
+<td>Does it name a board, a product role or a context?</td>
 </tr>
 </tbody>
 </table>
-<p>Rules:</p>
 <ul>
-<li>One backend per build: <code>KB_RTOS=FREERTOS|THREADX|NONE</code>, which defines exactly one of <code>KB_RTOS_FREERTOS</code>,
-  <code>KB_RTOS_THREADX</code> or <code>KB_RTOS_NONE</code>. Only the selected backend folder is compiled. The public API is the same on
-  all three; the host tests run the FreeRTOS shim and none.</li>
-<li>Objects are statically allocated (FreeRTOS static API, ThreadX).</li>
-<li>No dependency other than <code>kb::utils</code> and the selected RTOS.</li>
+<li>Created only when a second HAL needs the code (extract on the second use), with a short record in the library
+  naming both users.</li>
+<li>Depends on kb-core only, never on a HAL. Ships concepts, templates over handler concepts and host models; never
+  a base class a HAL must inherit.</li>
+<li>Own CI, versioning (rc tags) and a pin in each HAL; private in <code>kokeb-labs</code> until a product ships.</li>
 </ul>
-<h2 id="interfaces">interfaces<a class="headerlink" href="#interfaces" title="Permanent link">&para;</a></h2>
-<p>The MCU interfaces: abstract <code>Base*</code> peripheral classes and their implementations per MCU family.</p>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>Contains</th>
-<th>May include</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>base/</code></td>
-<td><code>BaseGpio</code>, <code>BaseAdc</code>, <code>BaseI2c</code>, <code>BaseSpi</code>, <code>BaseUart</code>, <code>BaseCan</code>, <code>BasePwm</code>, <code>BaseNvs</code>, <code>BasePeriodicTimer</code>, <code>BaseTemperature</code>, <code>BaseLogger</code>, <code>BasePio</code>, <code>BaseUsbSerialJtag</code>, <code>BaseWifi</code>, <code>BaseBluetooth</code>; <code>HardwareTypes.h</code>; <code>Time.h</code> (<code>kb::MonotonicUs()</code>, declared only)</td>
-<td>Standard headers, <code>kb/utils/</code>, <code>kb/rtos/</code></td>
-</tr>
-<tr>
-<td><code>mcu/esp32/</code></td>
-<td><code>Esp*</code> implementations on ESP-IDF, and the ESP32 definition of <code>kb::MonotonicUs()</code></td>
-<td>ESP-IDF</td>
-</tr>
-<tr>
-<td><code>mcu/stm32/</code></td>
-<td><code>Stm*</code> implementations on the STM32 HAL, and the STM32 definition of <code>kb::MonotonicUs()</code></td>
-<td>STM32Cube HAL</td>
-</tr>
-<tr>
-<td><code>mcu/host/</code></td>
-<td><code>Host*</code> implementations for host builds and tests (<code>HostNvs</code>, a settable clock)</td>
-<td>Standard headers</td>
-</tr>
-</tbody>
-</table>
-<p>A header in <code>base/</code> declares; the selected family's <code>mcu/&lt;family&gt;/</code> folder defines. The family is chosen by the
-build, which compiles only that folder, so no header in <code>base/</code> tests a family macro.</p>
-<p>Rules:</p>
-<ul>
-<li><code>Base*</code> classes are the MCU boundary, one of the three places with virtual functions
-  (<a href="../../adr/0016-virtual-functions/">ADR-0016</a>): the bind creates the concrete object, and everything above holds a
-  <code>Base*&amp;</code>. The other two are kb-hal-common's managers and kb-core's thread bases.</li>
-<li>Each <code>Base*</code> keeps its <code>kb_&lt;periph&gt;_err_t</code> X-macro list and adds <code>kb::Status ToStatus(kb_&lt;periph&gt;_err_t)</code>
-  following <a href="../errors/#interfaces-codes-to-kbstatus">errors.md</a>.</li>
-<li><code>Initialize()</code> is idempotent and <code>EnsureInitialized()</code> lazy; neither allocates after start-up.</li>
-<li>Exactly one family is compiled, chosen by <code>KB_MCU=ESP32|STM32|HOST|NONE</code>. <code>NONE</code> builds <code>base/</code> only, for
-  consumers that bring their own implementation or fakes. Every family's sources MUST compile in CI, including
-  STM32 (with stub SDK headers if needed).</li>
-<li>Every header in <code>mcu/&lt;family&gt;/</code> <code>#error</code>s when its family is not the one selected
-  (<a href="../layers/#mcu-specific-code">layers.md</a>).</li>
-<li>A header in <code>base/</code> MUST NOT include a file that does not exist on every family.</li>
-<li>Variant differences inside a family use the vendor's capability macros, only in that family's folder.</li>
-<li>A peripheral that only one family has (the ESP32 RMT) gets a <code>Base*</code> interface in <code>base/</code> and an implementation
-  in that family's folder only; the drivers that need it are rows in the MCU gate table.</li>
-</ul>
-<h2 id="handlers">handlers<a class="headerlink" href="#handlers" title="Permanent link">&para;</a></h2>
-<p>One handler per chip, plus <code>handlers/common/</code>: the adapter bases, <code>kb::DelayUs()</code> / <code>kb::DelayMs()</code>, the
-diagnostics header and the logger. The contract is in <a href="../handler/">handler.md</a>.</p>
-<p>The logger (<code>kb/handlers/common/Logger.h</code>) is the one logging API above the bind. It formats; drivers do not. Its
-sink is injected by the board HAL, so kb-core prints nothing on its own and carries no product's log format.</p>
+<h2 id="other-standalone-libraries">Other standalone libraries<a class="headerlink" href="#other-standalone-libraries" title="Permanent link">&para;</a></h2>
+<p>A library that is not part of kb-core and not domain code (a utility used outside the stack) lives in its own
+repository, is created from <code>kokeb-labs/driver-template</code> (<code>python3 tools/setup.py --kind library</code>), and follows the
+driver root layout (<a href="../driver/#repository-layout">driver.md</a>, <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>): tool
+configuration in <code>_config/</code>, one root <code>CMakeLists.txt</code>, platform code only in <code>examples/&lt;platform&gt;/</code>, and an
+<code>examples/host/</code> program built and run by the host tests. It is versioned and released like a driver, with one
+target and one include root.</p>
 <h2 id="kb-core-build">kb-core build<a class="headerlink" href="#kb-core-build" title="Permanent link">&para;</a></h2>
-<ul>
-<li>kb-core links each enabled driver's <code>&lt;chip&gt;::&lt;chip&gt;</code> target from its submodule in <code>drivers/driver-&lt;chip&gt;/</code>. It
-  does not copy file lists out of a driver.</li>
-<li><code>cmake/kb_build_settings.cmake</code> holds the version, the options, the targets and the MCU gate table; it holds no
-  sources of a driver.</li>
-<li>The options:</li>
-</ul>
 <table>
 <thead>
 <tr>
@@ -2077,54 +1954,35 @@ sink is injected by the board HAL, so kb-core prints nothing on its own and carr
 <tbody>
 <tr>
 <td><code>KB_MCU</code></td>
-<td><code>ESP32</code>, <code>STM32</code>, <code>HOST</code>, <code>NONE</code></td>
-<td>Compiles <code>interfaces/mcu/&lt;family&gt;/</code> for that family only</td>
+<td><code>HOST</code> (default off target), <code>ESP32</code> (default under ESP-IDF), <code>STM32</code> (planned)</td>
+<td>Selects the MCU gate and the default RTOS; compiles no MCU source</td>
 </tr>
 <tr>
 <td><code>KB_RTOS</code></td>
-<td><code>FREERTOS</code>, <code>THREADX</code>, <code>NONE</code></td>
-<td>Compiles that rtos backend only</td>
+<td><code>NONE</code>, <code>HOST</code>, <code>FREERTOS</code>, <code>THREADX</code></td>
+<td>Compiles that backend only</td>
 </tr>
 <tr>
-<td><code>KB_ENABLE_&lt;CHIP&gt;</code></td>
-<td><code>ON</code>, <code>OFF</code></td>
-<td>Compiles the handler and links its driver; nothing else turns a handler on</td>
+<td><code>KB_PARTS</code></td>
+<td>any of <code>utils;rtos;dma;interfaces;handlers</code></td>
+<td>Builds those parts and their dependencies</td>
 </tr>
 <tr>
-<td><code>KB_ENABLE_&lt;FEATURE&gt;</code></td>
+<td><code>KB_ENABLE_&lt;DRIVER&gt;</code></td>
 <td><code>ON</code>, <code>OFF</code></td>
-<td>Compiles an optional part (<code>KB_ENABLE_CANOPEN</code>)</td>
-</tr>
-<tr>
-<td><code>KB_BUILD_TESTS</code></td>
-<td><code>ON</code>, <code>OFF</code></td>
-<td>Host tests and doc snippets</td>
+<td>Binds the driver (names in <code>cmake/kb_drivers.cmake</code>); adds the handlers part</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>The MCU gate</strong>: configure fails when an enabled chip's row in the gate table names another MCU than <code>KB_MCU</code>
-  (<a href="../layers/#mcu-specific-code">layers.md</a>). The table is generated from <code>catalog/compat.yml</code>, and CI checks the
-  two agree.</li>
-<li>Under ESP-IDF the root <code>CMakeLists.txt</code> is also the component; Kconfig options are <code>CONFIG_KB_*</code> and map onto
-  the CMake options in one place.</li>
-<li>FreeRTOS builds run at 1000 Hz (<a href="../threading-and-timing/#the-1-khz-tick">threading-and-timing.md</a>).</li>
-</ul>
-<h2 id="standalone-libraries">Standalone libraries<a class="headerlink" href="#standalone-libraries" title="Permanent link">&para;</a></h2>
-<p>A library that is not part of kb-core (for example <code>pincfg</code>, or a utility used outside the stack) lives in its own
-repository, is created from <code>kokeb-labs/driver-template</code> (<code>python3 tools/setup.py --kind library</code>), and follows
-the driver root layout (<a href="../driver/#repository-layout">driver.md</a>, <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>):
-tool configuration in <code>_config/</code>, one root <code>CMakeLists.txt</code>, platform code only in <code>examples/&lt;platform&gt;/</code>, and an <code>examples/host/</code>
-program built and run by the host tests. A library meant for ESP-IDF adds the <code>ESP_PLATFORM</code> branch of the root
-<code>CMakeLists.txt</code> (and <code>_config/Kconfig</code> if it has options) and an <code>examples/esp32/</code>; one that is not has neither.</p>
-<p>It is versioned and released like a driver, with one target and one include root.</p>
-<h3 id="pincfg">pincfg<a class="headerlink" href="#pincfg" title="Permanent link">&para;</a></h3>
-<p><code>pincfg</code> is a generic, header-only C++20 framework for pin tables: X-macro rows that name the function, the chip
-and the drive mode.</p>
-<ul>
-<li>The framework holds no board's pins. Each board HAL carries its own pin table built with it (<a href="../hal/#board-config">hal.md</a>).</li>
-<li>MCU pin numbers appear only in a board HAL's pin table and its bind.</li>
-<li>A host build with an empty table compiles for tests.</li>
+<li>kb-core links each enabled driver's <code>&lt;chip&gt;::&lt;chip&gt;</code> target from its submodule; it does not copy file lists out
+  of a driver.</li>
+<li><strong>The MCU gate</strong>: configure fails when an enabled driver's gate row names another MCU than <code>KB_MCU</code>. The table
+  (<code>cmake/kb_mcu_gates.cmake</code>) agrees with each driver's <code>driver.yml</code> (<code>mcus</code>, <code>peripheral</code>), and CI checks it.</li>
+<li>Under ESP-IDF the root <code>CMakeLists.txt</code> is also the component; Kconfig options map onto the CMake options in
+  one place.</li>
+<li>Selection is at build time and by data: a new driver is one row in <code>cmake/kb_drivers.cmake</code>, a submodule and a
+  binding; a product never edits kb-core to choose what it uses.</li>
 </ul>
 
 
@@ -2245,10 +2103,64 @@ and the drive mode.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>

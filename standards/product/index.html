@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -102,72 +103,6 @@
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/standards/product/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -1085,7 +1020,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1537,6 +1472,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1805,14 +1746,15 @@
 
 
 <h1 id="product-contract">Product contract<a class="headerlink" href="#product-contract" title="Permanent link">&para;</a></h1>
-<p>What a product repository provides: the application firmware for one board, built on that board's HAL. Products
-and their board HALs live in the product's own organization or repository, not in <code>kokeb-labs</code>. This page is the
-contract they follow when they build on the stack.</p>
+<p>What a product repository provides: the application firmware for one board, built on that board's product HAL.
+HALs live in <code>kokeb-labs</code> as <code>hal-&lt;name&gt;</code> (<a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>); a product
+repository holds the application and pins its HAL. This page is the contract a product follows when it builds on
+the stack.</p>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&lt;product&gt;/
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── main/ or app/        the application: tasks, protocols, state machines, faults     namespace &lt;board&gt;::app
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── platform/            the only folder that may use ESP-IDF directly
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── hal/                 the board HAL: a folder, or a submodule pinned to a release tag
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── main/ or app/        the application: modes, laws, protocols, faults             namespace &lt;name&gt;::app
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── platform/            the only folder that may use the SDK directly
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── hal/                 the HAL, a submodule pinned to a release or rc tag
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── version_lock.txt     the pin manifest (release.md)
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── sdkconfig.defaults   CONFIG_FREERTOS_HZ=1000 and the product's settings
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>├── partitions.csv
@@ -1822,39 +1764,46 @@ contract they follow when they build on the stack.</p>
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <h3 id="what-the-application-uses">What the application uses<a class="headerlink" href="#what-the-application-uses" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The application MUST use only: the HAL facade and its managers' public API, <code>kb::rtos</code>, and the kb-core logger.</li>
-<li>It MUST NOT include handlers, drivers, <code>Base*</code> headers, <code>mcu/&lt;family&gt;/</code> classes or raw FreeRTOS outside
-  <code>platform/</code> (<a href="../layers/#includes">layers.md</a>). The HAL boundary lint runs over the product too.</li>
-<li>Board functions the facade does not offer yet (for example CAN) are added to the HAL first, then used.</li>
-<li>Product-specific code stays in the product or its board HAL. A need that kb-core or a driver cannot meet is
+<li>The application MUST use only the HAL's mission API target (<code>&lt;name&gt;_hal_api</code>), <code>kb::utils</code> and <code>kb::rtos</code>.
+  Reason: the HAL is the only way to hardware, so ownership and the safe stop cannot be bypassed.</li>
+<li>It MUST NOT include <code>kb/interfaces/</code>, <code>kb/handlers/</code>, <code>kb/runtime/</code>, drivers, ports or raw RTOS headers outside
+  <code>platform/</code> (<a href="../layers/#includes">layers.md</a>). The HAL's include checker runs over the product too.</li>
+<li>A ship build MUST NOT link the HAL's service target; the HAL refuses it at compile and configure time.</li>
+<li>A board function the HAL's API does not offer yet (for example CAN) is added to the HAL first, then used.</li>
+<li>Control loops call the HAL's API templated on its concepts when they run in the owner context of the actuators
+  they drive; a <code>*Ref</code> is for code that runs once or outside real-time steps (<a href="../layers/#hot-paths">layers.md</a>).</li>
+<li>Product-specific code stays in the product or its HAL. A need that kb-core or a driver cannot meet is
   raised as an issue for a generic extension point, not patched into core
   (<a href="../layers/#product-specific-code">layers.md</a>).</li>
 </ul>
 <h3 id="platform"><code>platform/</code><a class="headerlink" href="#platform" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Holds <code>app_main()</code>, partition and OTA handling, the console, and other start-up code that needs ESP-IDF.</li>
-<li><code>app_main()</code> creates the facade, calls <code>Initialize()</code>, reports a failed start-up through the fault catalogue,
-  and starts the application tasks. It contains no application logic.</li>
+<li><code>app_main()</code> (or the image's entry) calls the HAL's entry for the image, then starts the application threads.
+  It contains no application logic.</li>
 </ul>
 <h3 id="faults">Faults<a class="headerlink" href="#faults" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The product has one fault catalogue: every fault it can report, with its ID, its protocol code (for example a
   CANopen EMCY code), its severity and the reaction (stop, derate, warn).</li>
-<li><code>kb::Status</code> plus <code>ManagerId</code> map onto the catalogue in one table (<a href="../errors/#products">errors.md</a>). The
+<li><code>kb::Status</code> plus the HAL's <code>Part</code> map onto the catalogue in one table (<a href="../errors/#products">errors.md</a>). The
   catalogue is documented on the product's Operation page.</li>
-<li>A failed start-up MUST leave every actuator in its safe state, which the facade's fail-closed start-up
-  guarantees; the product then reports the fault and does not start the control tasks.</li>
+<li>A part that is not serving leaves its actuators in the hardware safe state (pull resistors, the stage-1 cut, no
+  authority). The application reads <code>Missing(required)</code> per mode, MUST NOT enter a mode whose parts are missing,
+  and reports each missing part through the fault catalogue.</li>
+<li>The application acts on an <code>Unconfirmed</code> safe-stop report (a stop that could not be proved); it never treats it
+  as safe.</li>
 </ul>
 <h3 id="tasks-and-timing">Tasks and timing<a class="headerlink" href="#tasks-and-timing" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Tasks, stack sizes, priorities and core affinity are named in one header (<code>&lt;board&gt;::app::kTaskConfig</code>) and
-  created through <code>kb::rtos</code> (<a href="../threading-and-timing/#tasks">threading-and-timing.md</a>).</li>
+<li>Application threads are <code>kb::rtos::Thread</code>s with their priority, period and core in one table per image,
+  beside the HAL's context table (<a href="../threading-and-timing/#threads">threading-and-timing.md</a>).</li>
 <li>The product runs FreeRTOS at 1 kHz.</li>
 </ul>
 <h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>sdkconfig.defaults</code> only; no committed full <code>sdkconfig</code>.</li>
-<li>Product settings that change per unit (calibration, node ID) live in NVS through the HAL's NVS manager, with a
+<li>Product settings that change per unit (calibration, node ID) live in storage the HAL's API offers, with a
   documented layout and version. A change that moves or reformats NVS is listed under <code>### Breaking</code> in the
   changelog with the erase or migration step.</li>
 </ul>
@@ -1869,7 +1818,7 @@ contract they follow when they build on the stack.</p>
 <h3 id="tests-and-docs">Tests and docs<a class="headerlink" href="#tests-and-docs" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Application logic that does not need hardware (state machines, fault mapping, protocol encoding) has host
-  tests, built against the HAL's host bind.</li>
+  tests, built against the HAL's host model and its fault scenarios.</li>
 <li>The product page set in <a href="../docs/">docs.md</a>; decisions specific to the product are ADRs in its own
   <code>docs/adr/</code>.</li>
 </ul>
@@ -1992,10 +1941,64 @@ contract they follow when they build on the stack.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>

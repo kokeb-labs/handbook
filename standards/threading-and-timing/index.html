@@ -81,7 +81,8 @@
     
       
     
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts.css"></noscript>
 
     
@@ -102,72 +103,6 @@
   <meta property="og:description" content="How every Kokeb Labs repository is designed, written, tested, documented and released, with the check that verifies each rule.">
   <meta property="og:url" content="https://kokeb-labs.github.io/handbook/standards/threading-and-timing/">
   <meta name="twitter:card" content="summary">
-  <script>
-(function () {
-  if (typeof mermaid != "undefined" && !(mermaid instanceof Element)) return;
-  var SRC = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js",
-      SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2", config = {}, real, loading;
-  var waiting = [], io = null, ahead = false, ENGAGE = ["scroll", "keydown", "pointerdown", "touchstart"];
-  var stub = {
-    initialize: function (c) { config = c || {}; if (real) real.initialize(config); },
-    render: function (id, text) {
-      var el = null, pres = document.querySelectorAll("pre.mermaid:not([data-kb-mermaid])");
-      for (var i = 0; i < pres.length && !el; i++) if (pres[i].textContent === text) el = pres[i];
-      if (el) el.setAttribute("data-kb-mermaid", "");
-      return near(el).then(load).then(function (m) { return m.render(id, text); });
-    }
-  };
-  function load() {
-    return loading || (loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = SRC;
-      s.integrity = SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = function () {
-        real = window.mermaid;
-        window.mermaid = stub;
-        real.initialize(config);
-        resolve(real);
-      };
-      s.onerror = function () { loading = null; reject(new Error("Mermaid did not load")); };
-      document.head.appendChild(s);
-    }));
-  }
-  // One observer for the diagrams still waiting: on the screen only until the reader engages, then a screen ahead.
-  function watch() {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) release(function (w) { return w.el === e.target; });
-      });
-    }, { rootMargin: ahead ? "100% 0px" : "0px" });
-    waiting.forEach(function (w) { io.observe(w.el); });
-  }
-  function release(which) {
-    waiting = waiting.filter(function (w) {
-      if (!which(w)) return true;
-      io.unobserve(w.el);
-      w.go();
-      return false;
-    });
-  }
-  function near(el) {
-    if (real || !el || !("IntersectionObserver" in window)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      waiting.push({ el: el, go: resolve });
-      if (io) io.observe(el); else watch();
-    });
-  }
-  function engaged() {
-    ENGAGE.forEach(function (t) { window.removeEventListener(t, engaged, true); });
-    ahead = true;
-    if (io) watch();
-  }
-  ENGAGE.forEach(function (t) { window.addEventListener(t, engaged, { capture: true, passive: true }); });
-  window.addEventListener("beforeprint", function () { if (io) release(function () { return true; }); });
-  window.mermaid = stub;
-})();
-</script>
 
   </head>
   
@@ -276,7 +211,7 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -541,7 +476,7 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/kokeb-labs/handbook" title="Go to repository" class="md-source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
@@ -1085,7 +1020,7 @@
   <span class="md-ellipsis">
     
   
-    Board HAL contract
+    Product HAL contract
   
 
     
@@ -1373,10 +1308,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#one-lock" class="md-nav__link">
+  <a href="#owner-contexts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One lock
+        Owner contexts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#locks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Locks
       
     </span>
   </a>
@@ -1395,10 +1341,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#delays" class="md-nav__link">
+  <a href="#waiting" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Delays
+        Waiting
       
     </span>
   </a>
@@ -1417,21 +1363,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tasks" class="md-nav__link">
+  <a href="#threads" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-crosses-tasks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What crosses tasks
+        Threads
       
     </span>
   </a>
@@ -1465,6 +1400,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1658,10 +1599,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#one-lock" class="md-nav__link">
+  <a href="#owner-contexts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One lock
+        Owner contexts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#locks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Locks
       
     </span>
   </a>
@@ -1680,10 +1632,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#delays" class="md-nav__link">
+  <a href="#waiting" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Delays
+        Waiting
       
     </span>
   </a>
@@ -1702,21 +1654,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tasks" class="md-nav__link">
+  <a href="#threads" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tasks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-crosses-tasks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What crosses tasks
+        Threads
       
     </span>
   </a>
@@ -1749,8 +1690,9 @@
 
 
 <h1 id="threading-and-timing">Threading and timing<a class="headerlink" href="#threading-and-timing" title="Permanent link">&para;</a></h1>
-<p>One lock, one clock and one delay above the platform bind, and one tick rate everywhere. Decision for the tick:
-<a href="../../adr/0006-freertos-1khz-tick/">ADR-0006</a>.</p>
+<p>One owner per bus and per manager, one clock, one way to wait, and one tick rate everywhere. Decisions:
+<a href="../../adr/0006-freertos-1khz-tick/">ADR-0006</a> (tick), <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a> (owner
+contexts), <a href="../../adr/0023-standard-follows-kb-core/">ADR-0023</a> (the <code>kb::rtos</code> API).</p>
 <h2 id="who-may-call-the-rtos">Who may call the RTOS<a class="headerlink" href="#who-may-call-the-rtos" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1762,74 +1704,100 @@
 <tbody>
 <tr>
 <td>Drivers</td>
-<td>None. Drivers do not lock, sleep or create tasks; they wait only through the port's delay hooks.</td>
+<td>None. Drivers do not lock, sleep or create threads; they wait only through the port's delay hooks.</td>
 </tr>
 <tr>
-<td>kb-core <code>utils</code>, <code>pincfg</code></td>
-<td>None.</td>
+<td>kb-core <code>utils</code>, <code>dma</code>, <code>interfaces</code> contracts</td>
+<td>None directly; <code>interfaces</code> MAY use <code>kb::rtos</code> types.</td>
 </tr>
 <tr>
-<td>kb-core <code>interfaces/base/</code></td>
-<td>None directly; MAY use <code>kb::rtos</code> types. <code>mcu/&lt;family&gt;/</code> classes MAY use the SDK's own primitives internally.</td>
+<td>kb-core <code>rtos</code></td>
+<td>The only code that touches a scheduler, and only in the selected backend's boundary files (<code>backends/freertos/</code>, <code>backends/threadx/</code>, <code>backends/none/</code>; the host backend in <code>components/ports/host/</code>).</td>
 </tr>
 <tr>
-<td>kb-core <code>rtos/</code></td>
-<td>The only code that includes RTOS headers, and only in the selected backend (<code>freertos/</code>, <code>threadx/</code>, <code>none/</code>).</td>
-</tr>
-<tr>
-<td>Handlers, HALs, products</td>
+<td>Handlers, runtime, HALs, products</td>
 <td><code>kb::rtos</code> only.</td>
 </tr>
 <tr>
-<td><code>bsp_bind/&lt;family&gt;/</code>, product <code>platform/</code></td>
-<td>MAY use the SDK and RTOS directly for start-up and family-specific work.</td>
+<td>A port's boundary files, a HAL's <code>boards/&lt;board&gt;/</code>, a product's <code>platform/</code></td>
+<td>MAY use the SDK and the RTOS directly for start-up and family-specific work.</td>
 </tr>
 </tbody>
 </table>
-<p>Raw <code>xTaskCreate</code>, <code>xSemaphoreTake</code>, <code>vTaskDelay</code>, <code>std::mutex</code> or <code>std::thread</code> above the bind is a defect.</p>
-<p><code>KB_RTOS=FREERTOS|THREADX|NONE</code> selects the backend and defines exactly one of <code>KB_RTOS_FREERTOS</code>,
-<code>KB_RTOS_THREADX</code> or <code>KB_RTOS_NONE</code> (host tests and bare-metal). Code above <code>kb::rtos</code> MUST work on all three;
-anything backend-specific stays inside the backend folder.</p>
-<h2 id="one-lock">One lock<a class="headerlink" href="#one-lock" title="Permanent link">&para;</a></h2>
+<p>Raw <code>xTaskCreate</code>, <code>xSemaphoreTake</code>, <code>vTaskDelay</code>, <code>tx_thread_sleep</code>, <code>std::mutex</code> or <code>std::thread</code> anywhere else
+is a defect.</p>
+<p><code>KB_RTOS=NONE|HOST|FREERTOS|THREADX</code> selects one backend; no platform macro is produced and code above <code>kb::rtos</code>
+works on all of them.</p>
+<h2 id="owner-contexts">Owner contexts<a class="headerlink" href="#owner-contexts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The only mutex above the bind is <code>RtosMutex</code>, taken with <code>MutexLockGuard</code> (<code>RtosUniqueLock&lt;RtosMutex&gt;</code>):</li>
+<li>A thread that owns a bus or a manager is its owner context: the only caller of the handlers on that bus
+  (<code>OwnerAccess</code>, <a href="../handler/#access">handler.md</a>) and of the manager's mutators (<a href="../hal/#ownership">hal.md</a>).
+  Owner code needs no lock; a lock in owner code is a defect.</li>
+<li>State crosses threads only through kb-core channels: a handler's <code>Latest()</code> snapshot, a <code>kb::runtime</code> snapshot
+  cell (latest value, one writer), a request ring (exactly once, one producer and one consumer) or the safe line.
+  In one image a cell is a static object; between images it sits in a declared non-cacheable shared region that is
+  checked at start.</li>
+<li>A cell holds plain words: no pointers, no <code>std::atomic</code> members, no 64-bit atomics. A reader copies it and never
+  writes it.</li>
+<li>Real-time contexts do at most one bus transaction per bus per step. Slow work runs in a lower-priority owner
+  context of its own bus, never as a second writer of a real-time manager.</li>
+<li>The safety context of a domain owns no bus and never waits on a bus, a mutex or a queue. It runs above every
+  real-time context.</li>
+<li>Interrupts never call managers or handlers; they set a flag, write a cell or notify a thread. A stage-1 stop cut
+  is the one action an interrupt may take on an output.</li>
+<li>No flash write while any actuator of the image is energised (on SMP parts a flash write stalls both cores).</li>
 </ul>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">"kb/rtos/RtosMutex.h"</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">kb</span><span class="o">::</span><span class="n">Result</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Zp100Handler</span><span class="o">::</span><span class="n">ReadPressurePa</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="n">MutexLockGuard</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="c1">// ...</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
-</span></code></pre></div>
-<ul>
-<li>No other mutex family exists above the bind: no per-HAL mutex wrappers, no private lock inside a protocol
-  stack. A component that needs a lock takes an <code>RtosMutex</code>.</li>
-<li>Locks are held for the duration of one call. No lock is held across a <code>DelayMs()</code> longer than the operation
-  requires, across a callback into other code, or across a call into another handler.</li>
-<li>Lock order: handler mutex, then bus mutex. Managers call handlers without holding their own lock when they can;
-  when they cannot, the order is manager, handler, bus.</li>
-<li>ISRs never take a mutex. They set an <code>OsEventFlags</code> bit or give a <code>SignalSemaphore</code> and return.</li>
-</ul>
-<h2 id="one-clock">One clock<a class="headerlink" href="#one-clock" title="Permanent link">&para;</a></h2>
-<ul>
-<li>The only time source above the bind is <code>kb::MonotonicUs()</code> (<code>kb/interfaces/Time.h</code>): microseconds since boot,
-  64-bit, monotonic, safe from any task and from ISRs. <code>base/</code> declares it; the selected family's
-  <code>mcu/&lt;family&gt;/</code> folder defines it.</li>
-<li><code>esp_timer_get_time()</code>, <code>xTaskGetTickCount()</code>, <code>HAL_GetTick()</code> and <code>std::chrono::steady_clock</code> are not used above
-  the bind. The bind's <code>MonotonicMicros()</code> returns the same counter and exists so the host bind can drive a fake
-  clock in tests.</li>
-<li>Durations are <code>uint32_t</code> or <code>uint64_t</code> with a unit suffix (<code>timeout_ms</code>, <code>period_us</code>). Deadlines are compared
-  by subtraction, never with <code>&gt;</code>:</li>
-</ul>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">const</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">deadline_us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kb</span><span class="o">::</span><span class="n">MonotonicUs</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">timeout_us</span><span class="p">;</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int64_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">kb</span><span class="o">::</span><span class="n">MonotonicUs</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">deadline_us</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* poll */</span><span class="w"> </span><span class="p">}</span>
-</span></code></pre></div>
-<h2 id="delays">Delays<a class="headerlink" href="#delays" title="Permanent link">&para;</a></h2>
-<p>A delay waits <strong>at least</strong> the requested time, never less.</p>
+<h2 id="locks">Locks<a class="headerlink" href="#locks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Delay</th>
+<th>Need</th>
+<th>Use</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A slow device shared by several threads</td>
+<td><code>kb::handlers::Guarded&lt;H&gt;</code> (handler mutex, then bus mutex, bounded)</td>
+<td>One locking story per bus, visible in its type</td>
+</tr>
+<tr>
+<td>Other shared state in a HAL or product</td>
+<td><code>kb::rtos::Mutex</code> with <code>LockGuard</code>, or <code>TryLockFor</code> with a bound</td>
+<td>Bounded waits; priority inheritance from the backend</td>
+</tr>
+<tr>
+<td>A few words shared with an interrupt or the other core</td>
+<td><code>kb::rtos::CriticalSection{lock}</code> over a <code>kb::rtos::SpinLock</code> in the shared object</td>
+<td>Only sections on the same lock wait; the global <code>CriticalSection{}</code> makes every section contend</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Locks are held for one call. No lock is held across a sleep, a callback into other code, or a call into another
+  handler.</li>
+<li>Lock order: handler, then bus. A manager calls handlers without holding a lock of its own.</li>
+<li>New code SHOULD NOT use <code>RecursiveMutex</code>: it hides lock-order defects (kb-core ADR-0009).</li>
+<li>Nothing blocks, sleeps or calls kb-core inside a <code>CriticalSection</code>; it covers a few instructions.</li>
+</ul>
+<h2 id="one-clock">One clock<a class="headerlink" href="#one-clock" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The time source is <code>kb::rtos::Now()</code>, a <code>kb::Instant</code> of the 64-bit monotonic microsecond clock. Durations are
+  <code>kb::Microseconds</code> and <code>kb::Milliseconds</code>, distinct types; conversions round in the safe direction
+  (<code>ToMillisecondsCeil</code>).</li>
+<li><code>esp_timer_get_time()</code>, <code>xTaskGetTickCount()</code>, <code>HAL_GetTick()</code> and <code>std::chrono::steady_clock</code> are not used
+  outside the port and the rtos backends.</li>
+<li>A value crossing domains carries its sequence; readers age it on their own clock, never by comparing another
+  domain's timestamp with their own.</li>
+<li>Deadlines compare 64-bit instants; there is no wrap to handle within the product's life.</li>
+</ul>
+<h2 id="waiting">Waiting<a class="headerlink" href="#waiting" title="Permanent link">&para;</a></h2>
+<p>A wait lasts <strong>at least</strong> the time asked, never less.</p>
+<table>
+<thead>
+<tr>
+<th>Wait</th>
 <th>Call</th>
 <th>Behaviour</th>
 </tr>
@@ -1837,62 +1805,52 @@ anything backend-specific stays inside the backend folder.</p>
 <tbody>
 <tr>
 <td>1 ms and longer</td>
-<td><code>os_delay_msec(ms)</code> (<code>kb::rtos</code>)</td>
-<td>Blocks the task. Converts to ticks rounding up, then adds one tick, because the first tick can arrive at once; at 1 kHz a 1 ms delay waits between 1 and 2 ms</td>
+<td><code>kb::rtos::SleepFor(kb::Milliseconds{n})</code></td>
+<td>Blocks the thread. Converts to ticks rounding up, then adds one tick; at 1 kHz a 1 ms sleep waits 1 to 2 ms</td>
 </tr>
 <tr>
 <td>Under 1 ms</td>
-<td><code>kb::DelayUs(us)</code> (<code>kb/handlers/common/Delay.h</code>)</td>
-<td>Busy-waits on <code>kb::MonotonicUs()</code> until at least <code>us</code> have passed; no RTOS call</td>
+<td>the <code>BusyWait</code> contract, through the hook bases</td>
+<td>Spins on the clock; no RTOS call</td>
 </tr>
 <tr>
 <td>In a driver</td>
 <td>the port's <code>DelayUs()</code> / <code>DelayMs()</code> hooks</td>
-<td>Implemented by the adapter with the two rows above</td>
+<td>The handler's hook base splits them: spin below 1 ms, <code>SleepFor</code> from 1 ms</td>
+</tr>
+<tr>
+<td>A fixed rate</td>
+<td><code>kb::rtos::Periodic::Wait(period)</code> or a <code>Thread</code> with <code>ThreadConfig::period</code></td>
+<td>Wakes on a grid with no drift; an overrun is counted, not hidden</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><code>kb::DelayUs()</code> with 1000 µs or more rounds up to whole milliseconds and calls <code>os_delay_msec()</code>, so a datasheet
-  minimum of 2.5 ms never becomes 2 ms.</li>
-<li>A delay of 0 returns at once (or yields, on an RTOS backend); it does not wait a tick.</li>
-<li>Busy-waits longer than 100 µs SHOULD be avoided in tasks above idle priority; restructure as a poll with a
-  millisecond delay.</li>
-<li><code>kb::DelayUs()</code> and <code>kb::DelayMs()</code> MUST NOT test <code>ESP_PLATFORM</code> or any MCU macro; the MCU-specific part is in
-  <code>kb::MonotonicUs()</code> and the rtos backend.</li>
+<li>A spin longer than 100 µs SHOULD be avoided in threads above idle priority; restructure as a poll with a
+  millisecond sleep.</li>
+<li>No code tests <code>ESP_PLATFORM</code> or an MCU macro to choose a wait; the backend and the port do.</li>
 </ul>
 <h2 id="the-1-khz-tick">The 1 kHz tick<a class="headerlink" href="#the-1-khz-tick" title="Permanent link">&para;</a></h2>
-<p>Every FreeRTOS project runs at 1000 Hz: products, board HALs, kb-core and every driver's <code>examples/esp32</code> project.
-ESP-IDF's default of 100 Hz turns a 1 ms wait into 10 to 20 ms, and the millisecond helpers in <code>kb::rtos</code> assume
-1 kHz.</p>
+<p>Every FreeRTOS project runs at 1000 Hz: products, HALs, kb-core examples and every driver's <code>examples/esp32</code>.
+ESP-IDF's default of 100 Hz turns a 1 ms wait into 10 to 20 ms.</p>
 <ul>
 <li>Set <code>CONFIG_FREERTOS_HZ=1000</code> in <code>sdkconfig.defaults</code>. A generated <code>sdkconfig</code> is never committed
   (<a href="../../adr/0018-sdkconfig/">ADR-0018</a>): a project that still has one deletes it and moves its settings into the
   defaults files, because a committed <code>sdkconfig</code> overrides them.</li>
-<li>Convert milliseconds with <code>pdMS_TO_TICKS()</code> (inside the rtos backend) or the <code>kb::rtos</code> helpers. Never pass a
-  raw tick count that assumes a rate.</li>
-<li>At 1 kHz, <code>pdMS_TO_TICKS()</code> overflows its 32-bit arithmetic above about 71 minutes, and the tick counter wraps
-  after about 49.7 days: compare tick deadlines with <code>(int32_t)(now - deadline) &gt; 0</code>.</li>
-<li>The driver and board HAL templates write the setting into new projects. CI SHOULD fail a build whose effective
-  <code>CONFIG_FREERTOS_HZ</code> is not 1000.</li>
-<li>ThreadX builds SHOULD use a 1 kHz kernel tick as well, so timing behaves the same on STM32.</li>
+<li>Convert milliseconds only through <code>kb::rtos</code> (or <code>pdMS_TO_TICKS()</code> inside the backend). Never pass a raw tick
+  count that assumes a rate.</li>
+<li>CI SHOULD fail a build whose effective <code>CONFIG_FREERTOS_HZ</code> is not 1000.</li>
+<li>ThreadX builds SHOULD use a 1 kHz kernel tick as well.</li>
 </ul>
-<h2 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
+<h2 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Tasks are created through <code>kb::rtos</code> (<code>BaseThread</code>, <code>BaseThreadsManager</code>) by the product or a HAL manager, never
-  by a handler or a driver.</li>
-<li>Stack sizes and priorities are named constants in one header per product (<code>&lt;board&gt;::app::kTaskConfig</code>), not
-  literals at the call site.</li>
-<li>Core affinity is a product decision, in that header. HAL code does not assume a dual-core MCU.</li>
-<li>Work that must happen at a fixed rate uses <code>PeriodicTimer</code> or a task loop on <code>os_delay_msec()</code> with drift
-  correction, not a chain of delays.</li>
-</ul>
-<h2 id="what-crosses-tasks">What crosses tasks<a class="headerlink" href="#what-crosses-tasks" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Data shared between tasks is either protected by one <code>RtosMutex</code>, passed through an <code>OsQueue</code>, or published with
-  <code>SeqlockSnapshot</code> for one writer and many readers.</li>
-<li>Callbacks from handlers into the product run in the caller's task. A callback that must reach another task posts
-  to a queue.</li>
+<li>Threads are <code>kb::rtos::Thread&lt;Derived, StackBytes&gt;</code> (CRTP, static stack): the derived class supplies <code>Setup</code>,
+  <code>Step</code> and <code>Cleanup</code>; the base runs the loop, the period, stop handling, statistics and the liveness beat.</li>
+<li>Threads are created by a HAL's composition or by the product, never by a handler or a driver.</li>
+<li>Priority, period and core are fields of <code>ThreadConfig</code>, set from one table per image (the HAL's context table,
+  from board facts). <code>ThreadConfig::core</code> pins a thread where the backend supports it (<code>-1</code>: no affinity).</li>
+<li>On SMP parts, an interrupt is installed from its owning thread so it lands on that core. Shared code does not
+  assume a core count.</li>
 </ul>
 
 
@@ -2013,10 +1971,64 @@ ESP-IDF's default of 100 Hz turns a 1 ms wait into 10 to 20 ms, and the millisec
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
-        <script src="../../search/main.js"></script>
-      
-    
+    <script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
   </body>
 </html>
