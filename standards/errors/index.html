@@ -1923,11 +1923,26 @@ same table:</p>
 <td><code>Unsupported</code></td>
 </tr>
 <tr>
-<td>chip-specific (<code>NoDevice</code> → <code>NoDevice</code>, ...)</td>
+<td><code>NoDevice</code></td>
+<td><code>NoDevice</code></td>
+</tr>
+<tr>
+<td><code>InvalidReply</code></td>
+<td><code>BusError</code></td>
+</tr>
+<tr>
+<td><code>OutOfRange</code></td>
+<td><code>OutOfRange</code></td>
+</tr>
+<tr>
+<td>chip-specific (16 and up)</td>
 <td>chosen per value by the binding, documented on the handler page</td>
 </tr>
 </tbody>
 </table>
+<p><code>InvalidReply</code> maps to <code>BusError</code> because something answered but the frame was not a valid reply: the link, not
+the part's identity, is in doubt. The driver's <code>ErrorContext</code> (<a href="../driver/#failure-context">driver.md</a>) keeps the
+evidence, so nothing is lost in the mapping.</p>
 <p>A device ID mismatch is its own condition, kept apart from <code>NoDevice</code> and <code>Fault</code>:</p>
 <ul>
 <li>Every binding maps the driver's <code>DeviceIdMismatch</code> to <code>kb::Status::DeviceIdMismatch</code>.</li>
@@ -1966,7 +1981,7 @@ Rule 9.4.2 requires the default for a scoped enumeration, which can hold a value
 enables <code>-Wswitch-enum</code>, so a new driver value that the binding does not map yet is still a warning
 (<a href="../../rules/cpp/#kb-cpp-053">KB-CPP-053</a>). One exit, through a result variable, as in the rest of kb-core.</p>
 <h3 id="common-chip-specific-codes">Common chip-specific codes<a class="headerlink" href="#common-chip-specific-codes" title="Permanent link">&para;</a></h3>
-<p>Chip-specific values are the driver's own, but three meanings come up in most drivers. When a driver needs one, it
+<p>Chip-specific values are the driver's own, but two meanings come up in most drivers. When a driver needs one, it
 uses this name, so a reader and a binding know what it means without opening the driver
 (<a href="../../rules/cpp/#kb-cpp-047">KB-CPP-047</a>):</p>
 <table>
@@ -1979,11 +1994,6 @@ uses this name, so a reader and a binding know what it means without opening the
 </thead>
 <tbody>
 <tr>
-<td><code>NoDevice</code></td>
-<td>Nothing answers: the reply is one a stuck, floating or looped-back line produces (<a href="../../rules/cpp/#kb-cpp-116">KB-CPP-116</a>)</td>
-<td><code>NoDevice</code></td>
-</tr>
-<tr>
 <td><code>Pin</code></td>
 <td>A <code>GpioSet</code> or <code>GpioRead</code> hook failed</td>
 <td><code>BusError</code></td>
@@ -1995,9 +2005,19 @@ uses this name, so a reader and a binding know what it means without opening the
 </tr>
 </tbody>
 </table>
-<p>The base codes keep their meaning: <code>Bus</code> is a transfer the port reported as failed (a failed probe is <code>Bus</code>, not
-<code>NoDevice</code>), <code>Timeout</code> a wait that expired, <code>Crc</code> a checksum or reply-tag mismatch, <code>Busy</code> a command the chip
-refused while busy.</p>
+<p>The base codes keep their meaning:</p>
+<ul>
+<li><code>Bus</code>: a transfer the port reported as failed.</li>
+<li><code>NoDevice</code>: nothing answered. That is an address NACK, silence where a reply was due, or a reply only a stuck,
+  floating or looped-back line produces, ruled out by an anchor (<a href="../../rules/cpp/#kb-cpp-116">KB-CPP-116</a>).</li>
+<li><code>InvalidReply</code>: something answered, but the frame breaks the protocol's structure, or reads that must agree did
+  not.</li>
+<li><code>DeviceIdMismatch</code>: a valid, stable reply from another part.</li>
+<li><code>Crc</code>: a checksum or reply-tag mismatch, checked after the line pattern, so a stuck line is <code>NoDevice</code>, not <code>Crc</code>.</li>
+<li><code>OutOfRange</code>: a valid value outside the datasheet's range, or a reserved "no data" code. It is never clamped.</li>
+<li><code>Timeout</code>: a wait that expired.</li>
+<li><code>Busy</code>: a command the chip refused while busy.</li>
+</ul>
 <h2 id="hal-managers">HAL managers<a class="headerlink" href="#hal-managers" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A mutator returns <code>kb::Outcome</code>: <code>Done{status}</code> when the owner verified the effect in the call,

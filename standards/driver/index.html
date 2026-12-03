@@ -1108,6 +1108,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Errors and Result&lt;T&gt;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#failure-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Failure context
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1884,6 +1901,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Errors and Result&lt;T&gt;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#failure-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Failure context
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2438,28 +2472,31 @@ skips a step.</p>
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="n">Busy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w">             </span><span class="c1">// the chip refused the command because it is busy</span>
 </span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="n">DeviceFault</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w">      </span><span class="c1">// the chip reported a fault (status register, error frame)</span>
 </span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span><span class="n">Unsupported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w">      </span><span class="c1">// the hook or feature this call needs is absent</span>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="c1">// Chip-specific values start at 16.</span>
-</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span><span class="n">FifoOverflow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span>
-</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">};</span>
-</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ToString</span><span class="p">(</span><span class="n">Error</span><span class="w"> </span><span class="n">error</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>
-</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
-</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="k">struct</span><span class="w"> </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="nc">Result</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">{};</span>
-</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">  </span><span class="n">Error</span><span class="w"> </span><span class="n">error</span><span class="p">{</span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">};</span>
-</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="k">operator</span><span class="w"> </span><span class="kt">bool</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ok</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="p">};</span>
-</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>
-</span><span id="__span-5-29"><a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a><span class="k">template</span><span class="w"> </span><span class="o">&lt;&gt;</span>
-</span><span id="__span-5-30"><a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a><span class="k">struct</span><span class="w"> </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="nc">Result</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-31"><a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a><span class="w">  </span><span class="n">Error</span><span class="w"> </span><span class="n">error</span><span class="p">{</span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">};</span>
-</span><span id="__span-5-32"><a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-5-33"><a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="k">operator</span><span class="w"> </span><span class="kt">bool</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ok</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-5-34"><a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a><span class="p">};</span>
-</span><span id="__span-5-35"><a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>
-</span><span id="__span-5-36"><a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace zp100</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="n">NoDevice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">        </span><span class="c1">// nothing answered: a NACK, silence, or a reply only a stuck, floating or looped line gives</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span><span class="n">InvalidReply</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w">    </span><span class="c1">// something answered, but the frame breaks the protocol (sync, echo, length, reserved bits)</span>
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span><span class="n">OutOfRange</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w">      </span><span class="c1">// a valid frame whose value is outside the datasheet range, or a reserved "no data" code</span>
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">  </span><span class="c1">// 13 to 15 are reserved for the base set. Chip-specific values start at 16.</span>
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span><span class="n">FifoOverflow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span>
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="p">};</span>
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ToString</span><span class="p">(</span><span class="n">Error</span><span class="w"> </span><span class="n">error</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="k">struct</span><span class="w"> </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="nc">Result</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="w">  </span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">{};</span>
+</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="w">  </span><span class="n">Error</span><span class="w"> </span><span class="n">error</span><span class="p">{</span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">};</span>
+</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-5-29"><a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a><span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="k">operator</span><span class="w"> </span><span class="kt">bool</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ok</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-5-30"><a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a><span class="p">};</span>
+</span><span id="__span-5-31"><a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>
+</span><span id="__span-5-32"><a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a><span class="k">template</span><span class="w"> </span><span class="o">&lt;&gt;</span>
+</span><span id="__span-5-33"><a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="k">struct</span><span class="w"> </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="nc">Result</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-34"><a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a><span class="w">  </span><span class="n">Error</span><span class="w"> </span><span class="n">error</span><span class="p">{</span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">};</span>
+</span><span id="__span-5-35"><a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a><span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Error</span><span class="o">::</span><span class="n">Ok</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-5-36"><a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a><span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="k">operator</span><span class="w"> </span><span class="kt">bool</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ok</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-5-37"><a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a><span class="p">};</span>
+</span><span id="__span-5-38"><a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>
+</span><span id="__span-5-39"><a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a><span class="p">}</span><span class="w"> </span><span class="c1">// namespace zp100</span>
 </span></code></pre></div>
 <p>Rules:</p>
 <ul>
@@ -2468,15 +2505,60 @@ skips a step.</p>
 <li>The base set MUST be declared with the values above, so one mapping table serves every driver. A driver MAY
   never return some base values; its API guide says which.</li>
 <li>Each chip-specific value MUST be returned by at least one call. Unused values are deleted.</li>
-<li>Every port failure MUST propagate as <code>Error::Bus</code> (or <code>Crc</code>, <code>Timeout</code> when that is what happened). A getter that
-  returns a stale or zero value after a failed read is a defect.</li>
+<li>Every port failure MUST propagate as <code>Error::Bus</code> (or <code>Crc</code>, <code>Timeout</code> when that is what happened). An address
+  NACK the port reports through its <code>LastFailure()</code> hook is <code>NoDevice</code>, not <code>Bus</code>. A getter that returns a stale or
+  zero value after a failed read is a defect.</li>
 <li><code>T</code> MUST be default-constructible and trivially copyable. A failed call leaves <code>value</code> default-initialised.</li>
 <li>Sticky chip status (fault latches, error counters) is extra: a getter MAY expose it, but it never replaces the
   <code>Result</code> of the call that hit the error.</li>
 <li><code>ToString()</code> returns a static string for every value.</li>
-<li><code>NoDevice</code>, <code>Pin</code> and <code>NotReady</code>, when a driver needs them, mean what <a href="../errors/#common-chip-specific-codes">errors.md</a>
-  says.</li>
+<li><code>Pin</code> and <code>NotReady</code>, when a driver needs them, mean what <a href="../errors/#common-chip-specific-codes">errors.md</a> says.</li>
 </ul>
+<h3 id="failure-context">Failure context<a class="headerlink" href="#failure-context" title="Permanent link">&para;</a></h3>
+<p>A failed call also records why the driver concluded its error, in 16 bytes the driver owns and reads back through
+<code>[[nodiscard]] const ErrorContext&amp; LastErrorContext() const noexcept</code>. The types live in
+<code>inc/&lt;chip&gt;_error_types.hpp</code> and are the same in every driver, so one decoder reads them all:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>observed</code>, <code>expected</code> (<code>uint32_t</code>)</td>
+<td>The field that decided it and what was due: ID read and ID expected, raw reply and anchor, CRC received and computed, value read and written, raw value and limit</td>
+</tr>
+<tr>
+<td><code>where</code> (<code>uint16_t</code>)</td>
+<td>The datasheet register or command number; <code>kNoRegister</code> (0xFFFF) for none</td>
+</tr>
+<tr>
+<td><code>sequence</code> (<code>uint16_t</code>)</td>
+<td>+1 on every recorded failure, wraps and skips 0; 0 means never failed</td>
+</tr>
+<tr>
+<td><code>error</code>, <code>evidence</code>, <code>attempts</code>, <code>reserved</code> (<code>uint8_t</code>)</td>
+<td>The <code>Error</code>, the <code>Evidence</code>, the transfers tried, and 0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>Evidence</code> has fixed values, appended only: <code>None</code>, <code>PortFailure</code>, <code>NoAck</code>, <code>Silence</code>, <code>LineLow</code>, <code>LineHigh</code>,
+  <code>Loopback</code>, <code>Repeat</code>, <code>Checksum</code>, <code>Structure</code>, <code>Identity</code>, <code>ReadBack</code>, <code>Range</code>, <code>Unstable</code>, <code>ChipStatus</code>, <code>Wait</code>
+  (0 to 15).</li>
+<li>One private helper, <code>fail()</code>, builds every failure <code>Result</code> and is the only writer of the context. A successful
+  call leaves it untouched, so success costs nothing; a caller compares <code>sequence</code> to tell a new failure from an
+  old one.</li>
+<li>The context is plain data: trivially copyable, standard layout, no padding, unions or bit-fields. kb-core keeps
+  a twin with the same layout and copies it field by field.</li>
+<li><code>tools/gen_decode.py</code> writes <code>docs/decode.json</code> (error and evidence names, register names) for each release, and
+  the release attaches it, so a host tool can turn a stored record into text without the driver's source.</li>
+</ul>
+<p>Reason: an error code alone says what failed but not how the driver knew or what it saw. A wrong-part ID, a
+floating line and a corrupted frame are different repairs. Sixteen bytes per driver, written only on failure, keep
+the answer without a log string or a heap.</p>
 <h2 id="replies-retries-and-resynchronisation">Replies, retries and resynchronisation<a class="headerlink" href="#replies-retries-and-resynchronisation" title="Permanent link">&para;</a></h2>
 <p>These rules come from testing the migrated drivers on hardware; each failure they prevent was seen on a bench.</p>
 <ul>

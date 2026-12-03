@@ -1261,7 +1261,7 @@
   <a href="#kb-cpp-047" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB-CPP-047: Driver error codes 0 to 9 are fixed; chip-specific codes start at 16
+        KB-CPP-047: Driver error codes 0 to 12 are fixed; chip-specific codes start at 16
       
     </span>
   </a>
@@ -2197,6 +2197,17 @@
     <span class="md-ellipsis">
       
         KB-CPP-132: A handler core is single-threaded and reached only through its bus's facade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-cpp-133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-CPP-133: A driver records why each call failed in a 16-byte ErrorContext
       
     </span>
   </a>
@@ -3435,7 +3446,7 @@
   <a href="#kb-cpp-047" class="md-nav__link">
     <span class="md-ellipsis">
       
-        KB-CPP-047: Driver error codes 0 to 9 are fixed; chip-specific codes start at 16
+        KB-CPP-047: Driver error codes 0 to 12 are fixed; chip-specific codes start at 16
       
     </span>
   </a>
@@ -4377,6 +4388,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#kb-cpp-133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-CPP-133: A driver records why each call failed in a 16-byte ErrorContext
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4688,7 +4710,7 @@ review hold each change to.</p>
 <td>planned</td>
 </tr>
 <tr>
-<td><a href="#kb-cpp-047">KB-CPP-047</a> Driver error codes 0 to 9 are fixed; chip-specific codes start at 16</td>
+<td><a href="#kb-cpp-047">KB-CPP-047</a> Driver error codes 0 to 12 are fixed; chip-specific codes start at 16</td>
 <td>must</td>
 <td>driver, template</td>
 <td>planned</td>
@@ -5147,6 +5169,12 @@ review hold each change to.</p>
 <td><a href="#kb-cpp-132">KB-CPP-132</a> A handler core is single-threaded and reached only through its bus's facade</td>
 <td>must</td>
 <td>library, hal</td>
+<td>checked</td>
+</tr>
+<tr>
+<td><a href="#kb-cpp-133">KB-CPP-133</a> A driver records why each call failed in a 16-byte ErrorContext</td>
+<td>must</td>
+<td>driver, template</td>
 <td>checked</td>
 </tr>
 </tbody>
@@ -5816,19 +5844,22 @@ toolchains.</p>
 </ul>
 <p><em>See also:</em> <a href="../../adr/0001-error-model/">ADR-0001</a></p>
 <p><em>Explained in:</em> <a href="../../standards/errors/">standards/errors.md</a></p>
-<h2 id="kb-cpp-047">KB-CPP-047: Driver error codes 0 to 9 are fixed; chip-specific codes start at 16<a class="headerlink" href="#kb-cpp-047" title="Permanent link">&para;</a></h2>
+<h2 id="kb-cpp-047">KB-CPP-047: Driver error codes 0 to 12 are fixed; chip-specific codes start at 16<a class="headerlink" href="#kb-cpp-047" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Proposed</p>
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
 <p><strong>MUST</strong> · driver, template · since 1.0 · enforced from 2027-03-01</p>
-<p>Every driver's <code>Error</code> starts with the base set <code>Ok</code> to <code>Unsupported</code> at the fixed values 0 to 9, in the order on the
-errors page. Chip-specific codes start at 16. When a driver needs one of these chip-specific meanings it uses this name
-for it: <code>NoDevice</code> (nothing answers; a reply a stuck or floating line produces, KB-CPP-116), <code>Pin</code> (a <code>GpioSet</code> or
-<code>GpioRead</code> hook failed), <code>NotReady</code> (the chip answered but is not ready, or the value is not a measurement yet,
-KB-CPP-124 and KB-CPP-127). The base codes keep their meaning in every driver: <code>Bus</code> is a transfer the port reported as
-failed (a failed probe is <code>Bus</code>, not <code>NoDevice</code>), <code>Timeout</code> a wait that expired, <code>Crc</code> a checksum or tag mismatch,
-<code>Busy</code> a command the chip refused while busy.</p>
+<p>Every driver's <code>Error</code> starts with the base set <code>Ok</code> to <code>OutOfRange</code> at the fixed values 0 to 12, in the order on the
+driver page; 13 to 15 are reserved for the base set, and chip-specific codes start at 16. The base codes keep their
+meaning in every driver: <code>Bus</code> is a transfer the port reported as failed, <code>NoDevice</code> that nothing answered (an address
+NACK, silence where a reply was due, or a reply only a stuck, floating or looped-back line produces, KB-CPP-116),
+<code>InvalidReply</code> a frame that breaks the protocol's structure or reads that must agree and did not, <code>DeviceIdMismatch</code> a
+valid, stable reply from another part, <code>Crc</code> a checksum or tag mismatch, <code>OutOfRange</code> a valid value outside the
+datasheet range or a reserved "no data" code, <code>Timeout</code> a wait that expired, <code>Busy</code> a command the chip refused while
+busy. When a driver needs one of these chip-specific meanings it uses this name for it: <code>Pin</code> (a <code>GpioSet</code> or <code>GpioRead</code>
+hook failed), <code>NotReady</code> (the chip answered but is not ready, or the value is not a measurement yet, KB-CPP-124 and
+KB-CPP-127).</p>
 <p><em>Why:</em> The same value means the same failure in every driver, so a handler maps all of them with one table. Observed on
 hardware: drivers that reported a pin failure or an absent chip as <code>Bus</code> sent the bench after the wrong fault.</p>
 <p><em>Verified by:</em></p>
@@ -6959,6 +6990,28 @@ bus never waits without bound. A mutex in every handler on top of an owner was a
 </ul>
 <p><em>See also:</em> <a href="../../adr/0023-standard-follows-kb-core/">ADR-0023</a>; C++ Core Guidelines CP.20</p>
 <p><em>Explained in:</em> <a href="../../standards/handler/#access">standards/handler.md</a></p>
+<h2 id="kb-cpp-133">KB-CPP-133: A driver records why each call failed in a 16-byte ErrorContext<a class="headerlink" href="#kb-cpp-133" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01, then fails CI.</p>
+</div>
+<p><strong>MUST</strong> · driver, template · since 1.0 · enforced from 2027-03-01</p>
+<p>Every driver declares <code>Evidence</code> and <code>ErrorContext</code> in <code>inc/&lt;chip&gt;_error_types.hpp</code> with the fields, sizes and values on
+the driver page, and exposes the last failure through <code>[[nodiscard]] const ErrorContext&amp; LastErrorContext() const
+noexcept</code>. One private helper builds every failure <code>Result</code> and is the only writer of the context; a successful call
+leaves it untouched. The context is trivially copyable and standard layout, 16 bytes with no padding, unions or
+bit-fields. Each release attaches <code>docs/decode.json</code>, generated by <code>tools/gen_decode.py</code>.</p>
+<p><em>Why:</em> An error code says what failed, not how the driver knew or what it saw. A wrong part, a floating line and a
+corrupted frame need different repairs; 16 bytes written only on failure keep that evidence without a log string or a
+heap.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li><code>host-tests</code> (implemented): the unit tests build and pass on the host with gcc and clang</li>
+<li>review: Tests check the context (error, evidence, observed, expected, attempts) on the failure paths of KB-CPP-116,
+  and that a success leaves it unchanged; static_asserts pin the size and layout.</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0001-error-model/">ADR-0001</a></p>
+<p><em>Explained in:</em> <a href="../../standards/driver/#failure-context">standards/driver.md</a></p>
 
 
 
