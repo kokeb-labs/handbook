@@ -87,15 +87,15 @@ rules:
   - id: KB-REPO-007
     title: File names follow the layer's convention
     statement: >-
-      Driver files are `<chip>_<part>.hpp` and `.ipp`; kb-core and board HAL files are PascalCase `.h` and `.cpp`
-      named for the class they hold; tests are `test_<subject>.cpp`.
+      Driver files are `<chip>_<part>.hpp` and `.ipp`; kb-core, port, shared-library and HAL files are `snake_case`
+      `.hpp` and `.cpp` named for what the file holds; tests are `test_<subject>.cpp`.
     level: should
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [driver, library, hal, template]}
     verify: [{check: file-names}]
-    refs: [{adr: 8}]
+    refs: [{adr: 8}, {adr: 23}]
     page: standards/naming-and-style.md
     notes: Warns until 2027-03-01, then fails CI.
     origin: ["inv:B-NAM-11, A-EMB-33, A-STY-09"]
@@ -119,33 +119,36 @@ rules:
   - id: KB-REPO-009
     title: kb-core keeps its monorepo layout
     statement: >-
-      kb-core holds `utils/`, `rtos/`, `interfaces/` (base, `mcu/<family>/`, host), `handlers/`, `drivers/` with one
-      submodule per driver, `cmake/kb_build_settings.cmake` and `catalog/compat.yml`.
+      kb-core holds `components/lib/<part>/` (`utils`, `rtos`, `dma`, `interfaces`, `handlers`, `runtime`),
+      `components/ports/` (until each port moves to `port-<family>`), `components/drivers/` with one submodule per
+      driver, `dts/`, `cmake/kb_build_settings.cmake` and `catalog/compat.yml`; paths are decided once in
+      `tools/layout/paths.yml`.
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [library]}
     verify: [{check: repo-layout}]
-    refs: [{adr: 13}]
-    page: standards/library.md
+    refs: [{adr: 13}, {adr: 23}]
+    page: "standards/library.md#kb-core"
     notes: Warns until 2027-03-01, then fails CI. Applies to kb-core only.
     origin: ["inv:B-ADR-54"]
 
   - id: KB-REPO-010
-    title: A board HAL has the board HAL layout
+    title: A HAL has the HAL layout
     statement: >-
-      A board HAL has `lib/common` (kb-hal-common) and `lib/core` (kb-core) submodules, one `board/<board>/` folder
-      of bus, chip and pin tables (data, not logic), a `bsp_bind/<family>/` per family plus `bsp_bind/host/`, and
-      `_config/`. Its only root extras are `CMakePresets.json` and `version_lock.txt`.
+      A product HAL has `api/<name>/hal/` (the mission API target), `service/` (the service target), `managers/`,
+      `compose/` (part and context tables, one composition per domain), `boards/<board>/` (binding, image entries, board
+      tree, `deviations.yml`), `host/` and `tests/`, and `_config/`. kb-core, its ports and any `lib-<domain>` are
+      pinned to release or rc tags. Its only root extras are `CMakePresets.json` and `version_lock.txt`.
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [hal]}
     verify: [{check: repo-layout}]
-    refs: [{adr: 5}, {adr: 11}]
-    page: standards/hal.md
+    refs: [{adr: 11}, {adr: 22}]
+    page: "standards/hal.md#repository"
     notes: Warns until 2027-03-01, then fails CI.
     origin:
       - "inv:B-HAL-21, B-HAL-23, B-CHK-35, B-CHK-37, B-CHK-38, A-PRT-21, A-PRT-35, A-AG1-115, A-AG1-124"
@@ -168,19 +171,21 @@ rules:
     origin: ["inv:B-PRD-02, A-AG1-38"]
 
   - id: KB-REPO-012
-    title: Board HALs and products live in the product's organisation
+    title: HALs live in kokeb-labs; products in their product's organisation
     statement: >-
-      kokeb-labs holds reusable code only. A board HAL or product lives in its product's organisation (HardFOC is
-      one) and starts from the board HAL template.
+      A product HAL lives in `kokeb-labs` as `hal-<name>`, private until a product ships, and starts as a copy of
+      `hal-template` once it exists (a starting copy, never a dependency). A product repository lives in its product's
+      organisation and pins its HAL.
     level: guide
     status: active
     since: "1.0"
     applies: {profiles: [hal, firmware]}
     verify:
-      - review: A new board HAL or product repository is created in the product organisation.
-    refs: [{adr: 5}]
-    page: standards/hal.md
-    notes: The board HAL template the standard names does not exist yet.
+      - review: A new HAL is `hal-<name>` in kokeb-labs; a new product repository is in its product organisation.
+    refs: [{adr: 22}]
+    page: "standards/hal.md#repository"
+    notes: >-
+      `hal-template` does not exist yet; a new HAL copies the newest HAL.
     origin: ["inv:B-HAL-02, B-PRD-01, B-ADR-23, B-CHK-34, A-PRT-06, A-AG1-21"]
 
   - id: KB-REPO-013
@@ -299,10 +304,10 @@ rules:
     origin: ["inv:B-GOV-41"]
 
   - id: KB-REPO-020
-    title: Hardware is CERN-OHL-P-2.0; a product owner picks the board HAL licence
+    title: Hardware is CERN-OHL-P-2.0; a product owner picks the product's licence
     statement: >-
-      Hardware designs are licensed CERN-OHL-P-2.0. A board HAL in a product organisation carries the licence its
-      product owner chooses in LICENSE. No licence grants use of the Kokeb Labs name or logos.
+      Hardware designs are licensed CERN-OHL-P-2.0. A product repository in a product organisation carries the licence
+      its product owner chooses in LICENSE. No licence grants use of the Kokeb Labs name or logos.
     level: should
     status: active
     since: "1.0"
@@ -311,7 +316,8 @@ rules:
       - review: LICENSE, README badges and package manifests name the same licence.
     refs: [{adr: 9}]
     page: standards/repo-governance.md
-    notes: org-standard-check accepts only MIT, so a hardware or non-MIT HAL repository needs a waiver there.
+    notes: >-
+      org-standard-check accepts only MIT, so a hardware or non-MIT repository needs a waiver there.
     origin:
       - "inv:B-GOV-39, B-GOV-42, B-CHK-36, A-TOP-08"
       - "hf:process/component-manifest.md:31 (GPL-3.0 HAL; the product owner's choice under B-CHK-36)"
@@ -419,13 +425,14 @@ rules:
     title: CubeMX code is committed with the .ioc it came from
     statement: >-
       Generated STM32CubeMX code is committed together with its `.ioc` project, so a reviewer can regenerate it and
-      diff. Both sit under the family's `bsp_bind/<family>/`, not at the root.
+      diff. In a HAL both sit under `boards/<board>/`; in a port, in its boundary files; never at the root.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [hal, firmware]}
     verify:
       - review: The .ioc in the pull request regenerates exactly the generated code it carries.
-    page: standards/hal.md
-    notes: The standard's HAL root list has no CubeMX folder; placing it under bsp_bind is this rule's reading.
+    page: "standards/hal.md#repository"
+    notes: >-
+      The HAL layout has no CubeMX folder; placing it under `boards/<board>/` is this rule's reading.
     origin: ["inv:A-PRT-45"]

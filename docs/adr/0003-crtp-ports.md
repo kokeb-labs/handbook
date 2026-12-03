@@ -1,6 +1,6 @@
 # ADR-0003: Drivers are templates on a CRTP port
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-03
 
 ## Context

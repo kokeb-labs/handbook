@@ -1,6 +1,6 @@
 # ADR-0004: No heap in drivers, none after start-up anywhere
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-03
 
 ## Context

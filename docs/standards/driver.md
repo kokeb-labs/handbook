@@ -371,6 +371,8 @@ public:
   failure), reset the chip (hardware reset if the pin hook exists, else software reset), read and check the chip ID
   (`DeviceIdMismatch`), apply the configuration, and only then mark the driver initialised. On any failure the
   driver stays uninitialised and the next call starts again. Once initialised it returns `Ok` at once with no I/O.
+  Reason: a second public start resets a running chip, and a hidden start inside a read turns a start-up failure
+  into a read error.
 - The sequence is a private member (`initialize()`); a driver has no public `Initialize()`.
 - `ApplyConfig(config)` validates first; on a running driver it writes the configuration, before the start it only
   stores it for the first `EnsureInitialized()`, with no I/O.
@@ -379,6 +381,9 @@ public:
 - Every call that touches the bus MUST return `NotInitialized`, and send nothing, before `EnsureInitialized()`
   succeeded. No read or write resets or starts the chip as a side effect. Recovery after a fault is
   `Deinitialize()` then `EnsureInitialized()`.
+- A chip that must start asynchronously or as a session (a sensor hub that streams its own start-up, a secure
+  element that opens a session) keeps its own start calls, because one blocking call cannot express its start;
+  kb-core's handler start plan absorbs the difference and records the waiver (kb-core ADR-0010).
 - A chip without an ID register checks the closest equivalent (a reset value, a known status bit) and documents it.
 - Destructive operations (firmware update, OTP write, factory reset) MUST take their data or confirmation
   explicitly. No default argument may trigger them.
@@ -524,7 +529,7 @@ A chip that only works with one MCU peripheral (WS2812 LEDs timed by the ESP32 R
 driver: it builds frames, encodes pixels and checks arguments, and reaches the peripheral through its port. The
 MCU-specific part is not in the driver:
 
-- In kb-core, the peripheral backend lives in `interfaces/mcu/<family>/` behind a `Base*` interface, and the
+- In kb-core, the peripheral is a contract (a concept in `kb::iface`) that the MCU's port satisfies, and the
   driver is listed in the MCU gate table ([layers.md](layers.md#mcu-specific-code)).
 - In the driver repository, the backend is the port in `examples/<family>/`.
 - `driver.yml` names the families and the peripheral; the README and Contract page say the driver is MCU-bound.

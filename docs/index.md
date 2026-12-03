@@ -7,6 +7,9 @@ Every rule here has an ID, a level and a stated way of being verified. Most are 
 request; the rest are checked in review against the pull-request checklist, or are guidance, and say so. A rule
 nobody can verify is not written as a rule.
 
+This handbook is the single source of the Kokeb Labs engineering standard. `kokeb-labs/.github` points here and
+keeps no copy, so a change to the standard is a pull request to `kokeb-labs/handbook`.
+
 ## Where to start
 
 | You want to | Read |

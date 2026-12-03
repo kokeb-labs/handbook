@@ -23,6 +23,40 @@ loosened rule is a major release.
 
 ### Changed
 
+- The handbook is the single source of the engineering standard: the standards pages, decision records and
+  checklists that `kokeb-labs/.github` carried are merged here, and `.github` keeps a pointer. The pages follow
+  kb-core as built: product HALs on kb-core's runtime (ADR-0022, superseding ADR-0005), handlers, contracts,
+  names, errors and threads as kb-core has them (ADR-0023, amending ADR-0001 to 0004, 0008, 0013 and 0014), and no
+  virtual functions anywhere, with run-time choice by a type-erased `*Ref` at a cold boundary (ADR-0024,
+  superseding ADR-0016).
+- Standards > Errors lists kb-core's 18 `kb::Status` values. `DeviceIdMismatch` (17) is its own status: a driver's
+  `DeviceIdMismatch` maps to it, a floating-bus identity is `NoDevice`, and in a HAL a mismatch makes the part
+  `Faulted` while `NoDevice` makes it `Absent`.
+- KB-CPP-019: the include guard is the header's path below its include root, with the repository's name in front
+  unless the path starts with it (`KB_HANDLERS_BINDINGS_PCAL9555_HPP` in kb-core). For a driver's flat `inc/` the
+  name is unchanged. `checks/source_checks.py` checks the new form and also scans `components/`, so kb-core's
+  part headers are checked; the self-test covers both layouts.
+- `config/.clang-tidy` equals the copy kb-core carries: `modernize-use-ranges` is off (a `std::ranges` fill returns
+  an iterator the call discards, against MISRA C++ Rule 0.1.2) and `CONFIG_*` Kconfig macros are allowed;
+  `config/.clang-tidy-safety` is regenerated.
+- Rules follow kb-core (ADR-0022, 0023, 0024): contracts are concepts and nothing declares a virtual function
+  (KB-ARCH-011 rewritten; a `*Ref` only at a cold boundary); MCU code lives in separate port projects
+  (KB-ARCH-009, KB-ARCH-012, KB-HW-001 to 005, KB-CPP-016, KB-REPO-009); handlers are one binding header over
+  `HandlerCore` with typed `Op`s, a lock-free `HealthRecord` and owner or guarded access (KB-ARCH-018, 019,
+  KB-CPP-061, 062, 064, 066, 067, new KB-CPP-132); errors use kb-core's `kb::Status`, with `DeviceIdMismatch`
+  mapped to its own value and a floating-bus identity to `NoDevice` (KB-CPP-052, 054, KB-TST-012); time and
+  threads are `kb::rtos::Now()`, `SleepFor()`, `Mutex` and `Thread` (KB-CPP-076, 078, 080, 084, 085,
+  KB-ARCH-031 to 034); product HALs are `hal-<name>` in kokeb-labs and own their managers: only platform parts are
+  fatal and every other part has a presence (KB-ARCH-024, no longer fail-closed), managers report `Outcome` and
+  presence (KB-CPP-091, 092), and new rules KB-ARCH-045 to 049 cover the three homes of shared code, one owner per
+  bus and manager, the two-stage safe stop, compile-time hot paths and the mission and service targets (proposed,
+  enforced from 2027-03-01). Layout, naming, include, CI and governance rules lose kb-hal-common, `Base*`,
+  `bsp_bind/` and the board facade (KB-ARCH-001 to 005, 008, 010, 016, 017, 021, 022, 025 to 029, 037, 039,
+  KB-CPP-013 to 015, 018, 025, 027, 059, 073, 074, 086, 097, KB-REPO-007, 010, 012, 020, 027, KB-CI-013, 014,
+  KB-GIT-030, KB-AGT-022, KB-BLD-020, KB-HW-007, 015, 019, KB-TST-013, 014). Retired, IDs kept: KB-ARCH-020
+  (replaced by KB-ARCH-045), KB-ARCH-023 (by KB-ARCH-024), KB-CPP-017 (by KB-ARCH-009), KB-CPP-063 (by
+  KB-CPP-132), KB-CPP-065 (by KB-ARCH-019), KB-CPP-069, KB-CPP-070, KB-CPP-071 (by KB-ARCH-011), KB-CPP-093 (by
+  KB-CPP-067), KB-CPP-094 (by KB-ARCH-026).
 - Repository governance and the driver migration checklist create chip drivers in the `kokeb-labs-drivers`
   organisation (`gh repo create kokeb-labs-drivers/driver-<chip> --template kokeb-labs/driver-template`); libraries
   stay in `kokeb-labs`.

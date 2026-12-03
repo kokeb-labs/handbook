@@ -1,6 +1,6 @@
 # ADR-0016: Virtual functions only at the three run-time boundaries
 
-- Status: Accepted
+- Status: Superseded by [ADR-0024](0024-virtual-functions-by-layer.md)
 - Date: 2026-11-06
 
 ## Context

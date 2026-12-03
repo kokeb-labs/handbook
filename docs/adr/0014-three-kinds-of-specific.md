@@ -1,6 +1,6 @@
 # ADR-0014: Chip-, MCU- and product-specific code each have one place
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0023](0023-standard-follows-kb-core.md)
 - Date: 2026-11-05
 
 ## Context

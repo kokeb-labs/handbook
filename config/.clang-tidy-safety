@@ -32,6 +32,7 @@ Checks: >-
   -cppcoreguidelines-pro-bounds-constant-array-index,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -cppcoreguidelines-special-member-functions,
+  -modernize-use-ranges,
   -modernize-use-std-format,
   -modernize-use-std-print,
   -modernize-use-trailing-return-type,
@@ -60,6 +61,7 @@ ExcludeHeaderFilterRegex: '.*/(build[^/]*|_deps|third_party|managed_components|e
 FormatStyle: 'file'
 
 CheckOptions:
+  - { key: cppcoreguidelines-macro-usage.AllowedRegexp, value: '^(DEBUG_|CONFIG_)' }
   - { key: readability-implicit-bool-conversion.AllowPointerConditions, value: true }
   - { key: readability-uppercase-literal-suffix.NewSuffixes, value: 'L;LL;UL;ULL' }
   - { key: hicpp-signed-bitwise.IgnorePositiveIntegerLiterals, value: true }

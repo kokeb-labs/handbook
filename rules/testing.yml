@@ -188,34 +188,41 @@ rules:
   - id: KB-TST-012
     title: Every handler has a host test of its contract
     statement: >-
-      Each handler has `tests/host/test_<chip>_handler.cpp`, run with `KB_RTOS=NONE` and `KB_MCU=HOST`, showing that
-      construction does no I/O, retries happen as documented, a bus failure maps to `Status::Bus`, `VisitDriver`
-      refuses when it should, and the diagnostics counters count.
+      Each handler binding has an integration test in kb-core's `tests/integration/<name>/` over the driver's own chip
+      model, run with `KB_RTOS=NONE` and `KB_MCU=HOST`, showing that construction does no I/O, a failed start retries
+      from the first stage, every bus failure maps (a bus failure to `BusError`), calls return `NotReady` before the
+      start, the health thresholds hold, and a stop read-back without proof is reported unconfirmed.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [library]}
     verify:
       - check: test-presence/handler
-      - review: The handler test covers construction, retry, bus errors, VisitDriver and diagnostics.
-    page: standards/handler.md
+      - review: The binding test covers construction, restart, error mapping, health and the stop read-back.
+    page: "standards/handler.md#tests"
     origin:
       - "kb:standards/handler.md:169,172"
       - "kb:standards/checklists/new-handler.md:29"
       - "hf:process/handler-pattern.md:286-299"
 
   - id: KB-TST-013
-    title: A board HAL builds and is tested on the host
+    title: A HAL builds and is tested on the host with real managers over chip models
     statement: >-
-      A HAL builds on the host with its host bind, and its tests cover the start-up order, that each manager fails
-      closed, and `CollectDiagnostics`. pincfg builds for the host with an empty pin table.
+      A HAL builds on the host and its tests run real managers over chip models with fault injection: each part failing
+      and recovering (with bus calls on re-probe), a stuck-zero read-back giving `Unconfirmed`, stage 2 retried past its
+      deadline, no energise after a stop until re-grant, a stop with every ring full, a ring slot reused after a caller
+      gave up, a frozen producer going `Stale` then `Failed`, a silent peer, and a starved context withholding the
+      watchdog kick.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [hal]}
     verify:
-      - review: The HAL host tests cover start-up order, fail-closed managers and diagnostics.
-    page: standards/hal.md
+      - review: The HAL host tests cover the scenarios listed on the HAL page.
+    rationale: >-
+      Each scenario is a defect class a review of a product HAL found; a host model reaches them without hardware.
+    refs: [{adr: 22}]
+    page: "standards/hal.md#tests"
     origin:
       - "kb:standards/hal.md:178"
       - "kb:standards/library.md:179"
@@ -225,7 +232,9 @@ rules:
 
   - id: KB-TST-014
     title: Firmware logic that needs no hardware is host-tested
-    statement: Application logic that does not touch hardware has host tests that run against the HAL's host bind.
+    statement: >-
+      Application logic that does not touch hardware has host tests that run against the HAL's host model and its fault
+      scenarios.
     level: should
     status: active
     since: "1.0"

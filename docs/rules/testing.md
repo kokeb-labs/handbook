@@ -18,7 +18,7 @@ sanitizers, coverage and cross-compilation.
 | [KB-TST-010](#kb-tst-010) Every code block on the documentation site is compiled | must | driver, library, template | planned |
 | [KB-TST-011](#kb-tst-011) kb-core host tests run on every RTOS backend's host build | must | library | planned |
 | [KB-TST-012](#kb-tst-012) Every handler has a host test of its contract | must | library | planned |
-| [KB-TST-013](#kb-tst-013) A board HAL builds and is tested on the host | must | hal | review |
+| [KB-TST-013](#kb-tst-013) A HAL builds and is tested on the host with real managers over chip models | must | hal | review |
 | [KB-TST-014](#kb-tst-014) Firmware logic that needs no hardware is host-tested | should | firmware | review |
 | [KB-TST-015](#kb-tst-015) Tests are deterministic and independent of order | must | driver, library, hal, template | planned |
 | [KB-TST-016](#kb-tst-016) Every test has a timeout | must | driver, library, hal, template | planned |
@@ -219,36 +219,44 @@ kb-core's host tests live in `tests/host/` and run with gcc and clang for `KB_RT
 
 **MUST** · library · since 1.0
 
-Each handler has `tests/host/test_<chip>_handler.cpp`, run with `KB_RTOS=NONE` and `KB_MCU=HOST`, showing that
-construction does no I/O, retries happen as documented, a bus failure maps to `Status::Bus`, `VisitDriver` refuses when
-it should, and the diagnostics counters count.
+Each handler binding has an integration test in kb-core's `tests/integration/<name>/` over the driver's own chip model,
+run with `KB_RTOS=NONE` and `KB_MCU=HOST`, showing that construction does no I/O, a failed start retries from the first
+stage, every bus failure maps (a bus failure to `BusError`), calls return `NotReady` before the start, the health
+thresholds hold, and a stop read-back without proof is reported unconfirmed.
 
 *Verified by:*
 
 - `test-presence/handler` (planned): every unit of the named kind has a test (handler:
   tests/host/test\_&lt;chip&gt;\_handler.cpp; public-function: each public function is called by a host test)
-- review: The handler test covers construction, retry, bus errors, VisitDriver and diagnostics.
+- review: The binding test covers construction, restart, error mapping, health and the stop read-back.
 
-*Explained in:* [standards/handler.md](../standards/handler.md)
+*Explained in:* [standards/handler.md](../standards/handler.md#tests)
 
-## KB-TST-013: A board HAL builds and is tested on the host { #kb-tst-013 }
+## KB-TST-013: A HAL builds and is tested on the host with real managers over chip models { #kb-tst-013 }
 
 **MUST** · hal · since 1.0
 
-A HAL builds on the host with its host bind, and its tests cover the start-up order, that each manager fails closed, and
-`CollectDiagnostics`. pincfg builds for the host with an empty pin table.
+A HAL builds on the host and its tests run real managers over chip models with fault injection: each part failing and
+recovering (with bus calls on re-probe), a stuck-zero read-back giving `Unconfirmed`, stage 2 retried past its deadline,
+no energise after a stop until re-grant, a stop with every ring full, a ring slot reused after a caller gave up, a
+frozen producer going `Stale` then `Failed`, a silent peer, and a starved context withholding the watchdog kick.
+
+*Why:* Each scenario is a defect class a review of a product HAL found; a host model reaches them without hardware.
 
 *Verified by:*
 
-- review: The HAL host tests cover start-up order, fail-closed managers and diagnostics.
+- review: The HAL host tests cover the scenarios listed on the HAL page.
 
-*Explained in:* [standards/hal.md](../standards/hal.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
+
+*Explained in:* [standards/hal.md](../standards/hal.md#tests)
 
 ## KB-TST-014: Firmware logic that needs no hardware is host-tested { #kb-tst-014 }
 
 **SHOULD** · firmware · since 1.0
 
-Application logic that does not touch hardware has host tests that run against the HAL's host bind.
+Application logic that does not touch hardware has host tests that run against the HAL's host model and its fault
+scenarios.
 
 *Verified by:*
 

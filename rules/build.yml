@@ -344,17 +344,17 @@ rules:
   - id: KB-BLD-020
     title: kb-core parts are separate targets with distinct include roots
     statement: >-
-      kb-core builds `kb::utils`, `kb::rtos`, `kb::interfaces` and `kb::handlers` as separate targets, each with one
-      include root reached as `"kb/<part>/<Header>.h"`; no two parts install the same path. Each part is usable
-      through `add_subdirectory()` and through its installed package.
+      kb-core builds `kb::utils`, `kb::rtos`, `kb::dma`, `kb::interfaces`, `kb::handlers` and `kb::runtime` as separate
+      targets, each with one include root reached as `"kb/<part>/<file>.hpp"`; no two parts install the same path. Each
+      part is usable through `add_subdirectory()` and through its installed package (`find_package(kb COMPONENTS ...)`).
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [library]}
     verify: [{check: cmake-configure/kb-core-targets}, {check: installed-header-collisions}]
-    refs: [{adr: 13}]
-    page: standards/library.md
+    refs: [{adr: 13}, {adr: 23}]
+    page: "standards/library.md#parts"
     notes: Warns until 2027-03-01, then fails CI.
     origin:
       - "kb:standards/layers.md:37"

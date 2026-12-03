@@ -13,7 +13,7 @@ checks; [driver.md](../standards/driver.md) is the contract.
 - [ ] No org prefix anywhere: no `kb_`, `kb::`, `KB_` or other brand in names, macros, targets, files or options
 
 ### Code
-- [ ] Everything in `namespace <chip>`; class `<chip>::<CHIP>`; umbrella header `inc/<chip>.hpp`, implementation `src/<chip>.ipp`
+- [ ] Everything in `namespace <chip>`; class `<chip>::<CHIP>`; umbrella header `inc/<chip>.hpp`, implementation `src/<chip>.ipp`; `#ifndef` include guards per the naming standard, no `#pragma`
 - [ ] Port base `<chip>::<Bus>Interface<Derived>` and concept `<chip>::<Bus>Port`; required hooks not declared in the base
 - [ ] Hooks PascalCase, `noexcept`, `bool`, raw bytes only; the driver never configures the bus
 - [ ] Optional hooks detected with `requires` in one helper; a missing delay hook fails to compile
@@ -63,10 +63,10 @@ checks; [driver.md](../standards/driver.md) is the contract.
 - [ ] `CHANGELOG.md` with `## [Unreleased]`
 
 ### kb-core (separate PRs, after the first release)
-- [ ] Submodule `drivers/driver-<chip>/` in kb-core pinned to the release tag; `catalog/compat.yml` entry
+- [ ] Submodule `components/drivers/driver-<chip>/` in kb-core pinned to the release or rc tag; row in `cmake/kb_drivers.cmake`; `catalog/compat.yml` regenerated
 - [ ] Handler per the [new handler checklist](new-handler.md)
 
 ### Exceptions (only if they apply)
-- [ ] MCU-bound: README, Contract page and `driver.yml` say so; the peripheral backend lives in kb-core `interfaces/mcu/<family>/`; MCU gate row added
-- [ ] Protocol client: remote identity check replaces the chip-ID check
+- [ ] MCU-bound: README, Contract page and `driver.yml` say so; the peripheral is a `kb::iface` contract satisfied by the MCU's port; MCU gate row added
+- [ ] Protocol client: remote identity check replaces the chip-ID check in `EnsureInitialized()`
 ```

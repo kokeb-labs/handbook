@@ -5,7 +5,7 @@
 kinds:
   driver: A chip driver (driver-<chip>), header-mostly C++20 behind a CRTP port, host-tested, MCU-agnostic.
   library: A reusable library without a chip (kb-core targets, utilities, protocol stacks).
-  hal: A board HAL or MCU port that binds libraries and drivers to one board or MCU family.
+  hal: A product HAL (hal-<name>) or MCU port that binds libraries and drivers to a product's boards or one MCU family.
   firmware: An application that runs on a target (examples, product firmware, test benches).
   tooling: Scripts, CLIs and CI tooling that never run on a target.
   docs: A documentation-only repository (the portal, this handbook).

@@ -4,6 +4,10 @@ How every Kokeb Labs repository is designed, written, tested, documented and rel
 tests, documentation, Git and releases, CI and coding agents. Every rule has an ID, a level and the check that
 verifies it, so what the handbook says is what CI enforces.
 
+This repository is the single source of the Kokeb Labs engineering standard: the rules, the standards pages, the
+decision records and the checklists. `kokeb-labs/.github` keeps only a pointer here and the org files its tooling
+reads; no other repository holds a copy. A change to the standard is a pull request here.
+
 - Read it: <https://kokeb-labs.github.io/handbook/>
 - Rules as data: [`rules/`](rules/), one file per area; the pages under `docs/rules/` are generated from them
 - Checks: [`checks/registry.yml`](checks/registry.yml) lists every check a rule may name, implemented or planned;

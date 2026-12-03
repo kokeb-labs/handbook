@@ -8,11 +8,13 @@
 The checks, each named in checks/registry.yml:
 
   include-guards      KB-CPP-019, MISRA C++:2023 Rules 19.2.1 and 19.6.1. Every header (.h, .hh, .hpp, .hxx, .ipp,
-                      .inl, and the same with .in for a configured header) under inc/, include/, src/, tests/ and
-                      examples/ is wrapped in #ifndef GUARD / #define GUARD ... #endif, with the guard closing at the
-                      end of the file and the name not reserved (no leading underscore, no double underscore). Under
-                      inc/, include/ and src/ the name is the one `guard` prints. No file in those folders uses
-                      #pragma (once or any other) or _Pragma. Guard names are unique in the repository.
+                      .inl, and the same with .in for a configured header) under inc/, include/, src/, tests/,
+                      examples/ and components/ is wrapped in #ifndef GUARD / #define GUARD ... #endif, with the guard
+                      closing at the end of the file and the name not reserved (no leading underscore, no double
+                      underscore). Below an include root (inc/, include/ or src/ at the top, or the first one inside
+                      components/, the layout of a multi-part library) the name is the one `guard` prints. No file in
+                      those folders uses #pragma (once or any other) or _Pragma. Guard names are unique in the
+                      repository.
   bus-requirements    KB-CPP-123. A driver (or the template) declares its bus requirements as constexpr in
                       inc/<name>_<bus>_interface.hpp for every bus in driver.yml (SPI, I2C, UART).
   raw-access          KB-CPP-129. A driver's inc/<name>.hpp declares a single-shot raw access (ReadRegister, ReadRaw...
@@ -35,11 +37,13 @@ The checks, each named in checks/registry.yml:
     kconfig-leaf        KB-CPP20-018. No header in inc/, include/ or src/ includes the Kconfig header
                         (<name>_kconfig.hpp, Kconfig.h), which only applications and tests include.
 
-The guard name is <NAME>_<FILE_STEM>_<EXT> in upper case: NAME is the repository's name (driver.yml `name`, else
-.kokeb/template.yml `name`, else --name), FILE_STEM the file name without its extension, in snake case (MovingAverage
--> MOVING_AVERAGE), and EXT the extension (a configured `.h.in` guards as the `.h` it becomes). NAME is not repeated
-when the stem already starts with it: inc/ads7952_types.hpp -> ADS7952_TYPES_HPP, inc/ads7952.hpp -> ADS7952_HPP,
-tests/mock_ads7952.hpp -> ADS7952_MOCK_ADS7952_HPP, inc/ring/Result.h in ring_buffer -> RING_BUFFER_RESULT_H.
+The guard name is the header's path below its include root in upper case, each part in snake case (MovingAverage
+-> MOVING_AVERAGE) and `/` and `.` written `_`, with the repository's name (driver.yml `name`, else
+.kokeb/template.yml `name`, else --name) in front unless the path already starts with it. A configured `.h.in`
+guards as the `.h` it becomes; a header outside an include root (tests/, examples/) uses its file name as the path.
+A driver's flat inc/ gives inc/ads7952_types.hpp -> ADS7952_TYPES_HPP and inc/ads7952.hpp -> ADS7952_HPP; a library
+with an include folder gives kb/utils/status.hpp -> KB_UTILS_STATUS_HPP in kb-core; tests/mock_ads7952.hpp ->
+ADS7952_MOCK_ADS7952_HPP.
 
 Usage: source_checks.py scan [--repo .] [--name NAME]
        source_checks.py guard [--repo .] [--name NAME] PATH...
@@ -60,8 +64,8 @@ import tempfile
 
 HEADER_SUFFIXES = (".h", ".hh", ".hpp", ".hxx", ".ipp", ".inl")
 SOURCE_SUFFIXES = HEADER_SUFFIXES + (".c", ".cc", ".cpp", ".cxx")
-CODE_DIRS = ("inc", "include", "src", "tests", "examples")
-NAMED_DIRS = ("inc", "include", "src")  # where the guard name is fixed by the convention
+CODE_DIRS = ("inc", "include", "src", "tests", "examples", "components")
+INCLUDE_ROOTS = ("inc", "include", "src")  # below these the guard name is fixed by the convention
 SKIP_PARTS = {".git", "third_party", "_deps", "managed_components", "external", "node_modules", "scripts"}
 BUS_FILE = {"spi": "spi", "i2c": "i2c", "uart": "uart"}
 # KB-CPP-123: the constants each bus interface declares. The handbook's driver page explains each one.
@@ -173,12 +177,27 @@ def header_kind(rel: str) -> str | None:
     return None
 
 
+def below_include_root(rel: str) -> str | None:
+    """The path below the header's include root, or None outside one.
+
+    The root is inc/, include/ or src/ at the top of the repository, or the first of them inside components/
+    (components/lib/utils/inc/kb/utils/status.hpp -> kb/utils/status.hpp)."""
+    parts = rel.split("/")
+    if parts[0] in INCLUDE_ROOTS:
+        return "/".join(parts[1:])
+    if parts[0] == "components":
+        for i, part in enumerate(parts[1:-1], 1):
+            if part in INCLUDE_ROOTS:
+                return "/".join(parts[i + 1:])
+    return None
+
+
 def expected_guard(repo_name: str, rel: str) -> str:
-    name = rel.rsplit("/", 1)[-1]
-    if name.endswith(".in"):
-        name = name[:-3]
-    stem, ext = name.rsplit(".", 1)
-    prefix, base = snake(repo_name), snake(stem)
+    path = below_include_root(rel) or rel.rsplit("/", 1)[-1]
+    if path.endswith(".in"):
+        path = path[:-3]
+    path, ext = path.rsplit(".", 1)
+    prefix, base = snake(repo_name), "_".join(snake(part) for part in path.split("/"))
     if base != prefix and not base.startswith(prefix + "_"):
         base = f"{prefix}_{base}"
     return f"{base}_{ext.upper()}"
@@ -267,7 +286,7 @@ class Repo:
                 self.add("KB-CPP-019", "include-guards", rel, num, msg)
             if guard is None:
                 continue
-            if rel.split("/", 1)[0] in NAMED_DIRS:
+            if below_include_root(rel) is not None:
                 want = expected_guard(self.name or "", rel)
                 if guard != want:
                     self.add("KB-CPP-019", "include-guards", rel, 1, f"the guard is `{guard}`; it must be `{want}`")
@@ -455,9 +474,13 @@ GUARDS = {
     ("ads7952", "inc/ads7952_types.hpp"): "ADS7952_TYPES_HPP",
     ("max22200", "inc/max22200_spi_interface.hpp"): "MAX22200_SPI_INTERFACE_HPP",
     ("ads7952", "tests/mock_ads7952.hpp"): "ADS7952_MOCK_ADS7952_HPP",
-    ("ring_buffer", "inc/ring/MovingAverage.h"): "RING_BUFFER_MOVING_AVERAGE_H",
-    ("ring_buffer", "inc/ring/Version.h.in"): "RING_BUFFER_VERSION_H",
+    ("ring_buffer", "inc/ring_buffer/MovingAverage.h"): "RING_BUFFER_MOVING_AVERAGE_H",
+    ("ring_buffer", "inc/ring_buffer/version.h.in"): "RING_BUFFER_VERSION_H",
+    ("ring_buffer", "inc/ring/result.h"): "RING_BUFFER_RING_RESULT_H",
     ("xmpl100", "src/xmpl100.ipp"): "XMPL100_IPP",
+    ("kb", "components/lib/utils/inc/kb/utils/status.hpp"): "KB_UTILS_STATUS_HPP",
+    ("kb", "components/lib/handlers/inc/kb/handlers/bindings/pcal9555.hpp"): "KB_HANDLERS_BINDINGS_PCAL9555_HPP",
+    ("kb", "components/lib/handlers/tests/handler_test_support.hpp"): "KB_HANDLER_TEST_SUPPORT_HPP",
 }
 
 
@@ -600,12 +623,22 @@ def selftest() -> int:
                    "int a;\n#endif\n"})
     if library:
         failures.append("a library is held to the driver checks: " + "; ".join(str(f) for f in library))
+    # A multi-part library (kb-core's layout): the guard is the path below each part's include root.
+    part = "components/lib/utils/inc/zp100/utils/status.hpp"
+    multi = dict(lib, **{part: "#ifndef ZP100_UTILS_STATUS_HPP\n#define ZP100_UTILS_STATUS_HPP\n#endif\n"})
+    found = [f for f in run(multi) if f.check == "include-guards"]
+    if found:
+        failures.append("a part's header guarded by its include path is reported: " + "; ".join(map(str, found)))
+    found = [f for f in run(dict(multi, **{part: "#ifndef ZP100_STATUS_HPP\n#define ZP100_STATUS_HPP\n#endif\n"}))
+             if f.check == "include-guards"]
+    if not found:
+        failures.append("a part's header guarded by its file name alone: not reported by include-guards")
     for f in failures:
         print(f"::error::selftest: {f}")
     if failures:
         return 1
     print(f"selftest: {len(GUARDS)} guard names right, a clean repository passes, {len(cases)} seeded breaks reported, "
-          f"{len(allowed) + 1} allowed forms pass")
+          f"{len(allowed) + 2} allowed forms pass, a multi-part library's guards checked")
     return 0
 
 

@@ -569,8 +569,8 @@ pulls in and notes its API and build-setting changes. Dependabot never bumps sub
 
 **SHOULD** · all · since 1.0
 
-A change across layers is one pull request per repository, merged bottom-up: ci-tools, drivers, kb-core, kb-hal-common,
-board HALs, products. Each layer re-pins and releases before the one above it.
+A change across layers is one pull request per repository, merged bottom-up: ci-tools, drivers, kb-core, MCU ports,
+shared domain libraries, HALs, products. Each layer re-pins and releases before the one above it.
 
 *Verified by:*
 

@@ -91,17 +91,18 @@ call reusable workflows at `@v1`, never `@main`.
 
 ## Pins and the manifest
 
-- kb-core includes each driver as a submodule in `drivers/driver-<chip>/`, pinned to a **release tag commit**. The
+- kb-core includes each driver as a submodule in `components/drivers/driver-<chip>/`, pinned to a **release or rc
+  tag commit**. The
   ESP-IDF component registry is not used for the stack (most drivers are not IDF components, and the host and
   STM32 builds need a non-IDF path). Decision: [ADR-0007](../adr/0007-submodule-pinning-and-tags.md).
 - kb-core is the bill of materials for the drivers: `catalog/compat.yml` lists the version of every driver it pins,
   and its release notes repeat it.
-- Board HALs and products pin kb-core and `kb-hal-common` the same way, and carry a `version_lock.txt` manifest,
-  one line per submodule:
+- HALs and products pin kb-core, their ports and their `lib-<domain>` libraries the same way, and carry a
+  `version_lock.txt` manifest, one line per pinned repository:
 
   ```text
   REF_kb-core=v0.1.0@3f2a9c1e5b7d...
-  REF_kb-hal-common=v0.1.0@9be0d4c7a1f2...
+  REF_port-esp32=v0.1.0@9be0d4c7a1f2...
   ```
 
 - The firmware reports the tag and SHA of every submodule it was built from, and the release train.
@@ -148,7 +149,7 @@ opened:
 2. In kb-core, bump the driver's submodule to that tag, update `catalog/compat.yml`, and update the handler if the
    API changed.
 3. Release kb-core; the release names the new train.
-4. In the board HAL, bump `lib/core` (and `lib/common` if `kb-hal-common` changed).
+4. In the HAL, bump the kb-core pin (and the port or `lib-<domain>` pin if one changed).
 5. In the product, bump the HAL.
 
 Never point a submodule at an unmerged branch, and never edit code inside a submodule checkout of a parent
@@ -161,10 +162,10 @@ A release wave goes bottom-up. Each layer is re-pinned to the tags under it befo
 | Step | Repositories | Notes |
 | --- | --- | --- |
 | 0 | `ci-tools` | The release automation above, released first |
-| 1 | Every driver and standalone library (`pincfg`), in parallel | Drivers a board uses go through an rc; CI-only drivers MAY go straight to the release |
+| 1 | Every driver and standalone library, in parallel | Drivers a board uses go through an rc; CI-only drivers MAY go straight to the release |
 | 2 | kb-core | Release notes list each pinned driver version; names the train |
-| 3 | `kb-hal-common` | |
-| 4 | Board HALs, in their product organizations | After their bench lists pass |
+| 3 | MCU ports and `lib-<domain>` libraries | Each pinned to the new kb-core |
+| 4 | Product HALs | After their bench lists pass |
 | 5 | Products | Firmware releases with binaries; NVS or partition changes carry the erase or migration step |
 
 ## The stabilisation gate for a wave
