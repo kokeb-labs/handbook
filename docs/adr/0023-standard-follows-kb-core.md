@@ -23,7 +23,7 @@ the same choice in every file), the standard follows it.
 
 | Area | The standard now says | kb-core source |
 | --- | --- | --- |
-| Contracts | C++20 concepts in `kb::iface`; no virtual functions in kb-core, and HALs add no base classes ([ADR-0022](0022-product-hals-on-kb-core.md), [ADR-0024](0024-no-virtual-functions.md)); run-time choice by a type-erased `*Ref` | ADR-0006 |
+| Contracts | C++20 concepts in `kb::iface`; no virtual functions in kb-core, and HALs add no base classes ([ADR-0022](0022-product-hals-on-kb-core.md), [ADR-0024](0024-virtual-functions-by-layer.md)); run-time choice by a type-erased `*Ref` | ADR-0006 |
 | MCU code | Each family is a port (`components/ports/<mcu>/`, later `port-<family>`) that satisfies the concepts; kb-core compiles no MCU source and no file tests a platform macro | ADR-0001, ADR-0007 |
 | Parts | `utils`, `rtos`, `dma`, `interfaces`, `handlers`, and `runtime` for HALs; one target and include root each | ADR-0001, ADR-0037 |
 | Handlers | `HandlerCore` (single-threaded, no lock) per chip in one binding header; reached only through `OwnerAccess` (owner task) or `Guarded` (mutexes); a `ServiceKey` gates every mutating call; typed operations are `Command`/`Reply` with an `Op`; health is a lock-free `HealthRecord`; no `VisitDriver()`, no handler mutex of its own | ADR-0009 |

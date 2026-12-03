@@ -1464,7 +1464,7 @@ value to `kb::Status`.
   rule; the parameter names it (global-scope, driver-virtual, handler-names, handler-lock-guard, base-nvi,
   base-tostatus, detail-branch, deadline-compare, isr-calls, bitfield-frames)
 
-*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); [ADR-0024](../adr/0024-no-virtual-functions.md)
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
 
 *Explained in:* [standards/library.md](../standards/library.md)
 
@@ -1485,7 +1485,7 @@ code rather than failing silently.
 
 - `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
 
-*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); [ADR-0024](../adr/0024-no-virtual-functions.md)
+*See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
 
 *Explained in:* [standards/library.md](../standards/library.md)
 
@@ -1510,7 +1510,7 @@ raw electrical level.
   the parameter names it (global-scope, driver-virtual, handler-names, handler-lock-guard, base-nvi, base-tostatus,
   detail-branch, deadline-compare, isr-calls, bitfield-frames)
 
-*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md)
+*See also:* [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
 
 
 ## KB-CPP-072: Every overriding function says override { #kb-cpp-072 }
@@ -1539,7 +1539,7 @@ template on a concept, or a type-erased `*Ref` at a cold boundary.
 
 - review: No driver object is held as void\*.
 
-*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md)
+*See also:* [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
 
 
 ## KB-CPP-074: Dispatch is chosen by measurement and changed incrementally { #kb-cpp-074 }
@@ -1550,7 +1550,7 @@ Keep hot paths (tight loops, single call sites above 1 kHz) on templates rather 
 different dispatch only when a measurement shows the cost. Change dispatch step by step: add the new overload or
 contract, migrate callers, then delete the old one.
 
-*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md)
+*See also:* [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
 
 
 ## KB-CPP-075: RTOS objects are statically allocated { #kb-cpp-075 }

@@ -17,7 +17,7 @@ Layers; the per-layer pages under Standards hold the detail. Rules marked guide 
 | [KB-ARCH-008](#kb-arch-008) Only a chip's driver and handler know its registers | must | library, hal, firmware | review |
 | [KB-ARCH-009](#kb-arch-009) MCU-specific code lives only in the selected family's folders | must | driver, library, hal, firmware | planned |
 | [KB-ARCH-010](#kb-arch-010) Product-specific needs reach kb-core and drivers only as generic extension points | must | driver, library, template | review |
-| [KB-ARCH-011](#kb-arch-011) No virtual functions; run-time choice by a type-erased Ref at a cold boundary | must | driver, library, hal, template | checked |
+| [KB-ARCH-011](#kb-arch-011) No virtual functions on chip and real-time paths; run-time choice there by a Ref | must | driver, library, hal, template | checked |
 | [KB-ARCH-012](#kb-arch-012) A peripheral only one MCU family has is a concept and a gate row | must | driver, library | review |
 | [KB-ARCH-013](#kb-arch-013) A protocol client follows the driver contract except the chip rules | should | driver | review |
 | [KB-ARCH-014](#kb-arch-014) Split a large chip into sub-object facades that share the driver | guide | driver | none |
@@ -54,6 +54,7 @@ Layers; the per-layer pages under Standards hold the detail. Rules marked guide 
 | [KB-ARCH-047](#kb-arch-047) Safe stop has two stages and nothing energises without authority | must | hal, firmware | checked |
 | [KB-ARCH-048](#kb-arch-048) Hot paths bind at compile time | must | library, hal, firmware | review |
 | [KB-ARCH-049](#kb-arch-049) A HAL has a mission API target and a service target that a ship build refuses | must | hal, firmware | planned |
+| [KB-ARCH-050](#kb-arch-050) Virtual functions above the real-time path, where they are the clearest design | must | hal, firmware | checked |
 
 ## KB-ARCH-001: Dependencies point down the stack only { #kb-arch-001 }
 
@@ -251,27 +252,28 @@ merge.
 
 *Explained in:* [standards/layers.md](../standards/layers.md#product-specific-code)
 
-## KB-ARCH-011: No virtual functions; run-time choice by a type-erased Ref at a cold boundary { #kb-arch-011 }
+## KB-ARCH-011: No virtual functions on chip and real-time paths; run-time choice there by a Ref { #kb-arch-011 }
 
 **MUST** · driver, library, hal, template · since 1.0
 
-Drivers, MCU ports, kb-core, product HALs, shared domain libraries and templates declare no virtual function. Contracts
-are concepts in `kb::iface`; shared behaviour that truly needs a base is a CRTP base listed with its reason in the
-owning repository's decision record. A run-time choice uses a type-erased `*Ref` (context pointer plus a constant table
-of functions, checked with `static_assert` against the concept), and only at a cold boundary (a HAL's application API, a
-service tool, a choice made once at start-up), never inside an owner context's real-time step.
+Drivers and their ports, MCU ports, kb-core, shared domain libraries and templates declare no virtual function, and
+neither does any code in a product HAL that touches a chip or runs in an owner context's real-time step, an interrupt or
+the safe stop. Contracts are concepts in `kb::iface`; shared behaviour that truly needs a base is a CRTP base listed
+with its reason in the owning repository's decision record. A run-time choice there uses a type-erased `*Ref` (context
+pointer plus a constant table of functions, checked with `static_assert` against the concept), and only at a cold
+boundary, never inside an owner context's real-time step.
 
 *Why:* Static dispatch keeps the path from the control loop through manager, handler and driver to the port inlined and
-checked at compile time; the one indirect call a `*Ref` costs is visible where it is made. None of the three virtual
-boundaries ADR-0016 allowed exists in the code any more.
+checked at compile time, with no indirect call in its timing and no vtable pointer that is valid in only one of two
+images sharing memory. Above that path virtual functions are allowed (KB-ARCH-050).
 
 *Verified by:*
 
 - `forbidden-patterns/virtual-outside-interfaces` (implemented): a source scan for a construct the handbook bans; the
   parameter names the pattern set
-- review: No `virtual`; a new `*Ref` sits at a cold boundary, not on a real-time path.
+- review: No `virtual` outside the folders `.kokeb/handbook.yml` lists; a new `*Ref` sits at a cold boundary.
 
-*See also:* [ADR-0024](../adr/0024-no-virtual-functions.md); [ADR-0003](../adr/0003-crtp-ports.md);
+*See also:* [ADR-0024](../adr/0024-virtual-functions-by-layer.md); [ADR-0003](../adr/0003-crtp-ports.md);
 [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
 *Explained in:* [standards/library.md](../standards/library.md#interfaces)
@@ -943,7 +945,7 @@ fast as the CRTP driver below it has neither.
 - review: No `*Ref`, `Guarded`, `Request()` or queue on an owner context's real-time step; the hop table on Layers names
   the cost of any cold-boundary hop added.
 
-*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md); [ADR-0024](../adr/0024-no-virtual-functions.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md); [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
 
 *Explained in:* [standards/layers.md](../standards/layers.md#hot-paths)
 
@@ -970,3 +972,30 @@ a configure-time link check.
 *See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
+
+## KB-ARCH-050: Virtual functions above the real-time path, where they are the clearest design { #kb-arch-050 }
+
+**MUST** · hal, firmware · since 1.0
+
+Code above the real-time path (application logic, a HAL's application-facing side, protocol sessions, user interfaces,
+service and bring-up tools, choices made once at start-up) may use virtual functions when a class hierarchy is the
+clearest design; prefer a concept or a `*Ref` when it is just as clear. Wherever `virtual` is used: it is not called
+from a real-time step, an interrupt, the safe stop or a path holding a bus; no object with a vtable lives in memory two
+images share; the objects are static or members, never heap-allocated for the hierarchy; the MISRA C++:2023
+class-hierarchy rules hold (`override` or `final`, a public virtual or protected non-virtual base destructor, no virtual
+call in a constructor or destructor); and the folders that may hold `virtual` are listed in `.kokeb/handbook.yml`.
+
+*Why:* A hierarchy is sometimes the clearest way to write many variants or a plug-in point, and above the real-time path
+its cost (one indirect call, a vtable per class) is small. The conditions close the places where it is not: timing on
+real-time paths, vtable pointers that are valid in only one image, and heap use.
+
+*Verified by:*
+
+- `forbidden-patterns/virtual-outside-interfaces` (implemented): a source scan for a construct the handbook bans; the
+  parameter names the pattern set
+- review: Each listed folder is above the real-time path; no virtual call is reachable from a real-time step, an
+  interrupt or the safe stop; no polymorphic object sits in shared memory or on the heap.
+
+*See also:* [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
+
+*Explained in:* [standards/layers.md](../standards/layers.md#hot-paths)

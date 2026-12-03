@@ -42,8 +42,10 @@ Rules for every part:
   `kb::utils` gets nothing else.
 - Platform-free: no SDK or RTOS header outside the boundary files listed in `deviations/boundary-files.yml`, and no
   `#if` on a platform macro anywhere.
-- No virtual functions. Contracts are concepts; a base class exists only where shared behaviour needs it, and each
-  is a row of kb-core ADR-0006's register (the CRTP hook bases, `kb::rtos::Thread`, `HandlerCore`).
+- No virtual functions (kb-core and shared libraries sit below the real-time line,
+  [ADR-0024](../adr/0024-virtual-functions-by-layer.md)). Contracts are concepts; a base class exists only where
+  shared behaviour needs it, and each is a row of kb-core ADR-0006's register (the CRTP hook bases,
+  `kb::rtos::Thread`, `HandlerCore`).
 - No macros that leak (`MIN`, `MAX`, `ARRAY_SIZE`); public macros carry `KB_`.
 - No heap, no exceptions, no RTTI. Host tests on gcc and clang; compiled doc snippets.
 

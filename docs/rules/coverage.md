@@ -7,7 +7,7 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 | Area | Must rules | Checked | Planned | Review | Checked share |
 | --- | --- | --- | --- | --- | --- |
 | [Coding agents](agents.md) | 17 | 5 | 10 | 2 | 29% |
-| [Architecture](architecture.md) | 34 | 4 | 20 | 10 | 11% |
+| [Architecture](architecture.md) | 35 | 5 | 20 | 10 | 14% |
 | [Build and CMake](build.md) | 21 | 5 | 15 | 1 | 23% |
 | [C code](c.md) | 7 | 2 | 3 | 2 | 28% |
 | [CI and supply chain](ci.md) | 12 | 2 | 10 | 0 | 16% |
@@ -18,7 +18,7 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 | [Hardware and porting](hardware.md) | 9 | 0 | 8 | 1 | 0% |
 | [Repository](repo.md) | 16 | 12 | 4 | 0 | 75% |
 | [Testing](testing.md) | 21 | 8 | 11 | 2 | 38% |
-| **All** | 335 | 136 | 154 | 45 | 40% |
+| **All** | 336 | 137 | 154 | 45 | 40% |
 
 ## Checks still to build
 

@@ -199,25 +199,25 @@ rules:
       - "inventory: B-PRD-06 (product.md:29), B-ERR-15 (errors.md:160), B-ADR-63 (adr/0014:28)"
 
   - id: KB-ARCH-011
-    title: No virtual functions; run-time choice by a type-erased Ref at a cold boundary
+    title: No virtual functions on chip and real-time paths; run-time choice there by a Ref
     statement: >-
-      Drivers, MCU ports, kb-core, product HALs, shared domain libraries and templates declare no virtual function.
-      Contracts are concepts in `kb::iface`; shared behaviour that truly needs a base is a CRTP base listed with its
-      reason in the owning repository's decision record. A run-time choice uses a type-erased `*Ref` (context pointer
-      plus a constant table of functions, checked with `static_assert` against the concept), and only at a cold boundary
-      (a HAL's application API, a service tool, a choice made once at start-up), never inside an owner context's
-      real-time step.
+      Drivers and their ports, MCU ports, kb-core, shared domain libraries and templates declare no virtual function,
+      and neither does any code in a product HAL that touches a chip or runs in an owner context's real-time step, an
+      interrupt or the safe stop. Contracts are concepts in `kb::iface`; shared behaviour that truly needs a base is a
+      CRTP base listed with its reason in the owning repository's decision record. A run-time choice there uses a
+      type-erased `*Ref` (context pointer plus a constant table of functions, checked with `static_assert` against the
+      concept), and only at a cold boundary, never inside an owner context's real-time step.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [driver, library, hal, template]}
     verify:
       - check: forbidden-patterns/virtual-outside-interfaces
-      - review: No `virtual`; a new `*Ref` sits at a cold boundary, not on a real-time path.
+      - review: No `virtual` outside the folders `.kokeb/handbook.yml` lists; a new `*Ref` sits at a cold boundary.
     rationale: >-
       Static dispatch keeps the path from the control loop through manager, handler and driver to the port inlined and
-      checked at compile time; the one indirect call a `*Ref` costs is visible where it is made. None of the three
-      virtual boundaries ADR-0016 allowed exists in the code any more.
+      checked at compile time, with no indirect call in its timing and no vtable pointer that is valid in only one of
+      two images sharing memory. Above that path virtual functions are allowed (KB-ARCH-050).
     refs: [{adr: 24}, {adr: 3}, {adr: 22}]
     page: standards/library.md#interfaces
     origin:
@@ -953,3 +953,29 @@ rules:
     page: standards/hal.md#repository
     notes: Warns until 2027-03-01, then fails CI.
     origin: ["kb:standards/adr/0022-product-hals-on-kb-core.md (decision 8)"]
+
+  - id: KB-ARCH-050
+    title: Virtual functions above the real-time path, where they are the clearest design
+    statement: >-
+      Code above the real-time path (application logic, a HAL's application-facing side, protocol sessions, user
+      interfaces, service and bring-up tools, choices made once at start-up) may use virtual functions when a class
+      hierarchy is the clearest design; prefer a concept or a `*Ref` when it is just as clear. Wherever `virtual` is
+      used: it is not called from a real-time step, an interrupt, the safe stop or a path holding a bus; no object
+      with a vtable lives in memory two images share; the objects are static or members, never heap-allocated for the
+      hierarchy; the MISRA C++:2023 class-hierarchy rules hold (`override` or `final`, a public virtual or protected
+      non-virtual base destructor, no virtual call in a constructor or destructor); and the folders that may hold
+      `virtual` are listed in `.kokeb/handbook.yml`.
+    level: must
+    status: active
+    since: "1.0"
+    applies: {profiles: [hal, firmware]}
+    verify:
+      - check: forbidden-patterns/virtual-outside-interfaces
+      - review: Each listed folder is above the real-time path; no virtual call is reachable from a real-time step,
+          an interrupt or the safe stop; no polymorphic object sits in shared memory or on the heap.
+    rationale: >-
+      A hierarchy is sometimes the clearest way to write many variants or a plug-in point, and above the real-time
+      path its cost (one indirect call, a vtable per class) is small. The conditions close the places where it is
+      not: timing on real-time paths, vtable pointers that are valid in only one image, and heap use.
+    refs: [{adr: 24}]
+    page: standards/layers.md#hot-paths

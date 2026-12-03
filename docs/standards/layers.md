@@ -143,7 +143,11 @@ matter are the ones that wait (mutexes, queues) and the ones that block inlining
 - No mutex and no queue on a real-time path. `Guarded` is for slow devices shared by several threads.
 - Crossing a context costs a copy and a period. Cells carry small plain structs; a loop that writes an actuator
   every step runs in that actuator's owner context.
-- No virtual functions and no function pointers on a real-time path; there are none in kb-core at all.
+- No virtual functions and no function pointers on a chip-touching or real-time path; kb-core has none at all.
+  Above the real-time path (application logic, a HAL's application side, tools) a class hierarchy is allowed where
+  it is the clearest design, on the conditions of [ADR-0024](../adr/0024-virtual-functions-by-layer.md)
+  (KB-ARCH-050): never called from a real-time step, an interrupt or the safe stop, never in shared memory, never on
+  the heap, and only in folders listed in `.kokeb/handbook.yml`.
 
 ## Layer skips are defects
 
