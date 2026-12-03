@@ -17,7 +17,8 @@ checks; [driver.md](../standards/driver.md) is the contract.
 - [ ] Port base `<chip>::<Bus>Interface<Derived>` and concept `<chip>::<Bus>Port`; required hooks not declared in the base
 - [ ] Hooks PascalCase, `noexcept`, `bool`, raw bytes only; the driver never configures the bus
 - [ ] Optional hooks detected with `requires` in one helper; a missing delay hook fails to compile
-- [ ] `enum class Error : uint8_t` with the base set at values 0 to 9, chip-specific values from 16, each one returned somewhere; `ToString()`
+- [ ] `enum class Error : uint8_t` with the base set at values 0 to 12, chip-specific values from 16, each one returned somewhere; `ToString()`
+- [ ] `inc/<chip>_error_types.hpp` with `Evidence` and the 16-byte `ErrorContext`; `LastErrorContext()`; one `fail()` writes it; `tools/gen_decode.py` writes `docs/decode.json`
 - [ ] `Result<T>` / `Result<void>` with `ok()` and `[[nodiscard]]` on every fallible call
 - [ ] Every port failure propagates; no getter returns a stale or zero value after a failed read
 - [ ] `noexcept` constructor with no I/O that stores the port and the `Config` (last parameter, defaulted)

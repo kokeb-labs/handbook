@@ -79,7 +79,14 @@ same table:
 | `Busy` | `Busy` |
 | `DeviceFault` | `Fault` |
 | `Unsupported` | `Unsupported` |
-| chip-specific (`NoDevice` → `NoDevice`, ...) | chosen per value by the binding, documented on the handler page |
+| `NoDevice` | `NoDevice` |
+| `InvalidReply` | `BusError` |
+| `OutOfRange` | `OutOfRange` |
+| chip-specific (16 and up) | chosen per value by the binding, documented on the handler page |
+
+`InvalidReply` maps to `BusError` because something answered but the frame was not a valid reply: the link, not
+the part's identity, is in doubt. The driver's `ErrorContext` ([driver.md](driver.md#failure-context)) keeps the
+evidence, so nothing is lost in the mapping.
 
 A device ID mismatch is its own condition, kept apart from `NoDevice` and `Fault`:
 
@@ -124,19 +131,27 @@ enables `-Wswitch-enum`, so a new driver value that the binding does not map yet
 
 ### Common chip-specific codes
 
-Chip-specific values are the driver's own, but three meanings come up in most drivers. When a driver needs one, it
+Chip-specific values are the driver's own, but two meanings come up in most drivers. When a driver needs one, it
 uses this name, so a reader and a binding know what it means without opening the driver
 ([KB-CPP-047](../rules/cpp.md#kb-cpp-047)):
 
 | `<chip>::Error` | Meaning | `kb::Status` |
 | --- | --- | --- |
-| `NoDevice` | Nothing answers: the reply is one a stuck, floating or looped-back line produces ([KB-CPP-116](../rules/cpp.md#kb-cpp-116)) | `NoDevice` |
 | `Pin` | A `GpioSet` or `GpioRead` hook failed | `BusError` |
 | `NotReady` | The chip answered but is not ready, or the value is not a measurement yet ([KB-CPP-124](../rules/cpp.md#kb-cpp-124), [KB-CPP-127](../rules/cpp.md#kb-cpp-127)) | `NotReady` |
 
-The base codes keep their meaning: `Bus` is a transfer the port reported as failed (a failed probe is `Bus`, not
-`NoDevice`), `Timeout` a wait that expired, `Crc` a checksum or reply-tag mismatch, `Busy` a command the chip
-refused while busy.
+The base codes keep their meaning:
+
+- `Bus`: a transfer the port reported as failed.
+- `NoDevice`: nothing answered. That is an address NACK, silence where a reply was due, or a reply only a stuck,
+  floating or looped-back line produces, ruled out by an anchor ([KB-CPP-116](../rules/cpp.md#kb-cpp-116)).
+- `InvalidReply`: something answered, but the frame breaks the protocol's structure, or reads that must agree did
+  not.
+- `DeviceIdMismatch`: a valid, stable reply from another part.
+- `Crc`: a checksum or reply-tag mismatch, checked after the line pattern, so a stuck line is `NoDevice`, not `Crc`.
+- `OutOfRange`: a valid value outside the datasheet's range, or a reserved "no data" code. It is never clamped.
+- `Timeout`: a wait that expired.
+- `Busy`: a command the chip refused while busy.
 
 ## HAL managers
 

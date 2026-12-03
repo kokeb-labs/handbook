@@ -52,7 +52,7 @@ review hold each change to.
 | [KB-CPP-044](#kb-cpp-044) Kconfig values are read in one header | must | driver, template | checked |
 | [KB-CPP-045](#kb-cpp-045) Destructive chip operations need explicit input | must | driver, library, template | review |
 | [KB-CPP-046](#kb-cpp-046) Each driver has its own Error enum and a trivially copyable Result type | must | driver, template | planned |
-| [KB-CPP-047](#kb-cpp-047) Driver error codes 0 to 9 are fixed; chip-specific codes start at 16 | must | driver, template | planned |
+| [KB-CPP-047](#kb-cpp-047) Driver error codes 0 to 12 are fixed; chip-specific codes start at 16 | must | driver, template | planned |
 | [KB-CPP-048](#kb-cpp-048) Every chip-specific error code is returned somewhere | must | driver, template | planned |
 | [KB-CPP-049](#kb-cpp-049) kb::Status values are fixed and only grow | must | library | planned |
 | [KB-CPP-050](#kb-cpp-050) A failed bus transfer always reaches the caller | must | driver, template | checked |
@@ -129,6 +129,7 @@ review hold each change to.
 | [KB-CPP-130](#kb-cpp-130) An I2C driver handles NACK-by-design, sends no empty probe, and uses repeated START | must | driver, template | planned |
 | [KB-CPP-131](#kb-cpp-131) Load-dependent diagnostics run only on channels Config declares as loaded | must | driver, template | review |
 | [KB-CPP-132](#kb-cpp-132) A handler core is single-threaded and reached only through its bus's facade | must | library, hal | checked |
+| [KB-CPP-133](#kb-cpp-133) A driver records why each call failed in a 16-byte ErrorContext | must | driver, template | checked |
 
 ## KB-CPP-001: C++20, no compiler extensions { #kb-cpp-001 }
 
@@ -1039,7 +1040,7 @@ toolchains.
 
 *Explained in:* [standards/errors.md](../standards/errors.md)
 
-## KB-CPP-047: Driver error codes 0 to 9 are fixed; chip-specific codes start at 16 { #kb-cpp-047 }
+## KB-CPP-047: Driver error codes 0 to 12 are fixed; chip-specific codes start at 16 { #kb-cpp-047 }
 
 !!! note "Proposed"
 
@@ -1047,13 +1048,16 @@ toolchains.
 
 **MUST** · driver, template · since 1.0 · enforced from 2027-03-01
 
-Every driver's `Error` starts with the base set `Ok` to `Unsupported` at the fixed values 0 to 9, in the order on the
-errors page. Chip-specific codes start at 16. When a driver needs one of these chip-specific meanings it uses this name
-for it: `NoDevice` (nothing answers; a reply a stuck or floating line produces, KB-CPP-116), `Pin` (a `GpioSet` or
-`GpioRead` hook failed), `NotReady` (the chip answered but is not ready, or the value is not a measurement yet,
-KB-CPP-124 and KB-CPP-127). The base codes keep their meaning in every driver: `Bus` is a transfer the port reported as
-failed (a failed probe is `Bus`, not `NoDevice`), `Timeout` a wait that expired, `Crc` a checksum or tag mismatch,
-`Busy` a command the chip refused while busy.
+Every driver's `Error` starts with the base set `Ok` to `OutOfRange` at the fixed values 0 to 12, in the order on the
+driver page; 13 to 15 are reserved for the base set, and chip-specific codes start at 16. The base codes keep their
+meaning in every driver: `Bus` is a transfer the port reported as failed, `NoDevice` that nothing answered (an address
+NACK, silence where a reply was due, or a reply only a stuck, floating or looped-back line produces, KB-CPP-116),
+`InvalidReply` a frame that breaks the protocol's structure or reads that must agree and did not, `DeviceIdMismatch` a
+valid, stable reply from another part, `Crc` a checksum or tag mismatch, `OutOfRange` a valid value outside the
+datasheet range or a reserved "no data" code, `Timeout` a wait that expired, `Busy` a command the chip refused while
+busy. When a driver needs one of these chip-specific meanings it uses this name for it: `Pin` (a `GpioSet` or `GpioRead`
+hook failed), `NotReady` (the chip answered but is not ready, or the value is not a measurement yet, KB-CPP-124 and
+KB-CPP-127).
 
 *Why:* The same value means the same failure in every driver, so a handler maps all of them with one table. Observed on
 hardware: drivers that reported a pin failure or an absent chip as `Bus` sent the bench after the wrong fault.
@@ -2612,3 +2616,31 @@ bus never waits without bound. A mutex in every handler on top of an owner was a
 *See also:* [ADR-0023](../adr/0023-standard-follows-kb-core.md); C++ Core Guidelines CP.20
 
 *Explained in:* [standards/handler.md](../standards/handler.md#access)
+
+## KB-CPP-133: A driver records why each call failed in a 16-byte ErrorContext { #kb-cpp-133 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · driver, template · since 1.0 · enforced from 2027-03-01
+
+Every driver declares `Evidence` and `ErrorContext` in `inc/<chip>_error_types.hpp` with the fields, sizes and values on
+the driver page, and exposes the last failure through `[[nodiscard]] const ErrorContext& LastErrorContext() const
+noexcept`. One private helper builds every failure `Result` and is the only writer of the context; a successful call
+leaves it untouched. The context is trivially copyable and standard layout, 16 bytes with no padding, unions or
+bit-fields. Each release attaches `docs/decode.json`, generated by `tools/gen_decode.py`.
+
+*Why:* An error code says what failed, not how the driver knew or what it saw. A wrong part, a floating line and a
+corrupted frame need different repairs; 16 bytes written only on failure keep that evidence without a log string or a
+heap.
+
+*Verified by:*
+
+- `host-tests` (implemented): the unit tests build and pass on the host with gcc and clang
+- review: Tests check the context (error, evidence, observed, expected, attempts) on the failure paths of KB-CPP-116,
+  and that a success leaves it unchanged; static\_asserts pin the size and layout.
+
+*See also:* [ADR-0001](../adr/0001-error-model.md)
+
+*Explained in:* [standards/driver.md](../standards/driver.md#failure-context)

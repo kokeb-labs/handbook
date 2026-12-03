@@ -9,6 +9,10 @@ loosened rule is a major release.
 
 ### Added
 
+- Driver failure context: base error codes `NoDevice` (10), `InvalidReply` (11) and `OutOfRange` (12), with 13 to 15
+  reserved; the 16-byte `ErrorContext` with `Evidence`, read through `LastErrorContext()`; `docs/decode.json` per
+  release. KB-CPP-047 now covers 0 to 12; KB-CPP-133 is new (proposed, enforced from 2027-03-01). The errors page
+  maps the new codes and states each base code's meaning; a failed probe is no longer called `Bus`.
 - The C++20 profile: 58 guidelines KB-CPP20-001 to 058 (`rules/cpp20.yml`; 4 mandatory, 36 required, 18
   advisory) that extend MISRA C++:2023 to the C++20 we write, and the page Standards > C++20 profile, which sorts
   59 features into use (17), use with rules (24) and forbid (18), with each guideline's MISRA numbers and
