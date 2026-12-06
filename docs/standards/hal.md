@@ -118,16 +118,32 @@ A call travels like this; results come back as `Done` from the owner, or as a ti
 
 ```text
 hal-<name>/
-├── api/<name>/hal/       mission API: concepts, *Ref values, observations; kb vocabulary only  <name>_hal_api
-├── service/              bring-up and bench access; refused in a ship build                    <name>_hal_service
-├── managers/             one per product function; owner context named in each header
-├── compose/              part and context tables, one composition per domain, shared region, requires.yaml
-├── boards/<board>/       binding, entry per image, board tree, deviations.yml
-├── host/, tests/host/    chip models with fault injection; one folder per area
-└── tests/bench/          identity and stop-timing runs, dated evidence
+├── api/                  public, header-only: all an application or bench tool may include
+│   └── <name>/
+│       ├── hal/          mission API: concepts, *Ref values, observations; kb vocabulary only  <name>_hal_api
+│       └── hal_service/  bring-up and bench access; refused in a ship build                    <name>_hal_service
+├── lib/                  private
+│   ├── managers/         one per product function; owner context named in each header
+│   └── compose/          part and context tables, one composition per domain, shared region, requires.yaml
+├── boards/
+│   ├── <board>/          binding, entry per image, board tree, kb-image.yml, deviations.yml
+│   ├── host/             the PC board: chip models with fault injection                        <name>_hal_host
+│   ├── bindings/         product-only devicetree bindings
+│   └── common/           code every board of the HAL shares, when there is any
+├── examples/             applications that link only <name>_hal_api
+├── tests/
+│   ├── host/<area>/      one folder and CMakeLists per area
+│   ├── target/           on-target test images
+│   ├── bench/            identity and stop-timing runs, dated evidence
+│   └── ship_refusal/     configure test: a ship build refuses the service target
+├── docs/   cmake/   _config/
+└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 ```
 
-- The service target is refused twice in a ship build: a header `#error` and a configure-time link check.
+- The service target is refused twice in a ship build: a header `#error` (the ship define is on the API target, so it
+  reaches every consumer) and a configure-time link check.
+- A HAL has no `version_lock.txt`: `cmake/kb_core_pin.cmake` and each board's `kb-image.yml` carry the pins.
+  Decision: [ADR-0025](../adr/0025-hal-repository-root.md).
 - A new HAL starts as a copy of `hal-template` once it exists, a starting copy and never a dependency.
 
 ## Adding without touching what exists

@@ -97,8 +97,9 @@ call reusable workflows at `@v1`, never `@main`.
   STM32 builds need a non-IDF path). Decision: [ADR-0007](../adr/0007-submodule-pinning-and-tags.md).
 - kb-core is the bill of materials for the drivers: `catalog/compat.yml` lists the version of every driver it pins,
   and its release notes repeat it.
-- HALs and products pin kb-core, their ports and their `lib-<domain>` libraries the same way, and carry a
-  `version_lock.txt` manifest, one line per pinned repository:
+- HALs and products pin kb-core, their ports and their `lib-<domain>` libraries the same way. A product carries a
+  `version_lock.txt` manifest, one line per pinned repository (a HAL keeps its pins in `cmake/kb_core_pin.cmake`
+  and its boards' `kb-image.yml`, [ADR-0025](../adr/0025-hal-repository-root.md)):
 
   ```text
   REF_kb-core=v0.1.0@3f2a9c1e5b7d...

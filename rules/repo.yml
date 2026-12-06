@@ -137,17 +137,20 @@ rules:
   - id: KB-REPO-010
     title: A HAL has the HAL layout
     statement: >-
-      A product HAL has `api/<name>/hal/` (the mission API target), `service/` (the service target), `managers/`,
-      `compose/` (part and context tables, one composition per domain), `boards/<board>/` (binding, image entries, board
-      tree, `deviations.yml`), `host/` and `tests/`, and `_config/`. kb-core, its ports and any `lib-<domain>` are
-      pinned to release or rc tags. Its only root extras are `CMakePresets.json` and `version_lock.txt`.
+      A product HAL's root holds `api/` (everything an application may include: `api/<name>/hal/`, the mission API
+      target, and `api/<name>/hal_service/`, the bench target), `lib/` (private: `managers/` and `compose/`), `boards/`
+      (`boards/<board>/` with binding, image entries, board tree, `deviations.yml` and `kb-image.yml`; `boards/host/`,
+      `boards/bindings/`, `boards/common/`), `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`,
+      `ship_refusal/`), `docs/`, `cmake/` and `_config/`, plus `CMakeLists.txt`, `CMakePresets.json` and the files
+      KB-REPO-001 requires. kb-core, its ports and any `lib-<domain>` are pinned to release or rc tags in
+      `cmake/kb_core_pin.cmake`; there is no `version_lock.txt`.
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
     applies: {profiles: [hal]}
     verify: [{check: repo-layout}]
-    refs: [{adr: 11}, {adr: 22}]
+    refs: [{adr: 11}, {adr: 22}, {adr: 25}]
     page: "standards/hal.md#repository"
     notes: Warns until 2027-03-01, then fails CI.
     origin:

@@ -18,7 +18,7 @@ What workflows may run and how they are written.
 | [KB-CI-011](#kb-ci-011) kb-core CI builds every part for every MCU family and for no MCU | must | library | planned |
 | [KB-CI-012](#kb-ci-012) Tables generated from compat.yml are never stale | must | library | planned |
 | [KB-CI-013](#kb-ci-013) Every HAL runs the HAL checks | must | hal | planned |
-| [KB-CI-014](#kb-ci-014) version\_lock.txt matches the submodule pins | must | hal, firmware | planned |
+| [KB-CI-014](#kb-ci-014) version\_lock.txt matches the submodule pins | must | firmware | planned |
 | [KB-CI-015](#kb-ci-015) ESP-IDF builds run the declared IDF matrix, validated first | guide | driver, library, hal, firmware, template | review |
 | [KB-CI-016](#kb-ci-016) CI keeps the test and coverage reports as artifacts | should | driver, library, hal, firmware (high level and above) | planned |
 
@@ -248,10 +248,10 @@ finding fixed or covered by a deviation. An exception sits in the check's allow-
 
     Warns until 2027-03-01, then fails CI.
 
-**MUST** · hal, firmware · since 1.0 · enforced from 2027-03-01
+**MUST** · firmware · since 1.0 · enforced from 2027-03-01
 
-A HAL or product lists each pinned repository in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails when a
-line does not match the pinned commit and its tag.
+A product lists each pinned repository in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails when a line does
+not match the pinned commit and its tag. A HAL has no such file (ADR-0025).
 
 *Verified by:*
 

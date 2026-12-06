@@ -30,6 +30,7 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0022](0022-product-hals-on-kb-core.md) | Product HALs own their managers on kb-core's runtime; shared domain code in `lib-<domain>`; no HAL base repository | Accepted |
 | [0023](0023-standard-follows-kb-core.md) | The standard follows kb-core's handler model, contracts, names, errors and threads | Accepted |
 | [0024](0024-virtual-functions-by-layer.md) | Virtual functions by layer: none on chip and real-time paths, allowed above them | Accepted |
+| [0025](0025-hal-repository-root.md) | A HAL's root has eight folders: public code in `api/`, private in `lib/`, per-board code in `boards/` | Accepted; amends KB-REPO-010 |
 
 ## Format
 

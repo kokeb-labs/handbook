@@ -27,6 +27,10 @@ loosened rule is a major release.
 
 ### Changed
 
+- A HAL's root has eight folders (ADR-0025, amends KB-REPO-010; still proposed, warns until 2027-03-01): `api/` (now
+  also `api/<name>/hal_service/`), `lib/` (`managers/`, `compose/`), `boards/` (also `host/`, `bindings/`, `common/`,
+  one `kb-image.yml` per board), `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`, `ship_refusal/`),
+  `docs/`, `cmake/` and `_config/`. HALs drop `version_lock.txt`; KB-CI-014 applies to products only.
 - The handbook is the single source of the engineering standard: the standards pages, decision records and
   checklists that `kokeb-labs/.github` carried are merged here, and `.github` keeps a pointer. The pages follow
   kb-core as built: product HALs on kb-core's runtime (ADR-0022, superseding ADR-0005), handlers, contracts,

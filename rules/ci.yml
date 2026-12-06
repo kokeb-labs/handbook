@@ -224,13 +224,13 @@ rules:
   - id: KB-CI-014
     title: version_lock.txt matches the submodule pins
     statement: >-
-      A HAL or product lists each pinned repository in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails
-      when a line does not match the pinned commit and its tag.
+      A product lists each pinned repository in `version_lock.txt` as `REF_<repo>=vX.Y.Z@<sha>`, and CI fails when a
+      line does not match the pinned commit and its tag. A HAL has no such file (ADR-0025).
     level: must
     status: proposed
     since: "1.0"
     enforce_from: "2027-03-01"
-    applies: {profiles: [hal, firmware]}
+    applies: {profiles: [firmware]}
     verify: [{check: version-lock}]
     refs: [{adr: 7}, {std: IEC-62304, id: "8.1", note: "identification of configuration items"}]
     page: standards/release.md
