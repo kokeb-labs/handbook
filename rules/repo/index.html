@@ -1633,6 +1633,8 @@
       
         
       
+        
+      
     
     
     
@@ -2385,16 +2387,19 @@ in AGENTS.md; a pull request adding a root entry without such a reason is refuse
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
 <p><strong>MUST</strong> · hal · since 1.0 · enforced from 2027-03-01</p>
-<p>A product HAL has <code>api/&lt;name&gt;/hal/</code> (the mission API target), <code>service/</code> (the service target), <code>managers/</code>, <code>compose/</code>
-(part and context tables, one composition per domain), <code>boards/&lt;board&gt;/</code> (binding, image entries, board tree,
-<code>deviations.yml</code>), <code>host/</code> and <code>tests/</code>, and <code>_config/</code>. kb-core, its ports and any <code>lib-&lt;domain&gt;</code> are pinned to release
-or rc tags. Its only root extras are <code>CMakePresets.json</code> and <code>version_lock.txt</code>.</p>
+<p>A product HAL's root holds <code>api/</code> (everything an application may include: <code>api/&lt;name&gt;/hal/</code>, the mission API target, and
+<code>api/&lt;name&gt;/hal_service/</code>, the bench target), <code>lib/</code> (private: <code>managers/</code> and <code>compose/</code>), <code>boards/</code> (<code>boards/&lt;board&gt;/</code>
+with binding, image entries, board tree, <code>deviations.yml</code> and <code>kb-image.yml</code>; <code>boards/host/</code>, <code>boards/bindings/</code>,
+<code>boards/common/</code>), <code>examples/</code>, <code>tests/</code> (<code>host/&lt;area&gt;/</code>, <code>target/</code>, <code>bench/</code>, <code>ship_refusal/</code>), <code>docs/</code>, <code>cmake/</code> and
+<code>_config/</code>, plus <code>CMakeLists.txt</code>, <code>CMakePresets.json</code> and the files KB-REPO-001 requires. kb-core, its ports and any
+<code>lib-&lt;domain&gt;</code> are pinned to release or rc tags in <code>cmake/kb_core_pin.cmake</code>; there is no <code>version_lock.txt</code>.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)</li>
 </ul>
-<p><em>See also:</em> <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>; <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a></p>
+<p><em>See also:</em> <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>; <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>;
+<a href="../../adr/0025-hal-repository-root/">ADR-0025</a></p>
 <p><em>Explained in:</em> <a href="../../standards/hal/#repository">standards/hal.md</a></p>
 <h2 id="kb-repo-011">KB-REPO-011: A product has the product layout<a class="headerlink" href="#kb-repo-011" title="Permanent link">&para;</a></h2>
 <div class="admonition note">

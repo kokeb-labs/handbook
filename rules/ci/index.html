@@ -1512,6 +1512,8 @@
       
         
       
+        
+      
     
     
     
@@ -1944,7 +1946,7 @@
 <tr>
 <td><a href="#kb-ci-014">KB-CI-014</a> version_lock.txt matches the submodule pins</td>
 <td>must</td>
-<td>hal, firmware</td>
+<td>firmware</td>
 <td>planned</td>
 </tr>
 <tr>
@@ -2129,9 +2131,9 @@ finding fixed or covered by a deviation. An exception sits in the check's allow-
 <p class="admonition-title">Proposed</p>
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
-<p><strong>MUST</strong> · hal, firmware · since 1.0 · enforced from 2027-03-01</p>
-<p>A HAL or product lists each pinned repository in <code>version_lock.txt</code> as <code>REF_&lt;repo&gt;=vX.Y.Z@&lt;sha&gt;</code>, and CI fails when a
-line does not match the pinned commit and its tag.</p>
+<p><strong>MUST</strong> · firmware · since 1.0 · enforced from 2027-03-01</p>
+<p>A product lists each pinned repository in <code>version_lock.txt</code> as <code>REF_&lt;repo&gt;=vX.Y.Z@&lt;sha&gt;</code>, and CI fails when a line does
+not match the pinned commit and its tag. A HAL has no such file (ADR-0025).</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>version-lock</code> (planned): each version_lock.txt line REF_&lt;repo&gt;=vX.Y.Z@&lt;sha&gt; matches the submodule's

@@ -1483,6 +1483,8 @@
       
         
       
+        
+      
     
     
     
@@ -1866,8 +1868,9 @@ call reusable workflows at <code>@v1</code>, never <code>@main</code>.</p>
   STM32 builds need a non-IDF path). Decision: <a href="../../adr/0007-submodule-pinning-and-tags/">ADR-0007</a>.</li>
 <li>kb-core is the bill of materials for the drivers: <code>catalog/compat.yml</code> lists the version of every driver it pins,
   and its release notes repeat it.</li>
-<li>HALs and products pin kb-core, their ports and their <code>lib-&lt;domain&gt;</code> libraries the same way, and carry a
-  <code>version_lock.txt</code> manifest, one line per pinned repository:</li>
+<li>HALs and products pin kb-core, their ports and their <code>lib-&lt;domain&gt;</code> libraries the same way. A product carries a
+  <code>version_lock.txt</code> manifest, one line per pinned repository (a HAL keeps its pins in <code>cmake/kb_core_pin.cmake</code>
+  and its boards' <code>kb-image.yml</code>, <a href="../../adr/0025-hal-repository-root/">ADR-0025</a>):</li>
 </ul>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>REF_kb-core=v0.1.0@3f2a9c1e5b7d...
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>REF_port-esp32=v0.1.0@9be0d4c7a1f2...

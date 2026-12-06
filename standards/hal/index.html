@@ -1533,6 +1533,8 @@
       
         
       
+        
+      
     
     
     
@@ -2018,16 +2020,32 @@ used from kb-core, or moved there by a kb-core ADR.</p>
 </ul>
 <h2 id="repository">Repository<a class="headerlink" href="#repository" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hal-&lt;name&gt;/
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── api/&lt;name&gt;/hal/       mission API: concepts, *Ref values, observations; kb vocabulary only  &lt;name&gt;_hal_api
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── service/              bring-up and bench access; refused in a ship build                    &lt;name&gt;_hal_service
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── managers/             one per product function; owner context named in each header
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── compose/              part and context tables, one composition per domain, shared region, requires.yaml
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── boards/&lt;board&gt;/       binding, entry per image, board tree, deviations.yml
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>├── host/, tests/host/    chip models with fault injection; one folder per area
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>└── tests/bench/          identity and stop-timing runs, dated evidence
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── api/                  public, header-only: all an application or bench tool may include
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│   └── &lt;name&gt;/
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│       ├── hal/          mission API: concepts, *Ref values, observations; kb vocabulary only  &lt;name&gt;_hal_api
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│       └── hal_service/  bring-up and bench access; refused in a ship build                    &lt;name&gt;_hal_service
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── lib/                  private
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│   ├── managers/         one per product function; owner context named in each header
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│   └── compose/          part and context tables, one composition per domain, shared region, requires.yaml
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>├── boards/
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│   ├── &lt;board&gt;/          binding, entry per image, board tree, kb-image.yml, deviations.yml
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>│   ├── host/             the PC board: chip models with fault injection                        &lt;name&gt;_hal_host
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>│   ├── bindings/         product-only devicetree bindings
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>│   └── common/           code every board of the HAL shares, when there is any
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>├── examples/             applications that link only &lt;name&gt;_hal_api
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>├── tests/
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│   ├── host/&lt;area&gt;/      one folder and CMakeLists per area
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│   ├── target/           on-target test images
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>│   ├── bench/            identity and stop-timing runs, dated evidence
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>│   └── ship_refusal/     configure test: a ship build refuses the service target
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>├── docs/   cmake/   _config/
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 </span></code></pre></div>
 <ul>
-<li>The service target is refused twice in a ship build: a header <code>#error</code> and a configure-time link check.</li>
+<li>The service target is refused twice in a ship build: a header <code>#error</code> (the ship define is on the API target, so it
+  reaches every consumer) and a configure-time link check.</li>
+<li>A HAL has no <code>version_lock.txt</code>: <code>cmake/kb_core_pin.cmake</code> and each board's <code>kb-image.yml</code> carry the pins.
+  Decision: <a href="../../adr/0025-hal-repository-root/">ADR-0025</a>.</li>
 <li>A new HAL starts as a copy of <code>hal-template</code> once it exists, a starting copy and never a dependency.</li>
 </ul>
 <h2 id="adding-without-touching-what-exists">Adding without touching what exists<a class="headerlink" href="#adding-without-touching-what-exists" title="Permanent link">&para;</a></h2>
