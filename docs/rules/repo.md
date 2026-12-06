@@ -193,17 +193,20 @@ kb-core holds `components/lib/<part>/` (`utils`, `rtos`, `dma`, `interfaces`, `h
 
 **MUST** · hal · since 1.0 · enforced from 2027-03-01
 
-A product HAL has `api/<name>/hal/` (the mission API target), `service/` (the service target), `managers/`, `compose/`
-(part and context tables, one composition per domain), `boards/<board>/` (binding, image entries, board tree,
-`deviations.yml`), `host/` and `tests/`, and `_config/`. kb-core, its ports and any `lib-<domain>` are pinned to release
-or rc tags. Its only root extras are `CMakePresets.json` and `version_lock.txt`.
+A product HAL's root holds `api/` (everything an application may include: `api/<name>/hal/`, the mission API target, and
+`api/<name>/hal_service/`, the bench target), `lib/` (private: `managers/` and `compose/`), `boards/` (`boards/<board>/`
+with binding, image entries, board tree, `deviations.yml` and `kb-image.yml`; `boards/host/`, `boards/bindings/`,
+`boards/common/`), `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`, `ship_refusal/`), `docs/`, `cmake/` and
+`_config/`, plus `CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. kb-core, its ports and any
+`lib-<domain>` are pinned to release or rc tags in `cmake/kb_core_pin.cmake`; there is no `version_lock.txt`.
 
 *Verified by:*
 
 - `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)
 
-*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
+*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0022](../adr/0022-product-hals-on-kb-core.md);
+[ADR-0025](../adr/0025-hal-repository-root.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
 
