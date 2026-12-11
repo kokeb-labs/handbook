@@ -33,6 +33,8 @@ What every repository contains and declares.
 | [KB-REPO-026](#kb-repo-026) A superseded repository is marked legacy and archived | should | all | review |
 | [KB-REPO-027](#kb-repo-027) CubeMX code is committed with the .ioc it came from | should | hal, firmware | review |
 | [KB-REPO-028](#kb-repo-028) A software repository has the software layout | must | software | checked |
+| [KB-REPO-029](#kb-repo-029) A robot repository has the robot layout | must | robot | checked |
+| [KB-REPO-030](#kb-repo-030) An assets repository has the assets layout and no large plain files | must | assets | checked |
 
 ## KB-REPO-001: Required root files { #kb-repo-001 }
 
@@ -538,3 +540,44 @@ may sit at the root and is listed in `AGENTS.md`. Diagrams are committed SVG in 
 *See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0028](../adr/0028-software-repository-kind.md)
 
 *Explained in:* [standards/software.md](../standards/software.md)
+
+## KB-REPO-029: A robot repository has the robot layout { #kb-repo-029 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · robot · since 1.0 · enforced from 2027-03-01
+
+A robot repository's root holds `cad/`, `models/`, `electronics/`, `bom/`, `src/`, `docs/`, `tests/`, `tools/` and
+`_config/`, plus `.github/`, `.kokeb/`, `AGENTS.md` and the files KB-REPO-001 requires; at least `cad/` or `models/`
+exists. Hardware files are CERN-OHL-P-2.0 and software MIT.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0009](../adr/0009-licensing.md); [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#robot-repositories)
+
+## KB-REPO-030: An assets repository has the assets layout and no large plain files { #kb-repo-030 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · assets · since 1.0 · enforced from 2027-03-01
+
+An assets repository's root holds `robots/<id>/` (each with a `manifest.yaml`), an index file, `docs/`, `tools/` and
+`_config/`, plus `.gitattributes`. A tracked file over 50 MB is refused; large binaries use Git LFS or a release asset.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#assets-repositories)
