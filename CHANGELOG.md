@@ -27,6 +27,8 @@ loosened rule is a major release.
 
 ### Changed
 
+- KB-REPO-011 allows a root `release/` folder in product repositories (release notes, the signed-release manifest
+  template, checksums of published artefacts; never build outputs or keys); ADR-0026 amendment 2026-12-11.
 - One `firmware/` source folder in every HAL and application repository (ADR-0026, amends KB-REPO-010 and KB-REPO-011,
   still proposed, warn until 2027-03-01, and the root lists of ADR-0011 and ADR-0025). A HAL's `api/`, `lib/` and
   `boards/` move under `firmware/`; an application's `app/`, `images/`, `variants/` and its HAL submodule (no `deps/`)

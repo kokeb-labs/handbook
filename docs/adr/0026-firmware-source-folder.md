@@ -104,3 +104,9 @@ The owner asked for one folder name, `firmware/`, in both kinds of repository.
 | Keep ADR-0025 and add a CMake file listing the three folders | Solves the build, not the reading; a test still names three paths |
 | A monorepo with the HAL inside the application repository | Breaks the decision that each HAL is its own repository |
 | Keep `deps/` in applications | A second name for "pinned repository" and a second place a reader must look; the repository name is the clearest folder name |
+
+## Amendment 2026-12-11
+
+An application's root may also hold `release/`: release notes, the signed-release manifest template and the checksums
+of published artefacts. It is documents and data about a release, not compiled code, so it belongs beside `docs/` and
+not in `firmware/`. It never holds a build output or a key. KB-REPO-011 and the product page name it. Status unchanged.

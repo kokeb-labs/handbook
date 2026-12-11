@@ -15,13 +15,15 @@ the stack.
 │   ├── images/<image>/   the entry per image (start-up, partitions, OTA, console): the only SDK use here
 │   ├── variants/<variant>/   kb-image.yml, memory map, sdkconfig.defaults, partitions.csv; generated/ beside its input
 │   └── <hal-repo>/       the HAL, a submodule pinned to a release or rc tag, never edited here
-├── tests/   tools/   docs/   cmake/   _config/
+├── tests/   tools/   docs/   cmake/   _config/   release/
 └── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 ```
 
 - **One question, one answer.** Is it compiled into the product? Then it is in `firmware/`. Anything else at the root
   is a test, a tool, a document, a build helper or tool configuration. A generator's output sits in a folder called
   `generated/`, byte-exact and never hand-edited.
+- `release/` holds release notes, the signed-release manifest template (`bundle.yml`) and the checksums of published
+  artefacts. It never holds a build output or a key.
 - A pinned repository keeps its repository name under `firmware/`; there is no `deps/` folder.
 - **One kb-core per image, chosen by the HAL.** The product does not pin kb-core: it is a submodule inside the HAL
   (`firmware/<hal-repo>/firmware/kb-core`) and comes with the HAL pin. The application uses it through the HAL's
