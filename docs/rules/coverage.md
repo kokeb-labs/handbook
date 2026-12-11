@@ -16,9 +16,9 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 | [Documentation](docs.md) | 35 | 15 | 13 | 7 | 42% |
 | [Git, review and release](git.md) | 21 | 6 | 14 | 1 | 28% |
 | [Hardware and porting](hardware.md) | 9 | 0 | 8 | 1 | 0% |
-| [Repository](repo.md) | 16 | 12 | 4 | 0 | 75% |
+| [Repository](repo.md) | 17 | 13 | 4 | 0 | 76% |
 | [Testing](testing.md) | 21 | 8 | 11 | 2 | 38% |
-| **All** | 337 | 138 | 154 | 45 | 40% |
+| **All** | 338 | 139 | 154 | 45 | 41% |
 
 ## Checks still to build
 

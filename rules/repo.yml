@@ -189,15 +189,15 @@ rules:
     title: HALs live in kokeb-labs; products in their product's organisation
     statement: >-
       A product HAL lives in `kokeb-labs` as `hal-<name>`, private until a product ships, and starts as a copy of
-      `hal-template` once it exists (a starting copy, never a dependency). A product repository lives in its product's
-      organisation and pins its HAL.
+      `hal-template` once it exists (a starting copy, never a dependency). A product repository lives in
+      `kokeb-labs` until its product line has an organisation (ADR-0027), then in that organisation, and pins its HAL.
     level: guide
     status: active
     since: "1.0"
     applies: {profiles: [hal, firmware]}
     verify:
       - review: A new HAL is `hal-<name>` in kokeb-labs; a new product repository is in its product organisation.
-    refs: [{adr: 22}]
+    refs: [{adr: 22}, {adr: 27}]
     page: "standards/hal.md#repository"
     notes: >-
       `hal-template` does not exist yet; a new HAL copies the newest HAL.
@@ -451,3 +451,22 @@ rules:
     notes: >-
       The HAL layout has no CubeMX folder; placing it under `firmware/boards/<board>/` is this rule's reading.
     origin: ["inv:A-PRT-45"]
+
+  - id: KB-REPO-028
+    title: A software repository has the software layout
+    statement: >-
+      A software repository's root holds `src/` (everything shipped, one folder per package, project or app),
+      `tests/`, `docs/`, `examples/`, `tools/`, `packaging/` (installer and release scripts, no binaries) and
+      `_config/`, plus `.github/`, `.kokeb/`, `AGENTS.md` and the files KB-REPO-001 requires. A manifest or lock file
+      the language insists on may sit at the root and is listed in `AGENTS.md`. Diagrams are committed SVG in the
+      Kokeb brand, never Mermaid.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [software]}
+    verify: [{check: repo-layout}]
+    refs: [{adr: 11}, {adr: 28}]
+    page: standards/software.md
+    notes: Warns until 2027-03-01, then fails CI.
+    origin: ["decision:ADR-0028"]

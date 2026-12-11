@@ -32,6 +32,7 @@ What every repository contains and declares.
 | [KB-REPO-025](#kb-repo-025) A new repository starts from its kind's template and is declared first | should | all | review |
 | [KB-REPO-026](#kb-repo-026) A superseded repository is marked legacy and archived | should | all | review |
 | [KB-REPO-027](#kb-repo-027) CubeMX code is committed with the .ioc it came from | should | hal, firmware | review |
+| [KB-REPO-028](#kb-repo-028) A software repository has the software layout | must | software | checked |
 
 ## KB-REPO-001: Required root files { #kb-repo-001 }
 
@@ -246,14 +247,14 @@ keeps one (KB-CI-014), stays at the root.
 **GUIDE** · hal, firmware · since 1.0
 
 A product HAL lives in `kokeb-labs` as `hal-<name>`, private until a product ships, and starts as a copy of
-`hal-template` once it exists (a starting copy, never a dependency). A product repository lives in its product's
-organisation and pins its HAL.
+`hal-template` once it exists (a starting copy, never a dependency). A product repository lives in `kokeb-labs` until
+its product line has an organisation (ADR-0027), then in that organisation, and pins its HAL.
 
 *Verified by:*
 
 - review: A new HAL is `hal-<name>` in kokeb-labs; a new product repository is in its product organisation.
 
-*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md); [ADR-0027](../adr/0027-organisation-map.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
 
@@ -515,3 +516,25 @@ HAL both sit under `firmware/boards/<board>/`; in a port, in its boundary files;
 - review: The .ioc in the pull request regenerates exactly the generated code it carries.
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
+
+## KB-REPO-028: A software repository has the software layout { #kb-repo-028 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · software · since 1.0 · enforced from 2027-03-01
+
+A software repository's root holds `src/` (everything shipped, one folder per package, project or app), `tests/`,
+`docs/`, `examples/`, `tools/`, `packaging/` (installer and release scripts, no binaries) and `_config/`, plus
+`.github/`, `.kokeb/`, `AGENTS.md` and the files KB-REPO-001 requires. A manifest or lock file the language insists on
+may sit at the root and is listed in `AGENTS.md`. Diagrams are committed SVG in the Kokeb brand, never Mermaid.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md)

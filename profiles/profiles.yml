@@ -7,6 +7,7 @@ kinds:
   library: A reusable library without a chip (kb-core targets, utilities, protocol stacks).
   hal: A product HAL (hal-<name>) or MCU port that binds libraries and drivers to a product's boards or one MCU family.
   firmware: An application that runs on a target (examples, product firmware, test benches).
+  software: A host application, library or toolset in any language that runs on a PC, server or phone and never on a target (robotics tools, simulators, desktop and phone apps).
   tooling: Scripts, CLIs and CI tooling that never run on a target.
   docs: A documentation-only repository (the portal, this handbook).
   template: A repository others are generated from (driver-template); it follows the rules of what it generates.

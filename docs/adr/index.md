@@ -32,6 +32,8 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0024](0024-virtual-functions-by-layer.md) | Virtual functions by layer: none on chip and real-time paths, allowed above them | Accepted |
 | [0025](0025-hal-repository-root.md) | A HAL's root has eight folders: public code in `api/`, private in `lib/`, per-board code in `boards/` | Accepted; amends KB-REPO-010; amended by 0026 |
 | [0026](0026-firmware-source-folder.md) | One `firmware/` source folder in every HAL and application repository; one include root per CMake target | Accepted; amends KB-REPO-010, KB-REPO-011, 0011 and 0025 |
+| [0027](0027-organisation-map.md) | One organisation per audience (platform, parts, products, robotics) and when a new one is created | Proposed; amends KB-REPO-012 |
+| [0028](0028-software-repository-kind.md) | A `software` repository kind with its own layout and CI gate | Proposed; adds KB-REPO-028 |
 
 ## Format
 

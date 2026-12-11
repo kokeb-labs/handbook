@@ -34,6 +34,7 @@ tracked by an issue, not exempted.
 | [Handler](handler.md) | kb-core handler bindings: `HandlerCore`, owner and guarded access, start-up plan, health, errors |
 | [Product HAL](hal.md) | `hal-<name>`: owner contexts, parts and presence, results, the two-stage safe stop, board trees |
 | [Product](product.md) | Product applications on a HAL's mission API |
+| [Software](software.md) | Host applications and robotics tools: layout, required files, the gate |
 
 ### Cross-layer rules
 
