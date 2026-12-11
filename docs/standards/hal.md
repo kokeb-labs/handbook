@@ -31,7 +31,7 @@ used from kb-core, or moved there by a kb-core ADR.
 A call travels like this; results come back as `Done` from the owner, or as a ticket confirmed later:
 
 ```text
- application              api/ only; same context: direct call; other context: cell, ring or safe line
+ application              firmware/api/ only; same context: direct call; other context: cell, ring or safe line
    ▼
  manager (HAL)            one owner context; adds meaning: roles, polarity, laws, authority
    ▼ owner pass, no lock
@@ -109,58 +109,92 @@ A call travels like this; results come back as `Done` from the owner, or as a ti
 
 - Board facts come from the devicetree (kb-core ADR-0034, ADR-0035); every safety fact carries `kb,evidence`.
   Stop-critical lines carry `kb,stop-critical` and `kb,safe-level`. A `KB-DT-SAF-*` finding is fixed or accepted
-  by a hardware deviation in `boards/<board>/deviations.yml`.
+  by a hardware deviation in `firmware/boards/<board>/deviations.yml`.
 - New board revisions SHOULD put stop-critical lines on MCU GPIOs with hardware pull-downs; a line behind a bus
   expander needs a recorded deviation.
-- Only `boards/<board>/` creates port objects and handlers and may call `native()`.
+- Only `firmware/boards/<board>/` creates port objects and handlers and may call `native()`.
 
 ## Repository
 
 ```text
 hal-<name>/
-├── api/                  public, header-only: all an application or bench tool may include
-│   └── <name>/
-│       ├── hal/          mission API: concepts, *Ref values, observations; kb vocabulary only  <name>_hal_api
-│       └── hal_service/  bring-up and bench access; refused in a ship build                    <name>_hal_service
-├── lib/                  private
-│   ├── managers/         one per product function; owner context named in each header
-│   └── compose/          part and context tables, one composition per domain, shared region, requires.yaml
-├── boards/
-│   ├── <board>/          binding, entry per image, board tree, kb-image.yml, deviations.yml
-│   ├── host/             the PC board: chip models with fault injection                        <name>_hal_host
-│   ├── bindings/         product-only devicetree bindings
-│   └── common/           code every board of the HAL shares, when there is any
-├── examples/             applications that link only <name>_hal_api
+├── firmware/             every line compiled into an image or into the PC model: add_subdirectory(firmware)
+│   ├── CMakeLists.txt    the targets; sources listed by name, no globbing
+│   ├── api/              public, header-only: all an application or bench tool may include
+│   │   └── <name>/
+│   │       ├── hal/          mission API: concepts, *Ref values, observations; kb vocabulary only  <name>_hal_api
+│   │       └── hal_service/  bring-up and bench access; refused in a ship build                    <name>_hal_service
+│   ├── lib/              private
+│   │   ├── managers/     one per product function; owner context named in each header
+│   │   └── compose/      part and context tables, one composition per domain, shared region, requires.yaml
+│   ├── kb-core/          the kb-core submodule: the one kb-core of every image built from this HAL
+│   └── boards/
+│       ├── <board>/      binding, entry per image, board tree, kb-image.yml, deviations.yml
+│       ├── host/         the PC board: chip models with fault injection                        <name>_hal_host
+│       ├── bindings/     product-only devicetree bindings
+│       └── common/       code every board of the HAL shares, when there is any
+├── examples/             applications that link only <name>::hal_api
 ├── tests/
 │   ├── host/<area>/      one folder and CMakeLists per area
 │   ├── target/           on-target test images
 │   ├── bench/            identity and stop-timing runs, dated evidence
 │   └── ship_refusal/     configure test: a ship build refuses the service target
-├── docs/   cmake/   _config/
+├── docs/   cmake/   _config/   tools/ (when it has any)
 └── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 ```
 
+- **One question, one answer.** Is it compiled into the product, or into the PC model of the board? Then it is in
+  `firmware/`. Anything else at the root is a test, a tool, a document, a build helper or tool configuration. A
+  generator's output sits in a folder called `generated/`, byte-exact and never hand-edited; a HAL has none today
+  (CubeMX output stays in the BSP repository, devicetree output goes to the build tree), and if a board ever commits
+  one it is `firmware/boards/<board>/generated/`.
+- The root `CMakeLists.txt` holds the options, the kb-core pin and the tests, and calls `add_subdirectory(firmware)`.
+  `firmware/CMakeLists.txt` is the same file whether the HAL's own root, a HAL test or an application calls it; it
+  adds `kb-core` first and reads nothing outside `firmware/` except `cmake/`.
 - The service target is refused twice in a ship build: a header `#error` (the ship define is on the API target, so it
   reaches every consumer) and a configure-time link check.
+- **One kb-core per image, chosen by the HAL.** kb-core is a submodule at `firmware/kb-core`, pinned to a release
+  or rc tag, and an application uses it only through the HAL's exported targets (`<name>::hal` and the `kb::`
+  targets the HAL re-exports), never by pinning its own copy. A kb-core bump is a HAL pull request; the application
+  then bumps its HAL pin in its own pull request. Libraries (kb-boot, drivers) keep their own kb-core pin.
 - A HAL has no `version_lock.txt`: `cmake/kb_core_pin.cmake` and each board's `kb-image.yml` carry the pins.
-  Decision: [ADR-0025](../adr/0025-hal-repository-root.md).
+  Decisions: [ADR-0025](../adr/0025-hal-repository-root.md), [ADR-0026](../adr/0026-firmware-source-folder.md).
+
+### Targets and include roots
+
+| Target | Include root it exports | Who links it |
+| --- | --- | --- |
+| `<name>::hal_api` | `firmware/api` | everything that uses the HAL |
+| `<name>::hal_service` | through `hal_api` | the bench application; refused in a ship build |
+| `<name>::hal` | `firmware/api` only (the umbrella: API, managers, compositions and the board `<NAME>_BOARD` selects) | an application's images |
+| `<name>::hal_host` | `firmware/boards/host` | host tests and an application's host build |
+
+- **One include root per target**, and `firmware/lib/` is added only to the HAL's own library targets and its tests
+  (`target_include_directories(... PRIVATE)`), never `PUBLIC` or `INTERFACE`. `"managers/x.hpp"` therefore resolves
+  inside the HAL and nowhere else. Include spellings for applications (`<name>/hal/...`, `<name>/hal_service/...`)
+  never change.
+- `<NAME>_BOARD` (default `host`) selects the one `firmware/boards/<board>/CMakeLists.txt` that is added: a host build
+  never sees vendor code, and a target build never links the PC model.
+- Layers are decided by path prefix, so one check scans one tree: `firmware/api/**` includes only itself, `kb/utils`
+  and the standard library; `firmware/lib/**` adds kb-core's runtime, handlers and interfaces; `firmware/boards/**` adds
+  port and vendor headers; `tests/**` may reach any of `firmware/`.
 - A new HAL starts as a copy of `hal-template` once it exists, a starting copy and never a dependency.
 
 ## Adding without touching what exists
 
 | To add | Change only | Never |
 | --- | --- | --- |
-| A board for an existing HAL | `boards/<board>/` and its tree; the part table only if the parts change | Edit managers for one board, or `#if` on a board |
+| A board for an existing HAL | `firmware/boards/<board>/` and its tree; the part table only if the parts change | Edit managers for one board, or `#if` on a board |
 | A part or manager | one manager, its part rows, its four `PartTargets` cases, its owner context's `Step()`, its tests | A registry that every manager edits |
 | A HAL | a new `hal-<name>` from the template | Edit kb-core or another HAL for it |
 | Shared domain code | a `lib-<domain>` when a second HAL needs it, then a pin in both HALs | Make one HAL depend on another |
-| Runtime mechanism | a kb-core ADR and a kb-core release, then a pin bump | Write it in the HAL first and copy it |
+| Runtime mechanism | a kb-core ADR and a kb-core release, then the HAL's `firmware/kb-core` bump | Write it in the HAL first and copy it |
 
 ## Checks
 
 | Check | Fails on |
 | --- | --- |
-| Include boundary | the application including anything but `api/`, `kb/utils`, `kb/rtos`; an SDK header outside `boards/` |
+| Include boundary | the application including anything but `firmware/api/`, `kb/utils`, `kb/rtos`; an SDK header outside `firmware/boards/`; `firmware/lib/` reached from outside the HAL and its tests |
 | Ownership | a manager reference outside its composition; a lock or `Guarded` in owner-context code |
 | Allocation | heap use after start-up |
 | Tables | an invalid part table (`static_assert`) |

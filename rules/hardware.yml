@@ -5,7 +5,7 @@ title: Hardware and porting
 intro: >-
   Porting the stack to an MCU family, bringing up a board, working with vendor-generated code, and what shipping
   firmware must do on the hardware. The MCU port is its own project that satisfies kb-core's contracts; the board
-  side is the HAL's board tree and its boards/<board>/ binding.
+  side is the HAL's board tree and its `firmware/boards/<board>/` binding.
 rules:
   # -- MCU ports -------------------------------------------------------------------------------------------------
   - id: KB-HW-001

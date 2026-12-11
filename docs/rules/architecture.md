@@ -32,7 +32,7 @@ Layers; the per-layer pages under Standards hold the detail. Rules marked guide 
 | [KB-ARCH-025](#kb-arch-025) The mission API is the product's only way into the hardware | must | hal, firmware | planned |
 | [KB-ARCH-026](#kb-arch-026) Only the board binding names the MCU family | must | hal | planned |
 | [KB-ARCH-027](#kb-arch-027) A board function the HAL's API lacks is added to the HAL first | should | firmware, hal | review |
-| [KB-ARCH-028](#kb-arch-028) Application logic lives in the application, not in platform/ or the HAL | must | firmware, hal | review |
+| [KB-ARCH-028](#kb-arch-028) Application logic lives in the application, not in firmware/images/ or the HAL | must | firmware, hal | review |
 | [KB-ARCH-029](#kb-arch-029) Run-time faults follow the fault catalogue's reaction | guide | hal, firmware | none |
 | [KB-ARCH-030](#kb-arch-030) A safety-classified product records its classification and what it implies | should | firmware (safety level and above) | review |
 | [KB-ARCH-031](#kb-arch-031) Only kb-core rtos includes RTOS headers; everything above uses kb::rtos | must | driver, library, hal, firmware | planned |
@@ -216,8 +216,8 @@ products use the binding's typed operations and never name a register.
 **MUST** · driver, library, hal, firmware · since 1.0
 
 Code that knows an MCU family lives only in that family's MCU port (`components/ports/<mcu>/`, later `port-<family>`)
-and its boundary files, a HAL's `boards/<board>/` and a product's `platform/`. kb-core compiles no MCU source; the build
-selects the port, and every other folder compiles for every family and on the host.
+and its boundary files, a HAL's `firmware/boards/<board>/` and a product's `firmware/images/`. kb-core compiles no MCU
+source; the build selects the port, and every other folder compiles for every family and on the host.
 
 *Why:* KB-CPP-016 bans the platform macros that would let MCU code hide elsewhere; this rule says where it goes.
 
@@ -225,7 +225,7 @@ selects the port, and every other folder compiles for every family and on the ho
 
 - `include-graph/mcu` (planned): every #include in library code is allowed by the Layers include table for its folder;
   the parameter names the layer (driver, utils, rtos, interfaces, mcu, handlers, hal, product) or `all`
-- review: New MCU-specific code is in a port, a HAL's `boards/<board>/` or a product's `platform/`.
+- review: New MCU-specific code is in a port, the HAL's `firmware/boards/<board>/` or `firmware/images/`.
 
 *See also:* [ADR-0014](../adr/0014-three-kinds-of-specific.md); [ADR-0023](../adr/0023-standard-follows-kb-core.md)
 
@@ -358,14 +358,14 @@ not format log text.
 **MUST** · library, hal, firmware · since 1.0
 
 MCU pin numbers appear only in a HAL's devicetree board description and the generated board header, and in
-`boards/<board>/`, which creates the port objects. Managers and everything above use functional names from the part
-table.
+`firmware/boards/<board>/`, which creates the port objects. Managers and everything above use functional names from the
+part table.
 
 *Verified by:*
 
 - `forbidden-patterns/raw-pins` (planned): a source scan for a construct the handbook bans; the parameter names the
   pattern set
-- review: No `GPIO_NUM_*` or literal pin number outside the board tree and `boards/<board>/`.
+- review: No `GPIO_NUM_*` or literal pin number outside the board tree and `firmware/boards/<board>/`.
 
 *Explained in:* [standards/hal.md](../standards/hal.md#board-description)
 
@@ -516,8 +516,8 @@ choice; safety that depends on start order breaks the day the order changes.
 **MUST** · hal, firmware · since 1.0
 
 The application uses only the HAL's mission API target (`<name>_hal_api`), `kb::utils` and `kb::rtos`. It includes no
-`kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, driver, port or raw RTOS header outside `platform/`, and a ship build
-never links the HAL's service target.
+`kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, driver, port or raw RTOS header outside `firmware/images/`, and a ship
+build never links the HAL's service target.
 
 *Why:* The HAL is the only way to hardware, so ownership and the safe stop cannot be bypassed.
 
@@ -535,7 +535,7 @@ never links the HAL's service target.
 
 **MUST** · hal · since 1.0
 
-In a HAL only `boards/<board>/` names MCU types: it creates the MCU port objects and the handlers and may call
+In a HAL only `firmware/boards/<board>/` names MCU types: it creates the MCU port objects and the handlers and may call
 `native()`. It never reimplements a peripheral; a contract kb-core lacks is added to kb-core (a concept) and its port
 first.
 
@@ -562,19 +562,19 @@ HAL and then used; the application does not reach around the API for it.
 
 *Explained in:* [standards/product.md](../standards/product.md#what-the-application-uses)
 
-## KB-ARCH-028: Application logic lives in the application, not in platform/ or the HAL { #kb-arch-028 }
+## KB-ARCH-028: Application logic lives in the application, not in firmware/images/ or the HAL { #kb-arch-028 }
 
 **MUST** · firmware, hal · since 1.0
 
-A product's `platform/` holds `app_main()` (or the image's entry), partitions, OTA and the console. The entry calls the
-HAL's entry for the image and then starts the application threads. Behaviour (threads, protocols, modes, faults) lives
-in the application, never in `platform/` or the HAL.
+A product's `firmware/images/` holds `app_main()` (or the image's entry), partitions, OTA and the console. The entry
+calls the HAL's entry for the image and then starts the application threads. Behaviour (threads, protocols, modes,
+faults) lives in the application, never in `firmware/images/` or the HAL.
 
 *Verified by:*
 
-- review: platform/ and the HAL contain start-up and board code only, no application behaviour.
+- review: firmware/images/ and the HAL contain start-up and board code only, no application behaviour.
 
-*Explained in:* [standards/product.md](../standards/product.md#platform)
+*Explained in:* [standards/product.md](../standards/product.md#firmwareimages)
 
 ## KB-ARCH-029: Run-time faults follow the fault catalogue's reaction { #kb-arch-029 }
 
@@ -606,8 +606,8 @@ reasoning, and the verification that class requires, in its own ADRs.
 **MUST** · driver, library, hal, firmware · since 1.0
 
 Drivers and kb-core's `utils` use no RTOS. Only kb-core's `rtos` backend boundary files include RTOS headers; handlers,
-the runtime, HALs and products use `kb::rtos` only, and only a port's boundary files, a HAL's `boards/<board>/` and a
-product's `platform/` may call the SDK or RTOS directly.
+the runtime, HALs and products use `kb::rtos` only, and only a port's boundary files, a HAL's `firmware/boards/<board>/`
+and a product's `firmware/images/` may call the SDK or RTOS directly.
 
 *Verified by:*
 
@@ -615,8 +615,8 @@ product's `platform/` may call the SDK or RTOS directly.
   the parameter names the layer (driver, utils, rtos, interfaces, mcu, handlers, hal, product) or `all`
 - `forbidden-patterns/raw-rtos` (planned): a source scan for a construct the handbook bans; the parameter names the
   pattern set
-- review: No raw RTOS call or header, `std::mutex` or `std::thread` outside the boundary files, `boards/` and
-  `platform/`.
+- review: No raw RTOS call or header, `std::mutex` or `std::thread` outside the boundary files, `firmware/boards/` and
+  `firmware/images/`.
 
 *See also:* [ADR-0013](../adr/0013-kb-core-monorepo.md)
 

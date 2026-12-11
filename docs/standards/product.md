@@ -9,24 +9,42 @@ the stack.
 
 ```text
 <product>/
-├── main/ or app/        the application: modes, laws, protocols, faults             namespace <name>::app
-├── platform/            the only folder that may use the SDK directly
-├── hal/                 the HAL, a submodule pinned to a release or rc tag
-├── version_lock.txt     the pin manifest (release.md)
-├── sdkconfig.defaults   CONFIG_FREERTOS_HZ=1000 and the product's settings
-├── partitions.csv
-├── docs/, CHANGELOG.md, LICENSE, README.md
-└── _config/
+├── firmware/             every line compiled into an image or into the host build
+│   ├── CMakeLists.txt    adds <hal-repo>/firmware (kb-core inside), then the application targets and the images
+│   ├── app/              the application: modes, laws, protocols, faults                  namespace <name>::app
+│   ├── images/<image>/   the entry per image (start-up, partitions, OTA, console): the only SDK use here
+│   ├── variants/<variant>/   kb-image.yml, memory map, sdkconfig.defaults, partitions.csv; generated/ beside its input
+│   └── <hal-repo>/       the HAL, a submodule pinned to a release or rc tag, never edited here
+├── tests/   tools/   docs/   cmake/   _config/
+└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 ```
+
+- **One question, one answer.** Is it compiled into the product? Then it is in `firmware/`. Anything else at the root
+  is a test, a tool, a document, a build helper or tool configuration. A generator's output sits in a folder called
+  `generated/`, byte-exact and never hand-edited.
+- A pinned repository keeps its repository name under `firmware/`; there is no `deps/` folder.
+- **One kb-core per image, chosen by the HAL.** The product does not pin kb-core: it is a submodule inside the HAL
+  (`firmware/<hal-repo>/firmware/kb-core`) and comes with the HAL pin. The application uses it through the HAL's
+  exported targets. A kb-core bump is a HAL pull request; the product then bumps its HAL pin. The application
+  consumes the HAL in one place, `firmware/CMakeLists.txt`, with `add_subdirectory(<hal-repo>/firmware)`: it gets the
+  HAL's one source folder, not the HAL's tests or documents. Nothing includes into `firmware/<hal-repo>/firmware/lib/`.
+- The include root for application code is `firmware/`, so `"app/..."` resolves and `tools/` or `docs/` cannot be
+  reached by a quoted include.
+- Where a file goes: the board's devicetree is in the HAL's `firmware/boards/<board>/`; the MCU-level tree and
+  CubeMX output are in the BSP repository's `variants/<variant>/`; which images, which domains and the memory map of
+  this product are in `firmware/variants/<variant>/`.
+- `version_lock.txt`, where the product keeps one ([release.md](release.md)), stays at the root.
+- Decision: [ADR-0026](../adr/0026-firmware-source-folder.md).
 
 ## Rules
 
 ### What the application uses
 
-- The application MUST use only the HAL's mission API target (`<name>_hal_api`), `kb::utils` and `kb::rtos`.
+- The application MUST use only the HAL's mission API (`<name>::hal_api`, or the umbrella `<name>::hal`), `kb::utils`
+  and `kb::rtos`.
   Reason: the HAL is the only way to hardware, so ownership and the safe stop cannot be bypassed.
 - It MUST NOT include `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, drivers, ports or raw RTOS headers outside
-  `platform/` ([layers.md](layers.md#includes)). The HAL's include checker runs over the product too.
+  `firmware/images/` ([layers.md](layers.md#includes)). The HAL's include checker runs over the product too.
 - A ship build MUST NOT link the HAL's service target; the HAL refuses it at compile and configure time.
 - A board function the HAL's API does not offer yet (for example CAN) is added to the HAL first, then used.
 - Control loops call the HAL's API templated on its concepts when they run in the owner context of the actuators
@@ -35,7 +53,7 @@ the stack.
   raised as an issue for a generic extension point, not patched into core
   ([layers.md](layers.md#product-specific-code)).
 
-### `platform/`
+### `firmware/images/`
 
 - Holds `app_main()`, partition and OTA handling, the console, and other start-up code that needs ESP-IDF.
 - `app_main()` (or the image's entry) calls the HAL's entry for the image, then starts the application threads.
@@ -61,7 +79,7 @@ the stack.
 
 ### Configuration
 
-- `sdkconfig.defaults` only; no committed full `sdkconfig`.
+- `sdkconfig.defaults` (in `firmware/variants/<variant>/`) only; no committed full `sdkconfig`.
 - Product settings that change per unit (calibration, node ID) live in storage the HAL's API offers, with a
   documented layout and version. A change that moves or reformats NVS is listed under `### Breaking` in the
   changelog with the erase or migration step.

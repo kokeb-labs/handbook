@@ -429,9 +429,10 @@ binding.
 
 **MUST** · hal, firmware · since 1.0 · enforced from 2027-03-01
 
-Outside `boards/<board>/`, HAL code never includes an SDK, RTOS, port or driver header, and managers reach chips only
-through a handler's typed operations. Outside `platform/`, product code includes only the HAL's `api/` headers,
-`kb/utils/` and `kb/rtos/`: never `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, drivers, ports or raw RTOS headers.
+Outside `firmware/boards/<board>/`, HAL code never includes an SDK, RTOS, port or driver header, and managers reach
+chips only through a handler's typed operations. Outside `firmware/images/`, product code includes only the HAL's
+`firmware/api/` headers, `kb/utils/` and `kb/rtos/`: never `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, drivers,
+ports or raw RTOS headers.
 
 *Verified by:*
 
@@ -451,9 +452,9 @@ through a handler's typed operations. Outside `platform/`, product code includes
 **MUST** · driver, library, template · since 1.0 · enforced from 2027-03-01
 
 Drivers, kb-core (outside the RTOS backends' boundary files), shared domain libraries and HAL code outside
-`boards/<board>/` never test `ESP_PLATFORM`, `STM32*`, `__ZEPHYR__` or a board or product macro; kb-core produces no
-platform macro. Variant differences inside one MCU family use the vendor's capability macros (`SOC_*_SUPPORTED`,
-`HAL_*_MODULE_ENABLED`) only inside that family's port.
+`firmware/boards/<board>/` never test `ESP_PLATFORM`, `STM32*`, `__ZEPHYR__` or a board or product macro; kb-core
+produces no platform macro. Variant differences inside one MCU family use the vendor's capability macros
+(`SOC_*_SUPPORTED`, `HAL_*_MODULE_ENABLED`) only inside that family's port.
 
 *Why:* Each `#ifdef` on a platform is a build nobody tests on the other platforms. Chip, MCU and product code each have
 one place.
@@ -1584,10 +1585,10 @@ The RTOS backends create tasks, queues, mutexes and semaphores with the static-a
 
 **MUST** · library, hal, firmware · since 1.0 · enforced from 2027-03-01
 
-Outside the RTOS backends' boundary files, a port's boundary files, a HAL's `boards/<board>/` and a product's
-`platform/`, code never calls `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay`, `tx_thread_sleep` or another raw RTOS
-function, and never uses `std::thread` or `std::mutex`. Mutexes are `kb::rtos::Mutex` with `LockGuard`; no other mutex
-wrapper is written.
+Outside the RTOS backends' boundary files, a port's boundary files, a HAL's `firmware/boards/<board>/` and a product's
+`firmware/images/`, code never calls `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay`, `tx_thread_sleep` or another raw
+RTOS function, and never uses `std::thread` or `std::mutex`. Mutexes are `kb::rtos::Mutex` with `LockGuard`; no other
+mutex wrapper is written.
 
 *Why:* The same code then runs on the FreeRTOS, ThreadX and no-RTOS backends.
 
@@ -1757,13 +1758,13 @@ or a request ring, or published through a snapshot cell or seqlock. A plain coun
 
 **MUST** · library, hal · since 1.0
 
-Only MCU port boundary files and a HAL's `boards/<board>/` touch memory-mapped registers, through `volatile`-qualified
-accesses wrapped in a function that names the register. Drivers, kb-core and code outside the board binding never touch
-MMIO.
+Only MCU port boundary files and a HAL's `firmware/boards/<board>/` touch memory-mapped registers, through
+`volatile`-qualified accesses wrapped in a function that names the register. Drivers, kb-core and code outside the board
+binding never touch MMIO.
 
 *Verified by:*
 
-- review: MMIO access is volatile, inside a port or `boards/<board>/`, and names its register.
+- review: MMIO access is volatile, inside a port or `firmware/boards/<board>/`, and names its register.
 
 *See also:* SEI CERT C EXP32-C (never access a volatile object through a non-volatile reference)
 
@@ -1896,8 +1897,9 @@ diagnostics headers into the sink without logging. During start-up the facade gi
 
 !!! note "Retired"
 
-    There is no platform bind with `Create*` verbs and slots: board facts come from the devicetree and `boards/<board>/`
-    creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it. Replaced by KB-ARCH-026.
+    There is no platform bind with `Create*` verbs and slots: board facts come from the devicetree and
+    `firmware/boards/<board>/` creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it. Replaced by
+    KB-ARCH-026.
 
 **MUST** · hal · since 1.0
 

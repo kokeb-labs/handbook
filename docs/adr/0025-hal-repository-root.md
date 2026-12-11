@@ -1,6 +1,6 @@
 # ADR-0025: A HAL's root has eight folders; code lives under `api/`, `lib/` and `boards/`
 
-- Status: Accepted
+- Status: Accepted; the root folders amended by [ADR-0026](0026-firmware-source-folder.md)
 - Date: 2026-12-05
 
 ## Context

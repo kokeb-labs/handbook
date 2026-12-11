@@ -285,10 +285,10 @@ rules:
   - id: KB-CPP-015
     title: HAL and product code reach hardware only through the board binding and handlers
     statement: >-
-      Outside `boards/<board>/`, HAL code never includes an SDK, RTOS, port or driver header, and managers reach chips
-      only through a handler's typed operations. Outside `platform/`, product code includes only the HAL's `api/`
-      headers, `kb/utils/` and `kb/rtos/`: never `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, drivers, ports or raw
-      RTOS headers.
+      Outside `firmware/boards/<board>/`, HAL code never includes an SDK, RTOS, port or driver header, and managers
+      reach chips only through a handler's typed operations. Outside `firmware/images/`, product code includes only the
+      HAL's `firmware/api/` headers, `kb/utils/` and `kb/rtos/`: never `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`,
+      drivers, ports or raw RTOS headers.
     level: must
     status: proposed
     since: "1.0"
@@ -310,8 +310,8 @@ rules:
     title: Shared code never tests platform, board or product macros
     statement: >-
       Drivers, kb-core (outside the RTOS backends' boundary files), shared domain libraries and HAL code outside
-      `boards/<board>/` never test `ESP_PLATFORM`, `STM32*`, `__ZEPHYR__` or a board or product macro; kb-core produces
-      no platform macro. Variant differences inside one MCU family use the vendor's capability macros
+      `firmware/boards/<board>/` never test `ESP_PLATFORM`, `STM32*`, `__ZEPHYR__` or a board or product macro; kb-core
+      produces no platform macro. Variant differences inside one MCU family use the vendor's capability macros
       (`SOC_*_SUPPORTED`, `HAL_*_MODULE_ENABLED`) only inside that family's port.
     level: must
     status: proposed
@@ -1540,10 +1540,10 @@ rules:
   - id: KB-CPP-076
     title: Above the RTOS backends, threads, locks and delays go through kb::rtos only
     statement: >-
-      Outside the RTOS backends' boundary files, a port's boundary files, a HAL's `boards/<board>/` and a product's
-      `platform/`, code never calls `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay`, `tx_thread_sleep` or another raw RTOS
-      function, and never uses `std::thread` or `std::mutex`. Mutexes are `kb::rtos::Mutex` with `LockGuard`; no other
-      mutex wrapper is written.
+      Outside the RTOS backends' boundary files, a port's boundary files, a HAL's `firmware/boards/<board>/` and a
+      product's `firmware/images/`, code never calls `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay`, `tx_thread_sleep` or
+      another raw RTOS function, and never uses `std::thread` or `std::mutex`. Mutexes are `kb::rtos::Mutex` with
+      `LockGuard`; no other mutex wrapper is written.
     level: must
     status: proposed
     since: "1.0"
@@ -1718,7 +1718,7 @@ rules:
   - id: KB-CPP-086
     title: Memory-mapped registers are accessed through volatile, only in the MCU port
     statement: >-
-      Only MCU port boundary files and a HAL's `boards/<board>/` touch memory-mapped registers, through
+      Only MCU port boundary files and a HAL's `firmware/boards/<board>/` touch memory-mapped registers, through
       `volatile`-qualified accesses wrapped in a function that names the register. Drivers, kb-core and code outside the
       board binding never touch MMIO.
     level: must
@@ -1726,7 +1726,7 @@ rules:
     since: "1.0"
     applies: {profiles: [library, hal]}
     verify:
-      - review: MMIO access is volatile, inside a port or `boards/<board>/`, and names its register.
+      - review: MMIO access is volatile, inside a port or `firmware/boards/<board>/`, and names its register.
     refs: [{std: CERT-C, id: "EXP32-C", note: "never access a volatile object through a non-volatile reference"}]
     origin: ["hf:standards/embedded-coding.md:711,1612", "gap: volatile and MMIO access (inventory gap 3)"]
 
@@ -1886,7 +1886,7 @@ rules:
     page: standards/hal.md
     notes: >-
       There is no platform bind with `Create*` verbs and slots: board facts come from the devicetree and
-      `boards/<board>/` creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it.
+      `firmware/boards/<board>/` creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it.
     origin: ["kb:standards/hal.md:142-146", "kb:standards/checklists/new-board-hal.md:17"]
 
   - id: KB-CPP-095
