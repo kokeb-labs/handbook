@@ -3,7 +3,7 @@
 
 Porting the stack to an MCU family, bringing up a board, working with vendor-generated code, and what shipping firmware
 must do on the hardware. The MCU port is its own project that satisfies kb-core's contracts; the board side is the HAL's
-board tree and its boards/&lt;board&gt;/ binding.
+board tree and its `firmware/boards/<board>/` binding.
 
 | Rule | Level | Applies to | Verified |
 | --- | --- | --- | --- |

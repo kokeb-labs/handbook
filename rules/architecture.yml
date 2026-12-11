@@ -158,15 +158,16 @@ rules:
     title: MCU-specific code lives only in the selected family's folders
     statement: >-
       Code that knows an MCU family lives only in that family's MCU port (`components/ports/<mcu>/`, later
-      `port-<family>`) and its boundary files, a HAL's `boards/<board>/` and a product's `platform/`. kb-core compiles
-      no MCU source; the build selects the port, and every other folder compiles for every family and on the host.
+      `port-<family>`) and its boundary files, a HAL's `firmware/boards/<board>/` and a product's `firmware/images/`.
+      kb-core compiles no MCU source; the build selects the port, and every other folder compiles for every family and
+      on the host.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [driver, library, hal, firmware]}
     verify:
       - check: include-graph/mcu
-      - review: New MCU-specific code is in a port, a HAL's `boards/<board>/` or a product's `platform/`.
+      - review: New MCU-specific code is in a port, the HAL's `firmware/boards/<board>/` or `firmware/images/`.
     rationale: KB-CPP-016 bans the platform macros that would let MCU code hide elsewhere; this rule says where it goes.
     refs: [{adr: 14}, {adr: 23}]
     page: standards/layers.md#mcu-specific-code
@@ -310,15 +311,15 @@ rules:
     title: Raw pin numbers appear only in the board tree and the board binding
     statement: >-
       MCU pin numbers appear only in a HAL's devicetree board description and the generated board header, and in
-      `boards/<board>/`, which creates the port objects. Managers and everything above use functional names from the
-      part table.
+      `firmware/boards/<board>/`, which creates the port objects. Managers and everything above use functional names
+      from the part table.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [library, hal, firmware]}
     verify:
       - check: forbidden-patterns/raw-pins
-      - review: No `GPIO_NUM_*` or literal pin number outside the board tree and `boards/<board>/`.
+      - review: No `GPIO_NUM_*` or literal pin number outside the board tree and `firmware/boards/<board>/`.
     page: "standards/hal.md#board-description"
     origin:
       - "inventory: B-LIB-32 (kb:standards/library.md:177)"
@@ -479,8 +480,8 @@ rules:
     title: The mission API is the product's only way into the hardware
     statement: >-
       The application uses only the HAL's mission API target (`<name>_hal_api`), `kb::utils` and `kb::rtos`. It includes
-      no `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, driver, port or raw RTOS header outside `platform/`, and a
-      ship build never links the HAL's service target.
+      no `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`, driver, port or raw RTOS header outside `firmware/images/`,
+      and a ship build never links the HAL's service target.
     level: must
     status: active
     since: "1.0"
@@ -499,9 +500,9 @@ rules:
   - id: KB-ARCH-026
     title: Only the board binding names the MCU family
     statement: >-
-      In a HAL only `boards/<board>/` names MCU types: it creates the MCU port objects and the handlers and may call
-      `native()`. It never reimplements a peripheral; a contract kb-core lacks is added to kb-core (a concept) and its
-      port first.
+      In a HAL only `firmware/boards/<board>/` names MCU types: it creates the MCU port objects and the handlers and may
+      call `native()`. It never reimplements a peripheral; a contract kb-core lacks is added to kb-core (a concept) and
+      its port first.
     level: must
     status: active
     since: "1.0"
@@ -531,18 +532,18 @@ rules:
     origin: ["inventory: B-PRD-05 (kb:standards/product.md:28; hf:process/hal-pattern.md:299,303-323)"]
 
   - id: KB-ARCH-028
-    title: Application logic lives in the application, not in platform/ or the HAL
+    title: Application logic lives in the application, not in firmware/images/ or the HAL
     statement: >-
-      A product's `platform/` holds `app_main()` (or the image's entry), partitions, OTA and the console. The entry
-      calls the HAL's entry for the image and then starts the application threads. Behaviour (threads, protocols, modes,
-      faults) lives in the application, never in `platform/` or the HAL.
+      A product's `firmware/images/` holds `app_main()` (or the image's entry), partitions, OTA and the console. The
+      entry calls the HAL's entry for the image and then starts the application threads. Behaviour (threads, protocols,
+      modes, faults) lives in the application, never in `firmware/images/` or the HAL.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [firmware, hal]}
     verify:
-      - review: platform/ and the HAL contain start-up and board code only, no application behaviour.
-    page: standards/product.md#platform
+      - review: firmware/images/ and the HAL contain start-up and board code only, no application behaviour.
+    page: standards/product.md#firmwareimages
     origin:
       - "inventory: B-PRD-07 (kb:standards/product.md:35-37), A-REV-66 (hf:standards/review-checklist.md:210)"
 
@@ -580,7 +581,7 @@ rules:
     statement: >-
       Drivers and kb-core's `utils` use no RTOS. Only kb-core's `rtos` backend boundary files include RTOS headers;
       handlers, the runtime, HALs and products use `kb::rtos` only, and only a port's boundary files, a HAL's
-      `boards/<board>/` and a product's `platform/` may call the SDK or RTOS directly.
+      `firmware/boards/<board>/` and a product's `firmware/images/` may call the SDK or RTOS directly.
     level: must
     status: active
     since: "1.0"
@@ -589,8 +590,8 @@ rules:
       - check: include-graph/rtos
       - check: forbidden-patterns/raw-rtos
       - review: >-
-          No raw RTOS call or header, `std::mutex` or `std::thread` outside the boundary files, `boards/` and
-          `platform/`.
+          No raw RTOS call or header, `std::mutex` or `std::thread` outside the boundary files, `firmware/boards/` and
+          `firmware/images/`.
     refs: [{adr: 13}]
     page: standards/threading-and-timing.md#who-may-call-the-rtos
     origin:

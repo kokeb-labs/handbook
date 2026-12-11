@@ -12,10 +12,10 @@ HAL. [hal.md](../standards/hal.md) is the contract; [ADR-0022](../adr/0022-produ
 - [ ] Targets `<name>_hal_api` (kb vocabulary only) and `<name>_hal_service`; the service target refused in a ship build by a header `#error` and a configure-time link check
 
 ### Board
-- [ ] `boards/<board>/`: the board tree (devicetree), the binding per domain, the entry per image, `deviations.yml`
+- [ ] `firmware/boards/<board>/`: the board tree (devicetree), the binding per domain, the entry per image, `deviations.yml`
 - [ ] `kb,evidence` on every safety fact; `kb,stop-critical` and `kb,safe-level` on every stop line; `kb,owner-context` on every bus
 - [ ] `kb dt check` clean, or every finding accepted by a recorded deviation
-- [ ] Only `boards/<board>/` creates ports and handlers or calls `native()`; no `#if` on a board anywhere else
+- [ ] Only `firmware/boards/<board>/` creates ports and handlers or calls `native()`; no `#if` on a board anywhere else
 
 ### Model
 - [ ] Context table: each thread's domain, safety flag, core, priority and period; one safety context per domain, owning no bus
@@ -27,7 +27,7 @@ HAL. [hal.md](../standards/hal.md) is the contract; [ADR-0022](../adr/0022-produ
 - [ ] Hot path templated on concepts end to end; `*Ref` values only at cold boundaries
 - [ ] Stage-1 cuts with no bus, lock or queue; stage 2 confirms only with proof; nothing energises without an `Authority` epoch
 - [ ] Watchdog kicked only on a clean liveness verdict; a silent peer reported
-- [ ] No heap after start-up; no SDK or RTOS header outside `boards/`
+- [ ] No heap after start-up; no SDK or RTOS header outside `firmware/boards/`
 
 ### CI, tests and docs
 - [ ] Include checker with the HAL's zone file, ownership check, allocation check, `kb dt check`, `kb dt gen --check`; GCC and Clang with warnings as errors

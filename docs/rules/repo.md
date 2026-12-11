@@ -193,12 +193,16 @@ kb-core holds `components/lib/<part>/` (`utils`, `rtos`, `dma`, `interfaces`, `h
 
 **MUST** · hal · since 1.0 · enforced from 2027-03-01
 
-A product HAL's root holds `api/` (everything an application may include: `api/<name>/hal/`, the mission API target, and
-`api/<name>/hal_service/`, the bench target), `lib/` (private: `managers/` and `compose/`), `boards/` (`boards/<board>/`
-with binding, image entries, board tree, `deviations.yml` and `kb-image.yml`; `boards/host/`, `boards/bindings/`,
-`boards/common/`), `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`, `ship_refusal/`), `docs/`, `cmake/` and
-`_config/`, plus `CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. kb-core, its ports and any
-`lib-<domain>` are pinned to release or rc tags in `cmake/kb_core_pin.cmake`; there is no `version_lock.txt`.
+A product HAL's root holds `firmware/` (every line compiled into an image or into the PC model of the board:
+`CMakeLists.txt`, `api/` with everything an application may include, `api/<name>/hal/` the mission API target and
+`api/<name>/hal_service/` the bench target; `lib/`, private: `managers/` and `compose/`; `boards/` with
+`boards/<board>/` (binding, image entries, board tree, `deviations.yml`, `kb-image.yml`), `boards/host/`,
+`boards/bindings/` and `boards/common/`), then `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`,
+`ship_refusal/`), `docs/`, `cmake/`, `_config/` and `tools/` when it has any, plus `CMakeLists.txt`, `CMakePresets.json`
+and the files KB-REPO-001 requires. Nothing else at the root is compiled into an image. The CMake target `<name>::hal`
+is the umbrella an application links; each target exports one include root, and `firmware/lib/` is exported to no
+consumer. kb-core, its ports and any `lib-<domain>` are pinned to release or rc tags in `cmake/kb_core_pin.cmake`; there
+is no `version_lock.txt`.
 
 *Verified by:*
 
@@ -206,7 +210,7 @@ with binding, image entries, board tree, `deviations.yml` and `kb-image.yml`; `b
   templates today)
 
 *See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0022](../adr/0022-product-hals-on-kb-core.md);
-[ADR-0025](../adr/0025-hal-repository-root.md)
+[ADR-0025](../adr/0025-hal-repository-root.md); [ADR-0026](../adr/0026-firmware-source-folder.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
 
@@ -218,15 +222,19 @@ with binding, image entries, board tree, `deviations.yml` and `kb-image.yml`; `b
 
 **MUST** · firmware · since 1.0 · enforced from 2027-03-01
 
-A product holds `main/` (or `app/`), `platform/`, `hal/`, `version_lock.txt`, `sdkconfig.defaults`, `partitions.csv`,
-`docs/` and `_config/`.
+A product (application) repository's root holds `firmware/` (every line compiled into an image or into its host build:
+`CMakeLists.txt`, `app/`, `images/<image>/` with the entry per image, `variants/<variant>/` with `kb-image.yml`, the
+memory map and any `generated/` output, and each pinned repository as a submodule named after its repository,
+`<hal-repo>/` and `kb-core/`, never edited there), then `tests/`, `tools/`, `docs/`, `cmake/` and `_config/`, plus
+`CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. There is no `deps/`, `main/`, `platform/` or
+`hal/` folder. `version_lock.txt`, where the product keeps one (KB-CI-014), stays at the root.
 
 *Verified by:*
 
 - `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)
 
-*See also:* [ADR-0011](../adr/0011-repository-root-layout.md)
+*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0026](../adr/0026-firmware-source-folder.md)
 
 *Explained in:* [standards/product.md](../standards/product.md)
 
@@ -497,7 +505,7 @@ successor, and is then archived.
 **SHOULD** · hal, firmware · since 1.0
 
 Generated STM32CubeMX code is committed together with its `.ioc` project, so a reviewer can regenerate it and diff. In a
-HAL both sit under `boards/<board>/`; in a port, in its boundary files; never at the root.
+HAL both sit under `firmware/boards/<board>/`; in a port, in its boundary files; never at the root.
 
 *Verified by:*
 

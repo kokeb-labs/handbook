@@ -12,7 +12,7 @@ contexts), [ADR-0023](../adr/0023-standard-follows-kb-core.md) (the `kb::rtos` A
 | kb-core `utils`, `dma`, `interfaces` contracts | None directly; `interfaces` MAY use `kb::rtos` types. |
 | kb-core `rtos` | The only code that touches a scheduler, and only in the selected backend's boundary files (`backends/freertos/`, `backends/threadx/`, `backends/none/`; the host backend in `components/ports/host/`). |
 | Handlers, runtime, HALs, products | `kb::rtos` only. |
-| A port's boundary files, a HAL's `boards/<board>/`, a product's `platform/` | MAY use the SDK and the RTOS directly for start-up and family-specific work. |
+| A port's boundary files, a HAL's `firmware/boards/<board>/`, a product's `firmware/images/` | MAY use the SDK and the RTOS directly for start-up and family-specific work. |
 
 Raw `xTaskCreate`, `xSemaphoreTake`, `vTaskDelay`, `tx_thread_sleep`, `std::mutex` or `std::thread` anywhere else
 is a defect.

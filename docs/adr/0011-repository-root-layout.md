@@ -1,6 +1,6 @@
 # ADR-0011: Repository root layout
 
-- Status: Accepted
+- Status: Accepted; the HAL and product root lists amended by [ADR-0026](0026-firmware-source-folder.md)
 - Date: 2026-11-03
 
 ## Context

@@ -10,8 +10,8 @@ them.
  layer                  where                                 namespace
  ─────────────────────  ────────────────────────────────────  ────────────────
  Product application    product repository                    <name>::app
- Product HAL            hal-<name>; boards/<board>/ creates   <name>, API in
-                        the ports and handlers                <name>::hal
+ Product HAL            hal-<name>; firmware/boards/<board>/  <name>, API in
+                        creates the ports and handlers        <name>::hal
  Shared domain library  lib-<domain> (optional)               kb::<domain>
  kb-core runtime        components/lib/runtime                kb::runtime
  kb-core handlers       components/lib/handlers               kb::handlers
@@ -21,7 +21,7 @@ them.
  Chip drivers           driver-<chip>, in components/drivers/ <chip>
 
  MCU ports (components/ports/<mcu>/, later port-<family>) implement the interfaces
- contracts over one SDK; the HAL's boards/<board>/ instantiates them.
+ contracts over one SDK; the HAL's firmware/boards/<board>/ instantiates them.
 ```
 
 Dependencies point down only. A layer MUST NOT include, link or call anything above it, and the repository graph
@@ -57,7 +57,7 @@ Code is specific to a chip, to an MCU, or to a product. Each kind has one place
 | Kind | Example | Where it lives | Rule |
 | --- | --- | --- | --- |
 | Chip-specific | The register map and start-up of a fictional ZP100 pressure sensor | Its driver and its handler binding | Fine there. Nothing else knows the chip's registers. |
-| MCU-specific | ESP-IDF I2C master calls, the STM32 HAL, the ESP32 RMT | The MCU port's boundary files; a HAL's `boards/<board>/`; a product's `platform/` | The build selects the port; no file outside those tests a platform macro. |
+| MCU-specific | ESP-IDF I2C master calls, the STM32 HAL, the ESP32 RMT | The MCU port's boundary files; a HAL's `firmware/boards/<board>/`; a product's `firmware/images/` | The build selects the port; no file outside those tests a platform macro. |
 | Product-specific | A board's pins, a product's fault codes, its limits, which channels it uses | The HAL, its board tree, or the product | Never in kb-core, a driver or a `lib-<domain>`. A product need becomes a generic extension point there. |
 
 ### MCU-specific code
@@ -97,10 +97,10 @@ extension point first.
 | kb-core `runtime` | `kb/handlers/` and the parts below | any SDK or RTOS header; any port; HAL headers |
 | MCU port | kb-core's installed `kb/<part>/` headers; its SDK in its boundary files | kb-core sources or private headers |
 | `lib-<domain>` | kb-core headers | any HAL or product header; any SDK header |
-| HAL outside `boards/` | kb-core parts, `lib-<domain>`, the generated `kb_dt_<domain>.hpp` | SDK and RTOS headers; port headers |
-| HAL `boards/<board>/` | everything above plus its ports and SDK | another board's files; product headers |
-| Product outside `platform/` | the HAL's `api/` headers, `kb/utils/`, `kb/rtos/` | `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`; drivers; ports; SDK or raw RTOS |
-| Product `platform/` | the SDK, for start-up, partitions, OTA and the console | handlers, drivers, managers |
+| HAL outside `firmware/boards/` | kb-core parts, `lib-<domain>`, the generated `kb_dt_<domain>.hpp` | SDK and RTOS headers; port headers |
+| HAL `firmware/boards/<board>/` | everything above plus its ports and SDK | another board's files; product headers |
+| Product outside `firmware/images/` | the HAL's `firmware/api/` headers, `kb/utils/`, `kb/rtos/` | `kb/interfaces/`, `kb/handlers/`, `kb/runtime/`; drivers; ports; SDK or raw RTOS |
+| Product `firmware/images/` | the SDK, for start-up, partitions, OTA and the console | handlers, drivers, managers |
 
 Tests and `examples/` may include whatever they exercise; the rules apply to library code.
 
@@ -156,5 +156,5 @@ start-up or error mapping no longer applies. Fix it by adding the missing call t
 layer is never skipped for speed: the owner path is already as fast as a direct call. Typical cases:
 
 - A manager calling a driver directly, or a handler of a bus it does not own.
-- An application including a handler, a port or a generated board header instead of the HAL's `api/`.
+- An application including a handler, a port or a generated board header instead of the HAL's `firmware/api/`.
 - A second thread calling a manager's mutator instead of posting to its owner.
