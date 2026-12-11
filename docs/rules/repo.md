@@ -227,9 +227,10 @@ A product (application) repository's root holds `firmware/` (every line compiled
 `CMakeLists.txt`, `app/`, `images/<image>/` with the entry per image, `variants/<variant>/` with `kb-image.yml`, the
 memory map and any `generated/` output, and the HAL as a submodule named after its repository, `<hal-repo>/`, never
 edited there; kb-core comes nested inside the HAL and is not pinned by the product), then `tests/`, `tools/`, `docs/`,
-`cmake/` and `_config/`, plus `CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. There is no
-`deps/`, `main/`, `platform/` or `hal/` folder. `version_lock.txt`, where the product keeps one (KB-CI-014), stays at
-the root.
+`cmake/` and `_config/`, plus `release/` (release notes, the signed-release manifest template and the checksums of
+published artefacts; never a build output or a key), plus `CMakeLists.txt`, `CMakePresets.json` and the files
+KB-REPO-001 requires. There is no `deps/`, `main/`, `platform/` or `hal/` folder. `version_lock.txt`, where the product
+keeps one (KB-CI-014), stays at the root.
 
 *Verified by:*
 
