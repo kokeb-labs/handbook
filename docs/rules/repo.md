@@ -197,12 +197,13 @@ A product HAL's root holds `firmware/` (every line compiled into an image or int
 `CMakeLists.txt`, `api/` with everything an application may include, `api/<name>/hal/` the mission API target and
 `api/<name>/hal_service/` the bench target; `lib/`, private: `managers/` and `compose/`; `boards/` with
 `boards/<board>/` (binding, image entries, board tree, `deviations.yml`, `kb-image.yml`), `boards/host/`,
-`boards/bindings/` and `boards/common/`), then `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`,
-`ship_refusal/`), `docs/`, `cmake/`, `_config/` and `tools/` when it has any, plus `CMakeLists.txt`, `CMakePresets.json`
-and the files KB-REPO-001 requires. Nothing else at the root is compiled into an image. The CMake target `<name>::hal`
-is the umbrella an application links; each target exports one include root, and `firmware/lib/` is exported to no
-consumer. kb-core, its ports and any `lib-<domain>` are pinned to release or rc tags in `cmake/kb_core_pin.cmake`; there
-is no `version_lock.txt`.
+`boards/bindings/` and `boards/common/`; and `kb-core/`, the kb-core submodule), then `examples/`, `tests/`
+(`host/<area>/`, `target/`, `bench/`, `ship_refusal/`), `docs/`, `cmake/`, `_config/` and `tools/` when it has any, plus
+`CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. Nothing else at the root is compiled into an
+image. The CMake target `<name>::hal` is the umbrella an application links; each target exports one include root, and
+`firmware/lib/` is exported to no consumer. kb-core is the submodule `firmware/kb-core`, pinned to a release or rc tag;
+there is one kb-core per image, chosen by the HAL. Its ports and any `lib-<domain>` are pinned the same way, and
+`cmake/kb_core_pin.cmake` records the tags; there is no `version_lock.txt`.
 
 *Verified by:*
 
@@ -224,10 +225,11 @@ is no `version_lock.txt`.
 
 A product (application) repository's root holds `firmware/` (every line compiled into an image or into its host build:
 `CMakeLists.txt`, `app/`, `images/<image>/` with the entry per image, `variants/<variant>/` with `kb-image.yml`, the
-memory map and any `generated/` output, and each pinned repository as a submodule named after its repository,
-`<hal-repo>/` and `kb-core/`, never edited there), then `tests/`, `tools/`, `docs/`, `cmake/` and `_config/`, plus
-`CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. There is no `deps/`, `main/`, `platform/` or
-`hal/` folder. `version_lock.txt`, where the product keeps one (KB-CI-014), stays at the root.
+memory map and any `generated/` output, and the HAL as a submodule named after its repository, `<hal-repo>/`, never
+edited there; kb-core comes nested inside the HAL and is not pinned by the product), then `tests/`, `tools/`, `docs/`,
+`cmake/` and `_config/`, plus `CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. There is no
+`deps/`, `main/`, `platform/` or `hal/` folder. `version_lock.txt`, where the product keeps one (KB-CI-014), stays at
+the root.
 
 *Verified by:*
 

@@ -10,12 +10,11 @@ the stack.
 ```text
 <product>/
 ├── firmware/             every line compiled into an image or into the host build
-│   ├── CMakeLists.txt    adds kb-core, then <hal-repo>/firmware, then the application targets and the images
+│   ├── CMakeLists.txt    adds <hal-repo>/firmware (kb-core inside), then the application targets and the images
 │   ├── app/              the application: modes, laws, protocols, faults                  namespace <name>::app
 │   ├── images/<image>/   the entry per image (start-up, partitions, OTA, console): the only SDK use here
 │   ├── variants/<variant>/   kb-image.yml, memory map, sdkconfig.defaults, partitions.csv; generated/ beside its input
-│   ├── <hal-repo>/       the HAL, a submodule pinned to a release or rc tag, never edited here
-│   └── kb-core/          the kb-core submodule, pinned the same way (same pin as the HAL's)
+│   └── <hal-repo>/       the HAL, a submodule pinned to a release or rc tag, never edited here
 ├── tests/   tools/   docs/   cmake/   _config/
 └── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 ```
@@ -23,7 +22,10 @@ the stack.
 - **One question, one answer.** Is it compiled into the product? Then it is in `firmware/`. Anything else at the root
   is a test, a tool, a document, a build helper or tool configuration. A generator's output sits in a folder called
   `generated/`, byte-exact and never hand-edited.
-- A pinned repository keeps its repository name under `firmware/`; there is no `deps/` folder. The application
+- A pinned repository keeps its repository name under `firmware/`; there is no `deps/` folder.
+- **One kb-core per image, chosen by the HAL.** The product does not pin kb-core: it is a submodule inside the HAL
+  (`firmware/<hal-repo>/firmware/kb-core`) and comes with the HAL pin. The application uses it through the HAL's
+  exported targets. A kb-core bump is a HAL pull request; the product then bumps its HAL pin. The application
   consumes the HAL in one place, `firmware/CMakeLists.txt`, with `add_subdirectory(<hal-repo>/firmware)`: it gets the
   HAL's one source folder, not the HAL's tests or documents. Nothing includes into `firmware/<hal-repo>/firmware/lib/`.
 - The include root for application code is `firmware/`, so `"app/..."` resolves and `tools/` or `docs/` cannot be

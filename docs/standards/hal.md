@@ -127,6 +127,7 @@ hal-<name>/
 │   ├── lib/              private
 │   │   ├── managers/     one per product function; owner context named in each header
 │   │   └── compose/      part and context tables, one composition per domain, shared region, requires.yaml
+│   ├── kb-core/          the kb-core submodule: the one kb-core of every image built from this HAL
 │   └── boards/
 │       ├── <board>/      binding, entry per image, board tree, kb-image.yml, deviations.yml
 │       ├── host/         the PC board: chip models with fault injection                        <name>_hal_host
@@ -149,9 +150,13 @@ hal-<name>/
   one it is `firmware/boards/<board>/generated/`.
 - The root `CMakeLists.txt` holds the options, the kb-core pin and the tests, and calls `add_subdirectory(firmware)`.
   `firmware/CMakeLists.txt` is the same file whether the HAL's own root, a HAL test or an application calls it; it
-  expects the kb-core targets to exist and reads nothing outside `firmware/` except `cmake/`.
+  adds `kb-core` first and reads nothing outside `firmware/` except `cmake/`.
 - The service target is refused twice in a ship build: a header `#error` (the ship define is on the API target, so it
   reaches every consumer) and a configure-time link check.
+- **One kb-core per image, chosen by the HAL.** kb-core is a submodule at `firmware/kb-core`, pinned to a release
+  or rc tag, and an application uses it only through the HAL's exported targets (`<name>::hal` and the `kb::`
+  targets the HAL re-exports), never by pinning its own copy. A kb-core bump is a HAL pull request; the application
+  then bumps its HAL pin in its own pull request. Libraries (kb-boot, drivers) keep their own kb-core pin.
 - A HAL has no `version_lock.txt`: `cmake/kb_core_pin.cmake` and each board's `kb-image.yml` carry the pins.
   Decisions: [ADR-0025](../adr/0025-hal-repository-root.md), [ADR-0026](../adr/0026-firmware-source-folder.md).
 
@@ -183,7 +188,7 @@ hal-<name>/
 | A part or manager | one manager, its part rows, its four `PartTargets` cases, its owner context's `Step()`, its tests | A registry that every manager edits |
 | A HAL | a new `hal-<name>` from the template | Edit kb-core or another HAL for it |
 | Shared domain code | a `lib-<domain>` when a second HAL needs it, then a pin in both HALs | Make one HAL depend on another |
-| Runtime mechanism | a kb-core ADR and a kb-core release, then a pin bump | Write it in the HAL first and copy it |
+| Runtime mechanism | a kb-core ADR and a kb-core release, then the HAL's `firmware/kb-core` bump | Write it in the HAL first and copy it |
 
 ## Checks
 

@@ -32,14 +32,14 @@ The owner asked for one folder name, `firmware/`, in both kinds of repository.
    edited there. Anything a generator writes sits in a folder called `generated/`, byte-exact, never hand-edited.
 2. **HAL repository.** The root holds `firmware/`, `examples/`, `tests/`, `docs/`, `cmake/`, `_config/` and `tools/`
    when it has any, plus `CMakeLists.txt`, `CMakePresets.json` and the files KB-REPO-001 requires. `firmware/` holds
-   `CMakeLists.txt`, `api/`, `lib/` and `boards/`, each with the contents ADR-0025 gave it. `api/<name>/hal/`,
+   `CMakeLists.txt`, `api/`, `lib/`, `boards/` and `kb-core/` (a submodule), each with the contents ADR-0025 gave it. `api/<name>/hal/`,
    `api/<name>/hal_service/` and the include spellings applications use do not change.
 3. **Application (product) repository.** The root holds `firmware/`, `tests/`, `tools/`, `docs/`, `cmake/` and
    `_config/`, plus `CMakeLists.txt`, `CMakePresets.json` and the common files. `firmware/` holds `CMakeLists.txt`,
-   `app/`, `images/<image>/`, `variants/<variant>/`, and each pinned repository as a submodule named after its
-   repository: `firmware/<hal-repo>/` and `firmware/kb-core/` (later `kb-boot/` and a BSP repository by the same
-   rule). There is no `deps/` folder, and none of `main/`, `platform/` or `hal/`. An image's entry (what `platform/`
-   held) is `firmware/images/<image>/`; `sdkconfig.defaults` and `partitions.csv` go to `firmware/variants/<variant>/`.
+   `app/`, `images/<image>/`, `variants/<variant>/`, and the HAL as a submodule named after its repository,
+   `firmware/<hal-repo>/` (later a BSP repository by the same rule). The product does not pin kb-core. There is no
+   `deps/` folder, and none of `main/`, `platform/` or `hal/`. An image's entry (what `platform/` held) is
+   `firmware/images/<image>/`; `sdkconfig.defaults` and `partitions.csv` go to `firmware/variants/<variant>/`.
    `version_lock.txt`, where a product keeps one, stays at the root (KB-CI-014 is unchanged).
 4. **CMake.** `firmware/CMakeLists.txt` holds the targets and lists sources by name. It expects the kb-core targets to
    exist and reads nothing outside `firmware/` except `cmake/`, so it is the same file whether the HAL's own root, a
@@ -59,8 +59,11 @@ The owner asked for one folder name, `firmware/`, in both kinds of repository.
 7. **Generated code.** Vendor-generated output (CubeMX) stays byte-exact under the BSP repository's
    `variants/<variant>/generated/`; in a HAL or an application a committed generated folder is
    `firmware/boards/<board>/generated/` or `firmware/variants/<variant>/generated/`, beside its input.
-8. **Libraries are not affected.** kb-core, kb-boot, drivers and templates keep their layouts (ADR-0011, KB-REPO-009).
-   Whether a HAL also holds kb-core as `firmware/kb-core/` is not decided here; it will have its own record.
+8. **One kb-core per image, chosen by the HAL** (owner decision, 2026-12-11). kb-core is a submodule at
+   `firmware/kb-core` in the HAL, pinned to a release or rc tag, replacing the sibling checkout. An application uses
+   it only through the HAL's exported targets and never pins its own. A bump is a HAL pull request (kb-core pin, tests
+   green); the application then bumps its HAL pin in its own pull request, and its pin check follows the HAL.
+   Libraries (kb-boot, drivers) keep their own kb-core pin and layouts (ADR-0011, KB-REPO-009).
 9. **Enforcement is unchanged.** KB-REPO-010 and KB-REPO-011 stay `proposed`, warn until 2027-03-01 and then fail CI;
    their text, `standards/hal.md#repository` and `standards/product.md#layout` change, their ids do not. The
    `repo-layout` check implements drivers and templates only; the HAL and product lists are written into it with the
@@ -75,7 +78,7 @@ The owner asked for one folder name, `firmware/`, in both kinds of repository.
 | Product `app/` (or `main/`) | `firmware/app/` |
 | Product `images/`, `variants/` | `firmware/images/`, `firmware/variants/` |
 | Product `platform/` | `firmware/images/<image>/` |
-| Product `deps/<repo>` and `hal/` | `firmware/<repo>` (for example `firmware/hal-nefas`, `firmware/kb-core`) |
+| Product `deps/<repo>` and `hal/` | `firmware/<hal-repo>` (for example `firmware/hal-nefas`); kb-core moves into the HAL as `firmware/kb-core` |
 | Product `sdkconfig.defaults`, `partitions.csv` | `firmware/variants/<variant>/` |
 | `<name>_hal_api` alias spelling | `<name>::hal_api` (the target names stay); new umbrella `<name>::hal` |
 

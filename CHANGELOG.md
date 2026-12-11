@@ -27,12 +27,13 @@ loosened rule is a major release.
 
 ### Changed
 
-- One `firmware/` source folder in every HAL and application repository (ADR-0026, amends KB-REPO-010 and
-  KB-REPO-011, still proposed, warn until 2027-03-01, and the root lists of ADR-0011 and ADR-0025). A HAL's `api/`,
-  `lib/` and `boards/` move under `firmware/`; an application's `app/`, `images/`, `variants/` and pinned repositories
-  (no `deps/`) do too, and `platform/` becomes `firmware/images/`. One include root per CMake target, umbrella
-  `<name>::hal`, and `firmware/lib/` never exported to a consumer. Rules that named `boards/<board>/` and
-  `platform/` name the new paths; no rule id changes.
+- One `firmware/` source folder in every HAL and application repository (ADR-0026, amends KB-REPO-010 and KB-REPO-011,
+  still proposed, warn until 2027-03-01, and the root lists of ADR-0011 and ADR-0025). A HAL's `api/`, `lib/` and
+  `boards/` move under `firmware/`; an application's `app/`, `images/`, `variants/` and its HAL submodule (no `deps/`)
+  do too, and `platform/` becomes `firmware/images/`. One include root per CMake target, umbrella `<name>::hal`, and
+  `firmware/lib/` never exported to a consumer. kb-core is a submodule inside the HAL (`firmware/kb-core`), one per
+  image, chosen by the HAL; applications do not pin it. Rules that named `boards/<board>/` and `platform/` name the new
+  paths; no rule id changes.
 - A HAL's root has eight folders (ADR-0025, amends KB-REPO-010; still proposed, warns until 2027-03-01): `api/` (now
   also `api/<name>/hal_service/`), `lib/` (`managers/`, `compose/`), `boards/` (also `host/`, `bindings/`, `common/`,
   one `kb-image.yml` per board), `examples/`, `tests/` (`host/<area>/`, `target/`, `bench/`, `ship_refusal/`),
