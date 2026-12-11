@@ -1247,10 +1247,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#platform" class="md-nav__link">
+  <a href="#firmwareimages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        platform/
+        firmware/images/
       
     </span>
   </a>
@@ -1480,6 +1480,8 @@
       
         
       
+        
+      
     
     
     
@@ -1652,10 +1654,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#platform" class="md-nav__link">
+  <a href="#firmwareimages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        platform/
+        firmware/images/
       
     </span>
   </a>
@@ -1754,22 +1756,41 @@ repository holds the application and pins its HAL. This page is the contract a p
 the stack.</p>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&lt;product&gt;/
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── main/ or app/        the application: modes, laws, protocols, faults             namespace &lt;name&gt;::app
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── platform/            the only folder that may use the SDK directly
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── hal/                 the HAL, a submodule pinned to a release or rc tag
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── version_lock.txt     the pin manifest (release.md)
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── sdkconfig.defaults   CONFIG_FREERTOS_HZ=1000 and the product's settings
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>├── partitions.csv
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── docs/, CHANGELOG.md, LICENSE, README.md
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>└── _config/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── firmware/             every line compiled into an image or into the host build
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ├── CMakeLists.txt    adds &lt;hal-repo&gt;/firmware (kb-core inside), then the application targets and the images
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   ├── app/              the application: modes, laws, protocols, faults                  namespace &lt;name&gt;::app
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   ├── images/&lt;image&gt;/   the entry per image (start-up, partitions, OTA, console): the only SDK use here
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   ├── variants/&lt;variant&gt;/   kb-image.yml, memory map, sdkconfig.defaults, partitions.csv; generated/ beside its input
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   └── &lt;hal-repo&gt;/       the HAL, a submodule pinned to a release or rc tag, never edited here
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── tests/   tools/   docs/   cmake/   _config/
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 </span></code></pre></div>
+<ul>
+<li><strong>One question, one answer.</strong> Is it compiled into the product? Then it is in <code>firmware/</code>. Anything else at the root
+  is a test, a tool, a document, a build helper or tool configuration. A generator's output sits in a folder called
+  <code>generated/</code>, byte-exact and never hand-edited.</li>
+<li>A pinned repository keeps its repository name under <code>firmware/</code>; there is no <code>deps/</code> folder.</li>
+<li><strong>One kb-core per image, chosen by the HAL.</strong> The product does not pin kb-core: it is a submodule inside the HAL
+  (<code>firmware/&lt;hal-repo&gt;/firmware/kb-core</code>) and comes with the HAL pin. The application uses it through the HAL's
+  exported targets. A kb-core bump is a HAL pull request; the product then bumps its HAL pin. The application
+  consumes the HAL in one place, <code>firmware/CMakeLists.txt</code>, with <code>add_subdirectory(&lt;hal-repo&gt;/firmware)</code>: it gets the
+  HAL's one source folder, not the HAL's tests or documents. Nothing includes into <code>firmware/&lt;hal-repo&gt;/firmware/lib/</code>.</li>
+<li>The include root for application code is <code>firmware/</code>, so <code>"app/..."</code> resolves and <code>tools/</code> or <code>docs/</code> cannot be
+  reached by a quoted include.</li>
+<li>Where a file goes: the board's devicetree is in the HAL's <code>firmware/boards/&lt;board&gt;/</code>; the MCU-level tree and
+  CubeMX output are in the BSP repository's <code>variants/&lt;variant&gt;/</code>; which images, which domains and the memory map of
+  this product are in <code>firmware/variants/&lt;variant&gt;/</code>.</li>
+<li><code>version_lock.txt</code>, where the product keeps one (<a href="../release/">release.md</a>), stays at the root.</li>
+<li>Decision: <a href="../../adr/0026-firmware-source-folder/">ADR-0026</a>.</li>
+</ul>
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <h3 id="what-the-application-uses">What the application uses<a class="headerlink" href="#what-the-application-uses" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The application MUST use only the HAL's mission API target (<code>&lt;name&gt;_hal_api</code>), <code>kb::utils</code> and <code>kb::rtos</code>.
+<li>The application MUST use only the HAL's mission API (<code>&lt;name&gt;::hal_api</code>, or the umbrella <code>&lt;name&gt;::hal</code>), <code>kb::utils</code>
+  and <code>kb::rtos</code>.
   Reason: the HAL is the only way to hardware, so ownership and the safe stop cannot be bypassed.</li>
 <li>It MUST NOT include <code>kb/interfaces/</code>, <code>kb/handlers/</code>, <code>kb/runtime/</code>, drivers, ports or raw RTOS headers outside
-  <code>platform/</code> (<a href="../layers/#includes">layers.md</a>). The HAL's include checker runs over the product too.</li>
+  <code>firmware/images/</code> (<a href="../layers/#includes">layers.md</a>). The HAL's include checker runs over the product too.</li>
 <li>A ship build MUST NOT link the HAL's service target; the HAL refuses it at compile and configure time.</li>
 <li>A board function the HAL's API does not offer yet (for example CAN) is added to the HAL first, then used.</li>
 <li>Control loops call the HAL's API templated on its concepts when they run in the owner context of the actuators
@@ -1778,7 +1799,7 @@ the stack.</p>
   raised as an issue for a generic extension point, not patched into core
   (<a href="../layers/#product-specific-code">layers.md</a>).</li>
 </ul>
-<h3 id="platform"><code>platform/</code><a class="headerlink" href="#platform" title="Permanent link">&para;</a></h3>
+<h3 id="firmwareimages"><code>firmware/images/</code><a class="headerlink" href="#firmwareimages" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Holds <code>app_main()</code>, partition and OTA handling, the console, and other start-up code that needs ESP-IDF.</li>
 <li><code>app_main()</code> (or the image's entry) calls the HAL's entry for the image, then starts the application threads.
@@ -1804,7 +1825,7 @@ the stack.</p>
 </ul>
 <h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>sdkconfig.defaults</code> only; no committed full <code>sdkconfig</code>.</li>
+<li><code>sdkconfig.defaults</code> (in <code>firmware/variants/&lt;variant&gt;/</code>) only; no committed full <code>sdkconfig</code>.</li>
 <li>Product settings that change per unit (calibration, node ID) live in storage the HAL's API offers, with a
   documented layout and version. A change that moves or reformats NVS is listed under <code>### Breaking</code> in the
   changelog with the erase or migration step.</li>

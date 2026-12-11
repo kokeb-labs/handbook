@@ -1635,6 +1635,8 @@
       
         
       
+        
+      
     
     
     
@@ -2387,19 +2389,24 @@ in AGENTS.md; a pull request adding a root entry without such a reason is refuse
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
 <p><strong>MUST</strong> · hal · since 1.0 · enforced from 2027-03-01</p>
-<p>A product HAL's root holds <code>api/</code> (everything an application may include: <code>api/&lt;name&gt;/hal/</code>, the mission API target, and
-<code>api/&lt;name&gt;/hal_service/</code>, the bench target), <code>lib/</code> (private: <code>managers/</code> and <code>compose/</code>), <code>boards/</code> (<code>boards/&lt;board&gt;/</code>
-with binding, image entries, board tree, <code>deviations.yml</code> and <code>kb-image.yml</code>; <code>boards/host/</code>, <code>boards/bindings/</code>,
-<code>boards/common/</code>), <code>examples/</code>, <code>tests/</code> (<code>host/&lt;area&gt;/</code>, <code>target/</code>, <code>bench/</code>, <code>ship_refusal/</code>), <code>docs/</code>, <code>cmake/</code> and
-<code>_config/</code>, plus <code>CMakeLists.txt</code>, <code>CMakePresets.json</code> and the files KB-REPO-001 requires. kb-core, its ports and any
-<code>lib-&lt;domain&gt;</code> are pinned to release or rc tags in <code>cmake/kb_core_pin.cmake</code>; there is no <code>version_lock.txt</code>.</p>
+<p>A product HAL's root holds <code>firmware/</code> (every line compiled into an image or into the PC model of the board:
+<code>CMakeLists.txt</code>, <code>api/</code> with everything an application may include, <code>api/&lt;name&gt;/hal/</code> the mission API target and
+<code>api/&lt;name&gt;/hal_service/</code> the bench target; <code>lib/</code>, private: <code>managers/</code> and <code>compose/</code>; <code>boards/</code> with
+<code>boards/&lt;board&gt;/</code> (binding, image entries, board tree, <code>deviations.yml</code>, <code>kb-image.yml</code>), <code>boards/host/</code>,
+<code>boards/bindings/</code> and <code>boards/common/</code>; and <code>kb-core/</code>, the kb-core submodule), then <code>examples/</code>, <code>tests/</code>
+(<code>host/&lt;area&gt;/</code>, <code>target/</code>, <code>bench/</code>, <code>ship_refusal/</code>), <code>docs/</code>, <code>cmake/</code>, <code>_config/</code> and <code>tools/</code> when it has any, plus
+<code>CMakeLists.txt</code>, <code>CMakePresets.json</code> and the files KB-REPO-001 requires. Nothing else at the root is compiled into an
+image. The CMake target <code>&lt;name&gt;::hal</code> is the umbrella an application links; each target exports one include root, and
+<code>firmware/lib/</code> is exported to no consumer. kb-core is the submodule <code>firmware/kb-core</code>, pinned to a release or rc tag;
+there is one kb-core per image, chosen by the HAL. Its ports and any <code>lib-&lt;domain&gt;</code> are pinned the same way, and
+<code>cmake/kb_core_pin.cmake</code> records the tags; there is no <code>version_lock.txt</code>.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)</li>
 </ul>
 <p><em>See also:</em> <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>; <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>;
-<a href="../../adr/0025-hal-repository-root/">ADR-0025</a></p>
+<a href="../../adr/0025-hal-repository-root/">ADR-0025</a>; <a href="../../adr/0026-firmware-source-folder/">ADR-0026</a></p>
 <p><em>Explained in:</em> <a href="../../standards/hal/#repository">standards/hal.md</a></p>
 <h2 id="kb-repo-011">KB-REPO-011: A product has the product layout<a class="headerlink" href="#kb-repo-011" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
@@ -2407,14 +2414,19 @@ with binding, image entries, board tree, <code>deviations.yml</code> and <code>k
 <p>Warns until 2027-03-01, then fails CI. Examples and test benches of the firmware kind are exempt.</p>
 </div>
 <p><strong>MUST</strong> · firmware · since 1.0 · enforced from 2027-03-01</p>
-<p>A product holds <code>main/</code> (or <code>app/</code>), <code>platform/</code>, <code>hal/</code>, <code>version_lock.txt</code>, <code>sdkconfig.defaults</code>, <code>partitions.csv</code>,
-<code>docs/</code> and <code>_config/</code>.</p>
+<p>A product (application) repository's root holds <code>firmware/</code> (every line compiled into an image or into its host build:
+<code>CMakeLists.txt</code>, <code>app/</code>, <code>images/&lt;image&gt;/</code> with the entry per image, <code>variants/&lt;variant&gt;/</code> with <code>kb-image.yml</code>, the
+memory map and any <code>generated/</code> output, and the HAL as a submodule named after its repository, <code>&lt;hal-repo&gt;/</code>, never
+edited there; kb-core comes nested inside the HAL and is not pinned by the product), then <code>tests/</code>, <code>tools/</code>, <code>docs/</code>,
+<code>cmake/</code> and <code>_config/</code>, plus <code>CMakeLists.txt</code>, <code>CMakePresets.json</code> and the files KB-REPO-001 requires. There is no
+<code>deps/</code>, <code>main/</code>, <code>platform/</code> or <code>hal/</code> folder. <code>version_lock.txt</code>, where the product keeps one (KB-CI-014), stays at
+the root.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
   templates today)</li>
 </ul>
-<p><em>See also:</em> <a href="../../adr/0011-repository-root-layout/">ADR-0011</a></p>
+<p><em>See also:</em> <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>; <a href="../../adr/0026-firmware-source-folder/">ADR-0026</a></p>
 <p><em>Explained in:</em> <a href="../../standards/product/">standards/product.md</a></p>
 <h2 id="kb-repo-012">KB-REPO-012: HALs live in kokeb-labs; products in their product's organisation<a class="headerlink" href="#kb-repo-012" title="Permanent link">&para;</a></h2>
 <p><strong>GUIDE</strong> · hal, firmware · since 1.0</p>
@@ -2609,7 +2621,7 @@ successor, and is then archived.</p>
 <h2 id="kb-repo-027">KB-REPO-027: CubeMX code is committed with the .ioc it came from<a class="headerlink" href="#kb-repo-027" title="Permanent link">&para;</a></h2>
 <p><strong>SHOULD</strong> · hal, firmware · since 1.0</p>
 <p>Generated STM32CubeMX code is committed together with its <code>.ioc</code> project, so a reviewer can regenerate it and diff. In a
-HAL both sit under <code>boards/&lt;board&gt;/</code>; in a port, in its boundary files; never at the root.</p>
+HAL both sit under <code>firmware/boards/&lt;board&gt;/</code>; in a port, in its boundary files; never at the root.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li>review: The .ioc in the pull request regenerates exactly the generated code it carries.</li>

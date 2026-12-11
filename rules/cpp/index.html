@@ -2801,6 +2801,8 @@
       
         
       
+        
+      
     
     
     
@@ -5401,9 +5403,10 @@ binding.</p>
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
 <p><strong>MUST</strong> · hal, firmware · since 1.0 · enforced from 2027-03-01</p>
-<p>Outside <code>boards/&lt;board&gt;/</code>, HAL code never includes an SDK, RTOS, port or driver header, and managers reach chips only
-through a handler's typed operations. Outside <code>platform/</code>, product code includes only the HAL's <code>api/</code> headers,
-<code>kb/utils/</code> and <code>kb/rtos/</code>: never <code>kb/interfaces/</code>, <code>kb/handlers/</code>, <code>kb/runtime/</code>, drivers, ports or raw RTOS headers.</p>
+<p>Outside <code>firmware/boards/&lt;board&gt;/</code>, HAL code never includes an SDK, RTOS, port or driver header, and managers reach
+chips only through a handler's typed operations. Outside <code>firmware/images/</code>, product code includes only the HAL's
+<code>firmware/api/</code> headers, <code>kb/utils/</code> and <code>kb/rtos/</code>: never <code>kb/interfaces/</code>, <code>kb/handlers/</code>, <code>kb/runtime/</code>, drivers,
+ports or raw RTOS headers.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>include-allowlist/hal-boundary</code> (planned): a script over the include graph that fails on a header outside the allowed
@@ -5418,9 +5421,9 @@ through a handler's typed operations. Outside <code>platform/</code>, product co
 </div>
 <p><strong>MUST</strong> · driver, library, template · since 1.0 · enforced from 2027-03-01</p>
 <p>Drivers, kb-core (outside the RTOS backends' boundary files), shared domain libraries and HAL code outside
-<code>boards/&lt;board&gt;/</code> never test <code>ESP_PLATFORM</code>, <code>STM32*</code>, <code>__ZEPHYR__</code> or a board or product macro; kb-core produces no
-platform macro. Variant differences inside one MCU family use the vendor's capability macros (<code>SOC_*_SUPPORTED</code>,
-<code>HAL_*_MODULE_ENABLED</code>) only inside that family's port.</p>
+<code>firmware/boards/&lt;board&gt;/</code> never test <code>ESP_PLATFORM</code>, <code>STM32*</code>, <code>__ZEPHYR__</code> or a board or product macro; kb-core
+produces no platform macro. Variant differences inside one MCU family use the vendor's capability macros
+(<code>SOC_*_SUPPORTED</code>, <code>HAL_*_MODULE_ENABLED</code>) only inside that family's port.</p>
 <p><em>Why:</em> Each <code>#ifdef</code> on a platform is a build nobody tests on the other platforms. Chip, MCU and product code each have
 one place.</p>
 <p><em>Verified by:</em></p>
@@ -6237,10 +6240,10 @@ contract, migrate callers, then delete the old one.</p>
 <p>Warns until 2027-03-01, then fails CI.</p>
 </div>
 <p><strong>MUST</strong> · library, hal, firmware · since 1.0 · enforced from 2027-03-01</p>
-<p>Outside the RTOS backends' boundary files, a port's boundary files, a HAL's <code>boards/&lt;board&gt;/</code> and a product's
-<code>platform/</code>, code never calls <code>xTaskCreate</code>, <code>xSemaphoreTake</code>, <code>vTaskDelay</code>, <code>tx_thread_sleep</code> or another raw RTOS
-function, and never uses <code>std::thread</code> or <code>std::mutex</code>. Mutexes are <code>kb::rtos::Mutex</code> with <code>LockGuard</code>; no other mutex
-wrapper is written.</p>
+<p>Outside the RTOS backends' boundary files, a port's boundary files, a HAL's <code>firmware/boards/&lt;board&gt;/</code> and a product's
+<code>firmware/images/</code>, code never calls <code>xTaskCreate</code>, <code>xSemaphoreTake</code>, <code>vTaskDelay</code>, <code>tx_thread_sleep</code> or another raw
+RTOS function, and never uses <code>std::thread</code> or <code>std::mutex</code>. Mutexes are <code>kb::rtos::Mutex</code> with <code>LockGuard</code>; no other
+mutex wrapper is written.</p>
 <p><em>Why:</em> The same code then runs on the FreeRTOS, ThreadX and no-RTOS backends.</p>
 <p><em>Verified by:</em></p>
 <ul>
@@ -6362,12 +6365,12 @@ or a request ring, or published through a snapshot cell or seqlock. A plain coun
 <p><em>Explained in:</em> <a href="../../standards/threading-and-timing/#owner-contexts">standards/threading-and-timing.md</a></p>
 <h2 id="kb-cpp-086">KB-CPP-086: Memory-mapped registers are accessed through volatile, only in the MCU port<a class="headerlink" href="#kb-cpp-086" title="Permanent link">&para;</a></h2>
 <p><strong>MUST</strong> · library, hal · since 1.0</p>
-<p>Only MCU port boundary files and a HAL's <code>boards/&lt;board&gt;/</code> touch memory-mapped registers, through <code>volatile</code>-qualified
-accesses wrapped in a function that names the register. Drivers, kb-core and code outside the board binding never touch
-MMIO.</p>
+<p>Only MCU port boundary files and a HAL's <code>firmware/boards/&lt;board&gt;/</code> touch memory-mapped registers, through
+<code>volatile</code>-qualified accesses wrapped in a function that names the register. Drivers, kb-core and code outside the board
+binding never touch MMIO.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li>review: MMIO access is volatile, inside a port or <code>boards/&lt;board&gt;/</code>, and names its register.</li>
+<li>review: MMIO access is volatile, inside a port or <code>firmware/boards/&lt;board&gt;/</code>, and names its register.</li>
 </ul>
 <p><em>See also:</em> SEI CERT C EXP32-C (never access a volatile object through a non-volatile reference)</p>
 <h2 id="kb-cpp-087">KB-CPP-087: Interrupt handlers keep their stack small<a class="headerlink" href="#kb-cpp-087" title="Permanent link">&para;</a></h2>
@@ -6462,8 +6465,9 @@ diagnostics headers into the sink without logging. During start-up the facade gi
 <h2 id="kb-cpp-094">KB-CPP-094: The platform bind uses fixed verbs and fixed slots<a class="headerlink" href="#kb-cpp-094" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Retired</p>
-<p>There is no platform bind with <code>Create*</code> verbs and slots: board facts come from the devicetree and <code>boards/&lt;board&gt;/</code>
-creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it. Replaced by KB-ARCH-026.</p>
+<p>There is no platform bind with <code>Create*</code> verbs and slots: board facts come from the devicetree and
+<code>firmware/boards/&lt;board&gt;/</code> creates the port objects and handlers (ADR-0022). KB-ARCH-026 replaces it. Replaced by
+KB-ARCH-026.</p>
 </div>
 <p><strong>MUST</strong> · hal · since 1.0</p>
 <p>Bind functions are named <code>Create*</code>, <code>Destroy*</code> or <code>Acquire*</code>; <code>Create*</code> returns <code>nullptr</code> or <code>false</code> on failure and is

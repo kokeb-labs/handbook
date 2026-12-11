@@ -1197,6 +1197,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Repository">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#targets-and-include-roots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Targets and include roots
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1535,6 +1552,8 @@
       
         
       
+        
+      
     
     
     
@@ -1797,6 +1816,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Repository">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#targets-and-include-roots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Targets and include roots
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1937,7 +1973,7 @@ used from kb-core, or moved there by a kb-core ADR.</p>
 </tbody>
 </table>
 <p>A call travels like this; results come back as <code>Done</code> from the owner, or as a ticket confirmed later:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> application              api/ only; same context: direct call; other context: cell, ring or safe line
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> application              firmware/api/ only; same context: direct call; other context: cell, ring or safe line
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   ▼
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> manager (HAL)            one owner context; adds meaning: roles, polarity, laws, authority
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   ▼ owner pass, no lock
@@ -2013,39 +2049,97 @@ used from kb-core, or moved there by a kb-core ADR.</p>
 <ul>
 <li>Board facts come from the devicetree (kb-core ADR-0034, ADR-0035); every safety fact carries <code>kb,evidence</code>.
   Stop-critical lines carry <code>kb,stop-critical</code> and <code>kb,safe-level</code>. A <code>KB-DT-SAF-*</code> finding is fixed or accepted
-  by a hardware deviation in <code>boards/&lt;board&gt;/deviations.yml</code>.</li>
+  by a hardware deviation in <code>firmware/boards/&lt;board&gt;/deviations.yml</code>.</li>
 <li>New board revisions SHOULD put stop-critical lines on MCU GPIOs with hardware pull-downs; a line behind a bus
   expander needs a recorded deviation.</li>
-<li>Only <code>boards/&lt;board&gt;/</code> creates port objects and handlers and may call <code>native()</code>.</li>
+<li>Only <code>firmware/boards/&lt;board&gt;/</code> creates port objects and handlers and may call <code>native()</code>.</li>
 </ul>
 <h2 id="repository">Repository<a class="headerlink" href="#repository" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hal-&lt;name&gt;/
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── api/                  public, header-only: all an application or bench tool may include
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│   └── &lt;name&gt;/
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│       ├── hal/          mission API: concepts, *Ref values, observations; kb vocabulary only  &lt;name&gt;_hal_api
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│       └── hal_service/  bring-up and bench access; refused in a ship build                    &lt;name&gt;_hal_service
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── lib/                  private
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│   ├── managers/         one per product function; owner context named in each header
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│   └── compose/          part and context tables, one composition per domain, shared region, requires.yaml
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>├── boards/
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│   ├── &lt;board&gt;/          binding, entry per image, board tree, kb-image.yml, deviations.yml
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>│   ├── host/             the PC board: chip models with fault injection                        &lt;name&gt;_hal_host
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>│   ├── bindings/         product-only devicetree bindings
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>│   └── common/           code every board of the HAL shares, when there is any
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>├── examples/             applications that link only &lt;name&gt;_hal_api
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>├── tests/
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│   ├── host/&lt;area&gt;/      one folder and CMakeLists per area
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│   ├── target/           on-target test images
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>│   ├── bench/            identity and stop-timing runs, dated evidence
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>│   └── ship_refusal/     configure test: a ship build refuses the service target
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>├── docs/   cmake/   _config/
-</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── firmware/             every line compiled into an image or into the PC model: add_subdirectory(firmware)
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│   ├── CMakeLists.txt    the targets; sources listed by name, no globbing
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│   ├── api/              public, header-only: all an application or bench tool may include
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│   │   └── &lt;name&gt;/
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│   │       ├── hal/          mission API: concepts, *Ref values, observations; kb vocabulary only  &lt;name&gt;_hal_api
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│   │       └── hal_service/  bring-up and bench access; refused in a ship build                    &lt;name&gt;_hal_service
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│   ├── lib/              private
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>│   │   ├── managers/     one per product function; owner context named in each header
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│   │   └── compose/      part and context tables, one composition per domain, shared region, requires.yaml
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>│   ├── kb-core/          the kb-core submodule: the one kb-core of every image built from this HAL
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>│   └── boards/
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>│       ├── &lt;board&gt;/      binding, entry per image, board tree, kb-image.yml, deviations.yml
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>│       ├── host/         the PC board: chip models with fault injection                        &lt;name&gt;_hal_host
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>│       ├── bindings/     product-only devicetree bindings
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│       └── common/       code every board of the HAL shares, when there is any
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>├── examples/             applications that link only &lt;name&gt;::hal_api
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>├── tests/
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>│   ├── host/&lt;area&gt;/      one folder and CMakeLists per area
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>│   ├── target/           on-target test images
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>│   ├── bench/            identity and stop-timing runs, dated evidence
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>│   └── ship_refusal/     configure test: a ship build refuses the service target
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>├── docs/   cmake/   _config/   tools/ (when it has any)
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 </span></code></pre></div>
 <ul>
+<li><strong>One question, one answer.</strong> Is it compiled into the product, or into the PC model of the board? Then it is in
+  <code>firmware/</code>. Anything else at the root is a test, a tool, a document, a build helper or tool configuration. A
+  generator's output sits in a folder called <code>generated/</code>, byte-exact and never hand-edited; a HAL has none today
+  (CubeMX output stays in the BSP repository, devicetree output goes to the build tree), and if a board ever commits
+  one it is <code>firmware/boards/&lt;board&gt;/generated/</code>.</li>
+<li>The root <code>CMakeLists.txt</code> holds the options, the kb-core pin and the tests, and calls <code>add_subdirectory(firmware)</code>.
+  <code>firmware/CMakeLists.txt</code> is the same file whether the HAL's own root, a HAL test or an application calls it; it
+  adds <code>kb-core</code> first and reads nothing outside <code>firmware/</code> except <code>cmake/</code>.</li>
 <li>The service target is refused twice in a ship build: a header <code>#error</code> (the ship define is on the API target, so it
   reaches every consumer) and a configure-time link check.</li>
+<li><strong>One kb-core per image, chosen by the HAL.</strong> kb-core is a submodule at <code>firmware/kb-core</code>, pinned to a release
+  or rc tag, and an application uses it only through the HAL's exported targets (<code>&lt;name&gt;::hal</code> and the <code>kb::</code>
+  targets the HAL re-exports), never by pinning its own copy. A kb-core bump is a HAL pull request; the application
+  then bumps its HAL pin in its own pull request. Libraries (kb-boot, drivers) keep their own kb-core pin.</li>
 <li>A HAL has no <code>version_lock.txt</code>: <code>cmake/kb_core_pin.cmake</code> and each board's <code>kb-image.yml</code> carry the pins.
-  Decision: <a href="../../adr/0025-hal-repository-root/">ADR-0025</a>.</li>
+  Decisions: <a href="../../adr/0025-hal-repository-root/">ADR-0025</a>, <a href="../../adr/0026-firmware-source-folder/">ADR-0026</a>.</li>
+</ul>
+<h3 id="targets-and-include-roots">Targets and include roots<a class="headerlink" href="#targets-and-include-roots" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Include root it exports</th>
+<th>Who links it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;name&gt;::hal_api</code></td>
+<td><code>firmware/api</code></td>
+<td>everything that uses the HAL</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;::hal_service</code></td>
+<td>through <code>hal_api</code></td>
+<td>the bench application; refused in a ship build</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;::hal</code></td>
+<td><code>firmware/api</code> only (the umbrella: API, managers, compositions and the board <code>&lt;NAME&gt;_BOARD</code> selects)</td>
+<td>an application's images</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;::hal_host</code></td>
+<td><code>firmware/boards/host</code></td>
+<td>host tests and an application's host build</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>One include root per target</strong>, and <code>firmware/lib/</code> is added only to the HAL's own library targets and its tests
+  (<code>target_include_directories(... PRIVATE)</code>), never <code>PUBLIC</code> or <code>INTERFACE</code>. <code>"managers/x.hpp"</code> therefore resolves
+  inside the HAL and nowhere else. Include spellings for applications (<code>&lt;name&gt;/hal/...</code>, <code>&lt;name&gt;/hal_service/...</code>)
+  never change.</li>
+<li><code>&lt;NAME&gt;_BOARD</code> (default <code>host</code>) selects the one <code>firmware/boards/&lt;board&gt;/CMakeLists.txt</code> that is added: a host build
+  never sees vendor code, and a target build never links the PC model.</li>
+<li>Layers are decided by path prefix, so one check scans one tree: <code>firmware/api/**</code> includes only itself, <code>kb/utils</code>
+  and the standard library; <code>firmware/lib/**</code> adds kb-core's runtime, handlers and interfaces; <code>firmware/boards/**</code> adds
+  port and vendor headers; <code>tests/**</code> may reach any of <code>firmware/</code>.</li>
 <li>A new HAL starts as a copy of <code>hal-template</code> once it exists, a starting copy and never a dependency.</li>
 </ul>
 <h2 id="adding-without-touching-what-exists">Adding without touching what exists<a class="headerlink" href="#adding-without-touching-what-exists" title="Permanent link">&para;</a></h2>
@@ -2060,7 +2154,7 @@ used from kb-core, or moved there by a kb-core ADR.</p>
 <tbody>
 <tr>
 <td>A board for an existing HAL</td>
-<td><code>boards/&lt;board&gt;/</code> and its tree; the part table only if the parts change</td>
+<td><code>firmware/boards/&lt;board&gt;/</code> and its tree; the part table only if the parts change</td>
 <td>Edit managers for one board, or <code>#if</code> on a board</td>
 </tr>
 <tr>
@@ -2080,7 +2174,7 @@ used from kb-core, or moved there by a kb-core ADR.</p>
 </tr>
 <tr>
 <td>Runtime mechanism</td>
-<td>a kb-core ADR and a kb-core release, then a pin bump</td>
+<td>a kb-core ADR and a kb-core release, then the HAL's <code>firmware/kb-core</code> bump</td>
 <td>Write it in the HAL first and copy it</td>
 </tr>
 </tbody>
@@ -2096,7 +2190,7 @@ used from kb-core, or moved there by a kb-core ADR.</p>
 <tbody>
 <tr>
 <td>Include boundary</td>
-<td>the application including anything but <code>api/</code>, <code>kb/utils</code>, <code>kb/rtos</code>; an SDK header outside <code>boards/</code></td>
+<td>the application including anything but <code>firmware/api/</code>, <code>kb/utils</code>, <code>kb/rtos</code>; an SDK header outside <code>firmware/boards/</code>; <code>firmware/lib/</code> reached from outside the HAL and its tests</td>
 </tr>
 <tr>
 <td>Ownership</td>

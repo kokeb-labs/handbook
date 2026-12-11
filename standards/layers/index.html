@@ -1486,6 +1486,8 @@
       
         
       
+        
+      
     
     
     
@@ -1767,8 +1769,8 @@ them.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> layer                  where                                 namespace
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a> ─────────────────────  ────────────────────────────────────  ────────────────
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> Product application    product repository                    &lt;name&gt;::app
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a> Product HAL            hal-&lt;name&gt;; boards/&lt;board&gt;/ creates   &lt;name&gt;, API in
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>                        the ports and handlers                &lt;name&gt;::hal
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a> Product HAL            hal-&lt;name&gt;; firmware/boards/&lt;board&gt;/  &lt;name&gt;, API in
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>                        creates the ports and handlers        &lt;name&gt;::hal
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a> Shared domain library  lib-&lt;domain&gt; (optional)               kb::&lt;domain&gt;
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a> kb-core runtime        components/lib/runtime                kb::runtime
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a> kb-core handlers       components/lib/handlers               kb::handlers
@@ -1778,7 +1780,7 @@ them.</p>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a> Chip drivers           driver-&lt;chip&gt;, in components/drivers/ &lt;chip&gt;
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a> MCU ports (components/ports/&lt;mcu&gt;/, later port-&lt;family&gt;) implement the interfaces
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a> contracts over one SDK; the HAL's boards/&lt;board&gt;/ instantiates them.
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a> contracts over one SDK; the HAL's firmware/boards/&lt;board&gt;/ instantiates them.
 </span></code></pre></div>
 <p>Dependencies point down only. A layer MUST NOT include, link or call anything above it, and the repository graph
 MUST stay acyclic: product → HAL → shared libraries → kb-core → drivers; a port depends on kb-core's installed
@@ -1877,7 +1879,7 @@ concept over a <code>kb::iface</code> contract.</p>
 <tr>
 <td>MCU-specific</td>
 <td>ESP-IDF I2C master calls, the STM32 HAL, the ESP32 RMT</td>
-<td>The MCU port's boundary files; a HAL's <code>boards/&lt;board&gt;/</code>; a product's <code>platform/</code></td>
+<td>The MCU port's boundary files; a HAL's <code>firmware/boards/&lt;board&gt;/</code>; a product's <code>firmware/images/</code></td>
 <td>The build selects the port; no file outside those tests a platform macro.</td>
 </tr>
 <tr>
@@ -1980,22 +1982,22 @@ extension point first.</p>
 <td>any HAL or product header; any SDK header</td>
 </tr>
 <tr>
-<td>HAL outside <code>boards/</code></td>
+<td>HAL outside <code>firmware/boards/</code></td>
 <td>kb-core parts, <code>lib-&lt;domain&gt;</code>, the generated <code>kb_dt_&lt;domain&gt;.hpp</code></td>
 <td>SDK and RTOS headers; port headers</td>
 </tr>
 <tr>
-<td>HAL <code>boards/&lt;board&gt;/</code></td>
+<td>HAL <code>firmware/boards/&lt;board&gt;/</code></td>
 <td>everything above plus its ports and SDK</td>
 <td>another board's files; product headers</td>
 </tr>
 <tr>
-<td>Product outside <code>platform/</code></td>
-<td>the HAL's <code>api/</code> headers, <code>kb/utils/</code>, <code>kb/rtos/</code></td>
+<td>Product outside <code>firmware/images/</code></td>
+<td>the HAL's <code>firmware/api/</code> headers, <code>kb/utils/</code>, <code>kb/rtos/</code></td>
 <td><code>kb/interfaces/</code>, <code>kb/handlers/</code>, <code>kb/runtime/</code>; drivers; ports; SDK or raw RTOS</td>
 </tr>
 <tr>
-<td>Product <code>platform/</code></td>
+<td>Product <code>firmware/images/</code></td>
 <td>the SDK, for start-up, partitions, OTA and the console</td>
 <td>handlers, drivers, managers</td>
 </tr>
@@ -2110,7 +2112,7 @@ start-up or error mapping no longer applies. Fix it by adding the missing call t
 layer is never skipped for speed: the owner path is already as fast as a direct call. Typical cases:</p>
 <ul>
 <li>A manager calling a driver directly, or a handler of a bus it does not own.</li>
-<li>An application including a handler, a port or a generated board header instead of the HAL's <code>api/</code>.</li>
+<li>An application including a handler, a port or a generated board header instead of the HAL's <code>firmware/api/</code>.</li>
 <li>A second thread calling a manager's mutator instead of posting to its owner.</li>
 </ul>
 

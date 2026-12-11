@@ -914,6 +914,8 @@
       
         
       
+        
+      
     
     
     
@@ -1242,10 +1244,10 @@ HAL. <a href="../../standards/hal/">hal.md</a> is the contract; <a href="../../a
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">- [ ]</span> Targets <span class="sb">`&lt;name&gt;_hal_api`</span> (kb vocabulary only) and <span class="sb">`&lt;name&gt;_hal_service`</span>; the service target refused in a ship build by a header <span class="sb">`#error`</span> and a configure-time link check
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="gu">### Board</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">- [ ]</span> <span class="sb">`boards/&lt;board&gt;/`</span>: the board tree (devicetree), the binding per domain, the entry per image, <span class="sb">`deviations.yml`</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">- [ ]</span> <span class="sb">`firmware/boards/&lt;board&gt;/`</span>: the board tree (devicetree), the binding per domain, the entry per image, <span class="sb">`deviations.yml`</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">- [ ]</span> <span class="sb">`kb,evidence`</span> on every safety fact; <span class="sb">`kb,stop-critical`</span> and <span class="sb">`kb,safe-level`</span> on every stop line; <span class="sb">`kb,owner-context`</span> on every bus
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">- [ ]</span> <span class="sb">`kb dt check`</span> clean, or every finding accepted by a recorded deviation
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">- [ ]</span> Only <span class="sb">`boards/&lt;board&gt;/`</span> creates ports and handlers or calls <span class="sb">`native()`</span>; no <span class="sb">`#if`</span> on a board anywhere else
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">- [ ]</span> Only <span class="sb">`firmware/boards/&lt;board&gt;/`</span> creates ports and handlers or calls <span class="sb">`native()`</span>; no <span class="sb">`#if`</span> on a board anywhere else
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="gu">### Model</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">- [ ]</span> Context table: each thread's domain, safety flag, core, priority and period; one safety context per domain, owning no bus
@@ -1257,7 +1259,7 @@ HAL. <a href="../../standards/hal/">hal.md</a> is the contract; <a href="../../a
 </span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">- [ ]</span> Hot path templated on concepts end to end; <span class="sb">`*Ref`</span> values only at cold boundaries
 </span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="k">- [ ]</span> Stage-1 cuts with no bus, lock or queue; stage 2 confirms only with proof; nothing energises without an <span class="sb">`Authority`</span> epoch
 </span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">- [ ]</span> Watchdog kicked only on a clean liveness verdict; a silent peer reported
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">- [ ]</span> No heap after start-up; no SDK or RTOS header outside <span class="sb">`boards/`</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">- [ ]</span> No heap after start-up; no SDK or RTOS header outside <span class="sb">`firmware/boards/`</span>
 </span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
 </span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="gu">### CI, tests and docs</span>
 </span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">- [ ]</span> Include checker with the HAL's zone file, ownership check, allocation check, <span class="sb">`kb dt check`</span>, <span class="sb">`kb dt gen --check`</span>; GCC and Clang with warnings as errors
