@@ -6,10 +6,10 @@
 
 ## Context
 
-Kokeb Labs has three organisations (`kokeb-labs`, `kokeb-labs-drivers`, `kokeb-labs-open-boards`) and a fourth
+Kokeb Labs has three organisations (`kokeb-labs`, `kokeb-labs-drivers`, `kokeb-labs-boards`) and a fourth
 (`kokeb-labs-hil`) that stays separate because it has its own product line, customers and admins. All four sit
 inside the `kokeb-labs` enterprise (personal accounts, one seat). The rule that put a repository in one of them
-was written for firmware: drivers to `-drivers`, boards to `-open-boards`, everything else to `kokeb-labs`
+was written for firmware: drivers to `-drivers`, boards to `-boards`, everything else to `kokeb-labs`
 (`org/README.md`), and KB-REPO-012 sent a product repository to "its product's organisation", which does not exist
 for any product yet.
 
@@ -28,7 +28,7 @@ team grants.
    | Audience | Organisation | Holds |
    | --- | --- | --- |
    | Platform: people who build on the stack | `kokeb-labs` | kb-core, handbook, ci-tools, templates, tooling, docs portal, `hsp-core`, every product HAL `hal-<name>`, private records (`design-records`, `standards-private`), and **applications** until a product line needs its own organisation |
-   | Parts: people who pick a chip, a port, a board | `kokeb-labs-drivers`, `kokeb-labs-open-boards` | chip drivers, MCU ports, `bsp-*` beside the other BSPs; boards, KiCad libraries, circuit blocks |
+   | Parts: people who pick a chip, a port, a board | `kokeb-labs-drivers`, `kokeb-labs-boards` | chip drivers, MCU ports, `bsp-*` beside the other BSPs; boards, KiCad libraries, circuit blocks |
    | Products: customers and a product team | one organisation per product line, when it needs one (`kokeb-labs-hil` is the first) | that line's applications, its customer-facing docs and releases |
    | Robotics: people who design, simulate and train robots | one new organisation, name decided by the owner | CAD-to-simulation tools, simulation and training pipelines, robot assets and models, robot software that is not a Kokeb product |
 
@@ -76,4 +76,8 @@ team grants.
 ## Open questions for the owner
 
 - The name of the robotics organisation and its profile text.
-- Whether hardware-only robot repositories (a robot's CAD and electronics) join it or go to `kokeb-labs-open-boards`.
+- Whether hardware-only robot repositories (a robot's CAD and electronics) join it or go to `kokeb-labs-boards`.
+
+## Update 2026-12-11
+
+`kokeb-labs-robotics` now exists inside the enterprise, with private repositories until their licences are settled. The boards organisation was renamed from `kokeb-labs-open-boards` to `kokeb-labs-boards`; GitHub redirects the old name for git traffic, but workflow references must use the new one.
