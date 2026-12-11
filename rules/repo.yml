@@ -523,7 +523,7 @@ rules:
     applies: {profiles: [software, robot, assets]}
     verify:
       - check: repo-layout
-      - review: A repository with `redistributable: false` vendor material is private.
+      - review: "A repository with vendor material marked not redistributable is private."
     refs: [{adr: 28}]
     page: standards/software.md#large-files
     notes: Warns until 2027-03-01, then fails CI.

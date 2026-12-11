@@ -35,6 +35,7 @@ What every repository contains and declares.
 | [KB-REPO-028](#kb-repo-028) A software repository has the software layout | must | software | checked |
 | [KB-REPO-029](#kb-repo-029) A robot repository has the robot layout | must | robot | checked |
 | [KB-REPO-030](#kb-repo-030) An assets repository has the assets layout and no large plain files | must | assets | checked |
+| [KB-REPO-031](#kb-repo-031) Binary CAD and model files are Git LFS objects | must | software, robot, assets | checked |
 
 ## KB-REPO-001: Required root files { #kb-repo-001 }
 
@@ -549,9 +550,10 @@ may sit at the root and is listed in `AGENTS.md`. Diagrams are committed SVG in 
 
 **MUST** · robot · since 1.0 · enforced from 2027-03-01
 
-A robot repository's root holds `cad/`, `models/`, `electronics/`, `bom/`, `src/`, `docs/`, `tests/`, `tools/` and
-`_config/`, plus `.github/`, `.kokeb/`, `AGENTS.md` and the files KB-REPO-001 requires; at least `cad/` or `models/`
-exists. Hardware files are CERN-OHL-P-2.0 and software MIT.
+A robot repository's root holds `docs/`, `src/`, `tests/`, `tools/` and `_config/`, and either one robot's `cad/`,
+`models/`, `electronics/` and `bom/` at the root, or a family under `robots/<id>/` (each with those four folders, its
+own `docs/` and a `manifest.yaml`) beside a shared `common/` and `vendor/`; plus `.github/`, `.kokeb/`, `AGENTS.md`,
+`.gitattributes` and the files KB-REPO-001 requires. Hardware files are CERN-OHL-P-2.0 and software MIT.
 
 *Verified by:*
 
@@ -570,8 +572,9 @@ exists. Hardware files are CERN-OHL-P-2.0 and software MIT.
 
 **MUST** · assets · since 1.0 · enforced from 2027-03-01
 
-An assets repository's root holds `robots/<id>/` (each with a `manifest.yaml`), an index file, `docs/`, `tools/` and
-`_config/`, plus `.gitattributes`. A tracked file over 50 MB is refused; large binaries use Git LFS or a release asset.
+An assets repository's root holds `robots/<id>/` (each with a `manifest.yaml` that names its source repository and
+commit and lists every file with its SHA-256), an index file, `docs/`, `tools/` and `_config/`, plus `.gitattributes`.
+It is generated from a robot repository, never edited by hand. A tracked file over 50 MB is refused.
 
 *Verified by:*
 
@@ -581,3 +584,27 @@ An assets repository's root holds `robots/<id>/` (each with a `manifest.yaml`), 
 *See also:* [ADR-0028](../adr/0028-software-repository-kind.md)
 
 *Explained in:* [standards/software.md](../standards/software.md#assets-repositories)
+
+## KB-REPO-031: Binary CAD and model files are Git LFS objects { #kb-repo-031 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · software, robot, assets · since 1.0 · enforced from 2027-03-01
+
+In a software, robot or assets repository, a tracked file of a CAD or model type (STL, STEP, SLDPRT, SLDASM, SLDDRW,
+3MF, GLB, USD, USDA, USDC, USDZ, OBJ, FBX, DAE, IGES, F3D, X\_T, Plasticity) larger than 1 MiB is stored through Git
+LFS, and `.gitattributes` says so. CI checks out with LFS off unless a job needs the files. Material from a vendor lives
+under `vendor/<name>/` with a `SOURCE.yaml` (origin, licence, `redistributable`, SHA-256) and is never in a public
+repository when `redistributable` is false.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+- review: A repository with vendor material marked not redistributable is private.
+
+*See also:* [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#large-files)
