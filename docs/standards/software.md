@@ -38,3 +38,28 @@ machine in a separate workflow that is not required.
 
 A docs site built with `kokeb-docs`; diagrams are committed light and dark SVG in the Kokeb brand, readable at
 phone width.
+
+## Robot repositories
+
+`robot-<name>` ([ADR-0028](../adr/0028-software-repository-kind.md), KB-REPO-029): one robot's design.
+
+```text
+robot-<name>/
+├── cad/   models/   electronics/   bom/   src/   docs/   tests/   tools/   _config/
+└── README.md   LICENSE   CHANGELOG.md   AGENTS.md
+```
+
+`cad/` holds the source CAD and `models/` what simulators read (URDF, MJCF, USD) and the web GLB. `src/` is software
+that runs on the robot or drives it. Hardware files are CERN-OHL-P-2.0; software is MIT.
+
+## Assets repositories
+
+`robot-assets` (KB-REPO-030) is a collection others pin as a submodule: `robots/<id>/` each with a `manifest.yaml`,
+an index file at the root, `docs/`, `tools/`. Large binaries go through Git LFS or a release asset; a tracked file over
+50 MB is refused.
+
+## Showing a 3D model
+
+The docs site builds a decimated GLB from the source mesh in CI and shows it with one viewer that loads on a click,
+with a poster image in the Kokeb brand as the fallback. The source CAD and full-resolution meshes stay out of the
+site, so the page keeps its size budget and reads on a phone.

@@ -1,4 +1,4 @@
-# ADR-0028: A `software` repository kind for host applications and robotics tools
+# ADR-0028: Repository kinds `software`, `robot` and `assets` for host applications and robotics
 
 - Status: Proposed
 - Date: 2026-12-11
@@ -36,6 +36,18 @@ files beyond KB-REPO-001 and no CI gate; declared as `firmware` it would be aske
    (`KB-CPP-*`, driver layout, MISRA) do not. Level is `standard` unless the owner sets another.
 6. **Enforcement.** `handbook-check` implements the layout and the declaration for the kind. KB-REPO-028 is
    `proposed` and warns until 2027-03-01, like the other layout rules.
+
+7. **Two more kinds for what is not software.**
+   - `robot` (KB-REPO-029): one robot's design. Root: `cad/`, `models/` (URDF, MJCF, USD, glTF for the web),
+     `electronics/`, `bom/`, `src/` (software that runs on the robot or drives it), `docs/`, `tests/`, `tools/`,
+     `_config/`. At least `cad/` or `models/`. Hardware files are CERN-OHL-P-2.0, software MIT (ADR-0009).
+   - `assets` (KB-REPO-030): a versioned collection others pin as a submodule (`robot-assets`). Root: `robots/<id>/`
+     each with a `manifest.yaml`, an index file at the root, `docs/`, `tools/`, `_config/`, `.gitattributes`.
+     Large binaries go through Git LFS or a release asset, never plain history; a file over 50 MB is refused.
+8. **Seeing the model.** A repository that holds a 3D model shows it in its docs site: a decimated GLB made in CI from
+   the source mesh (never the source mesh itself), shown by one lazy-loaded viewer with a static SVG or PNG poster
+   in the Kokeb brand as the fallback, so the page stays inside the Lighthouse budget and reads on a phone. The
+   source CAD and full-resolution meshes never ship in the site.
 
 ## Consequences
 

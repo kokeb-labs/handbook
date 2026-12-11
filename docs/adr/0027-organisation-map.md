@@ -49,6 +49,12 @@ team grants.
    owner decision per repository. History that carries a personal address or attribution trailers is cleaned by
    the fresh-start republish plan, not by the transfer.
 
+6. **Names say what a repository is.** Lower-case, hyphenated, no personal or brand prefix: `driver-<chip>`,
+   `hal-<name>`, `bsp-<name>`, `port-<family>`, `lib-<domain>`, and now `app-<name>` for an application and
+   `robot-<name>` for a robot's design (CAD, models, electronics, its own software). `robot-assets` is the shared
+   collection of robot models. `app-` is a name, not a kind: an application that runs on a target is kind `firmware`
+   (`app-nefas`), one that runs on a PC or phone is kind `software` (`app-sw2sim`); `.kokeb/handbook.yml` says which.
+
 ## Consequences
 
 - Placement needs no meeting: the audience decides, and the table is the checklist in
