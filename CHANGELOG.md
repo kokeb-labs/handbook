@@ -9,7 +9,7 @@ loosened rule is a major release.
 
 ### Added
 
-- Draft, proposed: ADR-0027 (one organisation per audience, when to create one; amends KB-REPO-012) and ADR-0028 (kinds `software`, `robot`, `assets`; names `app-`, `robot-`), rules KB-REPO-028 to 030 (layouts, proposed, enforced from 2027-03-01) and the page Standards > Software.
+- Draft, proposed: ADR-0027 (one organisation per audience, when to create one; amends KB-REPO-012) and ADR-0028 (kinds `software`, `robot`, `assets`; names `app-`, `robot-`), rules KB-REPO-028 to 031 (031: CAD and model binaries are Git LFS objects) (layouts, proposed, enforced from 2027-03-01) and the page Standards > Software.
 - Driver failure context: base error codes `NoDevice` (10), `InvalidReply` (11) and `OutOfRange` (12), with 13 to 15
   reserved; the 16-byte `ErrorContext` with `Evidence`, read through `LastErrorContext()`; `docs/decode.json` per
   release. KB-CPP-047 now covers 0 to 12; KB-CPP-133 is new (proposed, enforced from 2027-03-01). The errors page

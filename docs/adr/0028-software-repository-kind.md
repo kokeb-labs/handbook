@@ -38,12 +38,20 @@ files beyond KB-REPO-001 and no CI gate; declared as `firmware` it would be aske
    `proposed` and warns until 2027-03-01, like the other layout rules.
 
 7. **Two more kinds for what is not software.**
-   - `robot` (KB-REPO-029): one robot's design. Root: `cad/`, `models/` (URDF, MJCF, USD, glTF for the web),
-     `electronics/`, `bom/`, `src/` (software that runs on the robot or drives it), `docs/`, `tests/`, `tools/`,
-     `_config/`. At least `cad/` or `models/`. Hardware files are CERN-OHL-P-2.0, software MIT (ADR-0009).
-   - `assets` (KB-REPO-030): a versioned collection others pin as a submodule (`robot-assets`). Root: `robots/<id>/`
-     each with a `manifest.yaml`, an index file at the root, `docs/`, `tools/`, `_config/`, `.gitattributes`.
-     Large binaries go through Git LFS or a release asset, never plain history; a file over 50 MB is refused.
+   - `robot` (KB-REPO-029): the design of one robot or of a robot family. A family repository (`robot-eskista`:
+     EB1, EB2, ...) holds `robots/<id>/` with `cad/`, `models/` (URDF, MJCF, USD, glTF for the web), `electronics/`,
+     `bom/`, its own `docs/` and a `manifest.yaml`, beside `common/` (parts shared by variants), `vendor/`, `src/`
+     (software that runs on the robot or drives it), `docs/` (the family's documentation site), `tests/`, `tools/`
+     and `_config/`. A single-robot repository has the four design folders at the root. It is the **source of truth**
+     for its models. Hardware files are CERN-OHL-P-2.0, software MIT (ADR-0009).
+   - `assets` (KB-REPO-030): the **published** collection others pin as a submodule (`robot-assets`), generated
+     from the robot repositories by a tool, never edited by hand. Each `robots/<id>/manifest.yaml` names the source
+     repository and commit and lists every file with its SHA-256, so a consumer can verify what it pinned and trace
+     it to the CAD it came from. A file over 50 MB is refused.
+   - **Large files (KB-REPO-031).** CAD and model binaries over 1 MiB are Git LFS objects, declared in
+     `.gitattributes`. CI checks out with LFS off, and the docs build uses the small GLBs, so quota is spent only
+     where files are needed. Vendor material sits in `vendor/<name>/` with a `SOURCE.yaml` (origin, licence,
+     `redistributable`, SHA-256); a repository holding material that is not redistributable stays private.
 8. **Seeing the model.** A repository that holds a 3D model shows it in its docs site: a decimated GLB made in CI from
    the source mesh (never the source mesh itself), shown by one lazy-loaded viewer with a static SVG or PNG poster
    in the Kokeb brand as the fallback, so the page stays inside the Lighthouse budget and reads on a phone. The

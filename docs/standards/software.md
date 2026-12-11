@@ -41,22 +41,37 @@ phone width.
 
 ## Robot repositories
 
-`robot-<name>` ([ADR-0028](../adr/0028-software-repository-kind.md), KB-REPO-029): one robot's design.
+`robot-<name>` ([ADR-0028](../adr/0028-software-repository-kind.md), KB-REPO-029): the design of a robot or a robot
+family, and the source of truth for its models.
 
 ```text
-robot-<name>/
-├── cad/   models/   electronics/   bom/   src/   docs/   tests/   tools/   _config/
+robot-<family>/
+├── robots/<id>/          one folder per robot (eb1, eb2, ...)
+│   ├── cad/   models/   electronics/   bom/   docs/
+│   └── manifest.yaml     what this robot is, its parts, its files
+├── common/               parts shared by variants
+├── vendor/<name>/        third-party material, each with a SOURCE.yaml
+├── src/   docs/   tests/   tools/   _config/   .gitattributes
 └── README.md   LICENSE   CHANGELOG.md   AGENTS.md
 ```
 
-`cad/` holds the source CAD and `models/` what simulators read (URDF, MJCF, USD) and the web GLB. `src/` is software
-that runs on the robot or drives it. Hardware files are CERN-OHL-P-2.0; software is MIT.
+A repository for a single robot has `cad/`, `models/`, `electronics/` and `bom/` at the root. `cad/` holds the source
+CAD, `models/` what simulators read (URDF, MJCF, USD) and the web GLB, `src/` software that runs on the robot or
+drives it. Hardware files are CERN-OHL-P-2.0; software is MIT.
 
 ## Assets repositories
 
-`robot-assets` (KB-REPO-030) is a collection others pin as a submodule: `robots/<id>/` each with a `manifest.yaml`,
-an index file at the root, `docs/`, `tools/`. Large binaries go through Git LFS or a release asset; a tracked file over
-50 MB is refused.
+`robot-assets` (KB-REPO-030) is the published collection others pin as a submodule, generated from the robot
+repositories by a tool: `robots/<id>/` each with a `manifest.yaml` that names the source repository and commit and
+lists every file with its SHA-256, an index file at the root, `docs/`, `tools/`. A tracked file over 50 MB is refused.
+
+## Large files
+
+CAD and model files over 1 MiB (STL, STEP, SLDPRT, SLDASM, 3MF, GLB, USD and so on) are Git LFS objects, declared in
+`.gitattributes` (KB-REPO-031). CI checks out with LFS off unless a job needs the files; the docs site is built from
+the small GLBs, so the storage and bandwidth quota is spent where it is needed. Third-party material lives in
+`vendor/<name>/` with a `SOURCE.yaml` (origin, licence, `redistributable`, SHA-256); a repository that holds material
+that is not redistributable stays private.
 
 ## Showing a 3D model
 
