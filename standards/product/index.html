@@ -1762,13 +1762,15 @@ the stack.</p>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   ├── images/&lt;image&gt;/   the entry per image (start-up, partitions, OTA, console): the only SDK use here
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   ├── variants/&lt;variant&gt;/   kb-image.yml, memory map, sdkconfig.defaults, partitions.csv; generated/ beside its input
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   └── &lt;hal-repo&gt;/       the HAL, a submodule pinned to a release or rc tag, never edited here
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── tests/   tools/   docs/   cmake/   _config/
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── tests/   tools/   docs/   cmake/   _config/   release/
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>└── CMakeLists.txt   CMakePresets.json   README.md   LICENSE   CHANGELOG.md   AGENTS.md
 </span></code></pre></div>
 <ul>
 <li><strong>One question, one answer.</strong> Is it compiled into the product? Then it is in <code>firmware/</code>. Anything else at the root
   is a test, a tool, a document, a build helper or tool configuration. A generator's output sits in a folder called
   <code>generated/</code>, byte-exact and never hand-edited.</li>
+<li><code>release/</code> holds release notes, the signed-release manifest template (<code>bundle.yml</code>) and the checksums of published
+  artefacts. It never holds a build output or a key.</li>
 <li>A pinned repository keeps its repository name under <code>firmware/</code>; there is no <code>deps/</code> folder.</li>
 <li><strong>One kb-core per image, chosen by the HAL.</strong> The product does not pin kb-core: it is a submodule inside the HAL
   (<code>firmware/&lt;hal-repo&gt;/firmware/kb-core</code>) and comes with the HAL pin. The application uses it through the HAL's
