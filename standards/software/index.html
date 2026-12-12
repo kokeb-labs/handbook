@@ -1343,6 +1343,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#host-side-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host-side drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#robot-repositories" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1441,6 +1452,8 @@
       
         
           
+        
+      
         
       
         
@@ -1681,6 +1694,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#host-side-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host-side drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#robot-repositories" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1780,6 +1804,12 @@ machine in a separate workflow that is not required.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
 <p>A docs site built with <code>kokeb-docs</code>; diagrams are committed light and dark SVG in the Kokeb brand, readable at
 phone width.</p>
+<h2 id="host-side-drivers">Host-side drivers<a class="headerlink" href="#host-side-drivers" title="Permanent link">&para;</a></h2>
+<p>A driver for a board, instrument or device that a PC controls (a Python package over a vendor library, say) is
+kind <code>software</code>, named <code>driver-&lt;vendor&gt;-&lt;model&gt;</code>, and lives in <code>kokeb-labs-drivers</code>
+(<a href="../../adr/0029-host-side-instrument-drivers/">ADR-0029</a>). It follows this page's layout and gate, not the C++ driver
+layout: no <code>driver.yml</code>, no <code>inc/</code>, no CMake. It reaches the device through an interface a test can replace, so CI
+needs neither the device nor the vendor's library, and its README says whether anything was verified on hardware.</p>
 <h2 id="robot-repositories">Robot repositories<a class="headerlink" href="#robot-repositories" title="Permanent link">&para;</a></h2>
 <p><code>robot-&lt;name&gt;</code> (<a href="../../adr/0028-software-repository-kind/">ADR-0028</a>, KB-REPO-029): the design of a robot or a robot
 family, and the source of truth for its models.</p>
