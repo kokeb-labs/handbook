@@ -32,6 +32,10 @@ What every repository contains and declares.
 | [KB-REPO-025](#kb-repo-025) A new repository starts from its kind's template and is declared first | should | all | review |
 | [KB-REPO-026](#kb-repo-026) A superseded repository is marked legacy and archived | should | all | review |
 | [KB-REPO-027](#kb-repo-027) CubeMX code is committed with the .ioc it came from | should | hal, firmware | review |
+| [KB-REPO-028](#kb-repo-028) A software repository has the software layout | must | software | checked |
+| [KB-REPO-029](#kb-repo-029) A robot repository has the robot layout | must | robot | checked |
+| [KB-REPO-030](#kb-repo-030) An assets repository has the assets layout and no large plain files | must | assets | checked |
+| [KB-REPO-031](#kb-repo-031) Binary CAD and model files are Git LFS objects | must | software, robot, assets | checked |
 
 ## KB-REPO-001: Required root files { #kb-repo-001 }
 
@@ -246,14 +250,14 @@ keeps one (KB-CI-014), stays at the root.
 **GUIDE** · hal, firmware · since 1.0
 
 A product HAL lives in `kokeb-labs` as `hal-<name>`, private until a product ships, and starts as a copy of
-`hal-template` once it exists (a starting copy, never a dependency). A product repository lives in its product's
-organisation and pins its HAL.
+`hal-template` once it exists (a starting copy, never a dependency). A product repository lives in `kokeb-labs` until
+its product line has an organisation (ADR-0027), then in that organisation, and pins its HAL.
 
 *Verified by:*
 
 - review: A new HAL is `hal-<name>` in kokeb-labs; a new product repository is in its product organisation.
 
-*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md)
+*See also:* [ADR-0022](../adr/0022-product-hals-on-kb-core.md); [ADR-0027](../adr/0027-organisation-map.md)
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
 
@@ -515,3 +519,92 @@ HAL both sit under `firmware/boards/<board>/`; in a port, in its boundary files;
 - review: The .ioc in the pull request regenerates exactly the generated code it carries.
 
 *Explained in:* [standards/hal.md](../standards/hal.md#repository)
+
+## KB-REPO-028: A software repository has the software layout { #kb-repo-028 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · software · since 1.0 · enforced from 2027-03-01
+
+A software repository's root holds `src/` (everything shipped, one folder per package, project or app), `tests/`,
+`docs/`, `examples/`, `tools/`, `packaging/` (installer and release scripts, no binaries) and `_config/`, plus
+`.github/`, `.kokeb/`, `AGENTS.md` and the files KB-REPO-001 requires. A manifest or lock file the language insists on
+may sit at the root and is listed in `AGENTS.md`. Diagrams are committed SVG in the Kokeb brand, never Mermaid.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md)
+
+## KB-REPO-029: A robot repository has the robot layout { #kb-repo-029 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · robot · since 1.0 · enforced from 2027-03-01
+
+A robot repository's root holds `docs/`, `src/`, `tests/`, `tools/` and `_config/`, and either one robot's `cad/`,
+`models/`, `electronics/` and `bom/` at the root, or a family under `robots/<id>/` (each with those four folders, its
+own `docs/` and a `manifest.yaml`) beside a shared `common/` and `vendor/`; plus `.github/`, `.kokeb/`, `AGENTS.md`,
+`.gitattributes` and the files KB-REPO-001 requires. Hardware files are CERN-OHL-P-2.0 and software MIT.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0009](../adr/0009-licensing.md); [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#robot-repositories)
+
+## KB-REPO-030: An assets repository has the assets layout and no large plain files { #kb-repo-030 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · assets · since 1.0 · enforced from 2027-03-01
+
+An assets repository's root holds `robots/<id>/` (each with a `manifest.yaml` that names its source repository and
+commit and lists every file with its SHA-256), an index file, `docs/`, `tools/` and `_config/`, plus `.gitattributes`.
+It is generated from a robot repository, never edited by hand. A tracked file over 50 MB is refused.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#assets-repositories)
+
+## KB-REPO-031: Binary CAD and model files are Git LFS objects { #kb-repo-031 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · software, robot, assets · since 1.0 · enforced from 2027-03-01
+
+In a software, robot or assets repository, a tracked file of a CAD or model type (STL, STEP, SLDPRT, SLDASM, SLDDRW,
+3MF, GLB, USD, USDA, USDC, USDZ, OBJ, FBX, DAE, IGES, F3D, X\_T, Plasticity) larger than 1 MiB is stored through Git
+LFS, and `.gitattributes` says so. CI checks out with LFS off unless a job needs the files. Material from a vendor lives
+under `vendor/<name>/` with a `SOURCE.yaml` (origin, licence, `redistributable`, SHA-256) and is never in a public
+repository when `redistributable` is false.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+- review: A repository with vendor material marked not redistributable is private.
+
+*See also:* [ADR-0028](../adr/0028-software-repository-kind.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#large-files)

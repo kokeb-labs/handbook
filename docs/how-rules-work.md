@@ -8,7 +8,7 @@ Each rule lives in `rules/<area>.yml` and has:
 | --- | --- |
 | `id` | `KB-<AREA>-<NNN>`, for example `KB-CPP-003`. Never reused, never renumbered. HardFOC's supplement uses `HF-`. |
 | `level` | `must`: CI or review fails without it. `should`: the pull request says why if it is not followed. `guide`: how we prefer to do it. |
-| `applies` | The repository kinds it applies to (`driver`, `library`, `hal`, `firmware`, `tooling`, `docs`, `template`, or `all`) and the lowest [assurance level](assurance-levels.md) it applies from. |
+| `applies` | The repository kinds it applies to (`driver`, `library`, `hal`, `firmware`, `software`, `robot`, `assets`, `tooling`, `docs`, `template`, or `all`) and the lowest [assurance level](assurance-levels.md) it applies from. |
 | `verify` | How it is verified: a `check` from the [check registry](https://github.com/kokeb-labs/handbook/blob/main/checks/registry.yml), or `review` with the checklist line a reviewer confirms. |
 | `status` | `proposed` (warns, with `enforce_from`), `active` (enforced), or `retired` (kept so the ID is never reused). |
 | `refs` | The decision record behind it, and the clauses of MISRA, CERT, the C++ Core Guidelines or IEC 62304 it corresponds to. |
