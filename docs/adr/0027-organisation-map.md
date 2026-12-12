@@ -80,4 +80,6 @@ team grants.
 
 ## Update 2026-12-11
 
-`kokeb-labs-robotics` now exists inside the enterprise, with private repositories until their licences are settled. The boards organisation was renamed from `kokeb-labs-open-boards` to `kokeb-labs-boards`; GitHub redirects the old name for git traffic, but workflow references must use the new one.
+`kokeb-labs-robotics` now exists inside the enterprise, with private repositories until their licences are
+settled. The boards organisation was renamed from `kokeb-labs-open-boards` to `kokeb-labs-boards`; GitHub
+redirects the old name for git traffic, but workflow references must use the new one.
