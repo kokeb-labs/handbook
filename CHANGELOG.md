@@ -9,6 +9,9 @@ loosened rule is a major release.
 
 ### Added
 
+- Draft, proposed: ADR-0029 (a driver for an instrument controlled from a PC is a `software` repository named
+  `driver-<vendor>-<model>` in the drivers organisation; the `driver` rules stay with the kind `driver`). No rule
+  changes.
 - Draft, proposed: ADR-0027 (one organisation per audience, when to create one; amends KB-REPO-012) and ADR-0028
   (kinds `software`, `robot`, `assets`; names `app-`, `robot-`), rules KB-REPO-028 to 031 (031: CAD and model
   binaries are Git LFS objects) (layouts, proposed, enforced from 2027-03-01) and the page Standards > Software.

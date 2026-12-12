@@ -34,6 +34,7 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0026](0026-firmware-source-folder.md) | One `firmware/` source folder in every HAL and application repository; one include root per CMake target | Accepted; amends KB-REPO-010, KB-REPO-011, 0011 and 0025 |
 | [0027](0027-organisation-map.md) | One organisation per audience (platform, parts, products, robotics), repository names, and when a new organisation is created | Proposed; amends KB-REPO-012 |
 | [0028](0028-software-repository-kind.md) | Repository kinds `software`, `robot` and `assets`, their layouts, and how a model is shown in the docs | Proposed; adds KB-REPO-028 to 030 |
+| [0029](0029-host-side-instrument-drivers.md) | A driver for an instrument controlled from a PC is a `software` repository named `driver-*`, in the drivers organisation | Proposed; amends ADR-0027 |
 
 ## Format
 

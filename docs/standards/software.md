@@ -39,6 +39,14 @@ machine in a separate workflow that is not required.
 A docs site built with `kokeb-docs`; diagrams are committed light and dark SVG in the Kokeb brand, readable at
 phone width.
 
+## Host-side drivers
+
+A driver for a board, instrument or device that a PC controls (a Python package over a vendor library, say) is
+kind `software`, named `driver-<vendor>-<model>`, and lives in `kokeb-labs-drivers`
+([ADR-0029](../adr/0029-host-side-instrument-drivers.md)). It follows this page's layout and gate, not the C++ driver
+layout: no `driver.yml`, no `inc/`, no CMake. It reaches the device through an interface a test can replace, so CI
+needs neither the device nor the vendor's library, and its README says whether anything was verified on hardware.
+
 ## Robot repositories
 
 `robot-<name>` ([ADR-0028](../adr/0028-software-repository-kind.md), KB-REPO-029): the design of a robot or a robot
