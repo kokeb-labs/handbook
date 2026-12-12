@@ -1244,6 +1244,50 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#kb-repo-028" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-028: A software repository has the software layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-029" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-029: A robot repository has the robot layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-030: An assets repository has the assets layout and no large plain files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-031: Binary CAD and model files are Git LFS objects
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1526,6 +1570,8 @@
       
         
       
+        
+      
     
     
     
@@ -1583,6 +1629,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -2071,6 +2121,50 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#kb-repo-028" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-028: A software repository has the software layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-029" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-029: A robot repository has the robot layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-030: An assets repository has the assets layout and no large plain files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-031: Binary CAD and model files are Git LFS objects
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2271,6 +2365,30 @@
 <td>hal, firmware</td>
 <td>review</td>
 </tr>
+<tr>
+<td><a href="#kb-repo-028">KB-REPO-028</a> A software repository has the software layout</td>
+<td>must</td>
+<td>software</td>
+<td>checked</td>
+</tr>
+<tr>
+<td><a href="#kb-repo-029">KB-REPO-029</a> A robot repository has the robot layout</td>
+<td>must</td>
+<td>robot</td>
+<td>checked</td>
+</tr>
+<tr>
+<td><a href="#kb-repo-030">KB-REPO-030</a> An assets repository has the assets layout and no large plain files</td>
+<td>must</td>
+<td>assets</td>
+<td>checked</td>
+</tr>
+<tr>
+<td><a href="#kb-repo-031">KB-REPO-031</a> Binary CAD and model files are Git LFS objects</td>
+<td>must</td>
+<td>software, robot, assets</td>
+<td>checked</td>
+</tr>
 </tbody>
 </table>
 <h2 id="kb-repo-001">KB-REPO-001: Required root files<a class="headerlink" href="#kb-repo-001" title="Permanent link">&para;</a></h2>
@@ -2432,13 +2550,13 @@ keeps one (KB-CI-014), stays at the root.</p>
 <h2 id="kb-repo-012">KB-REPO-012: HALs live in kokeb-labs; products in their product's organisation<a class="headerlink" href="#kb-repo-012" title="Permanent link">&para;</a></h2>
 <p><strong>GUIDE</strong> · hal, firmware · since 1.0</p>
 <p>A product HAL lives in <code>kokeb-labs</code> as <code>hal-&lt;name&gt;</code>, private until a product ships, and starts as a copy of
-<code>hal-template</code> once it exists (a starting copy, never a dependency). A product repository lives in its product's
-organisation and pins its HAL.</p>
+<code>hal-template</code> once it exists (a starting copy, never a dependency). A product repository lives in <code>kokeb-labs</code> until
+its product line has an organisation (ADR-0027), then in that organisation, and pins its HAL.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li>review: A new HAL is <code>hal-&lt;name&gt;</code> in kokeb-labs; a new product repository is in its product organisation.</li>
 </ul>
-<p><em>See also:</em> <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a></p>
+<p><em>See also:</em> <a href="../../adr/0022-product-hals-on-kb-core/">ADR-0022</a>; <a href="../../adr/0027-organisation-map/">ADR-0027</a></p>
 <p><em>Explained in:</em> <a href="../../standards/hal/#repository">standards/hal.md</a></p>
 <h2 id="kb-repo-013">KB-REPO-013: Each example platform stands alone, and sources have one home<a class="headerlink" href="#kb-repo-013" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
@@ -2628,6 +2746,75 @@ HAL both sit under <code>firmware/boards/&lt;board&gt;/</code>; in a port, in it
 <li>review: The .ioc in the pull request regenerates exactly the generated code it carries.</li>
 </ul>
 <p><em>Explained in:</em> <a href="../../standards/hal/#repository">standards/hal.md</a></p>
+<h2 id="kb-repo-028">KB-REPO-028: A software repository has the software layout<a class="headerlink" href="#kb-repo-028" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01, then fails CI.</p>
+</div>
+<p><strong>MUST</strong> · software · since 1.0 · enforced from 2027-03-01</p>
+<p>A software repository's root holds <code>src/</code> (everything shipped, one folder per package, project or app), <code>tests/</code>,
+<code>docs/</code>, <code>examples/</code>, <code>tools/</code>, <code>packaging/</code> (installer and release scripts, no binaries) and <code>_config/</code>, plus
+<code>.github/</code>, <code>.kokeb/</code>, <code>AGENTS.md</code> and the files KB-REPO-001 requires. A manifest or lock file the language insists on
+may sit at the root and is listed in <code>AGENTS.md</code>. Diagrams are committed SVG in the Kokeb brand, never Mermaid.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0011-repository-root-layout/">ADR-0011</a>; <a href="../../adr/0028-software-repository-kind/">ADR-0028</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/">standards/software.md</a></p>
+<h2 id="kb-repo-029">KB-REPO-029: A robot repository has the robot layout<a class="headerlink" href="#kb-repo-029" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01, then fails CI.</p>
+</div>
+<p><strong>MUST</strong> · robot · since 1.0 · enforced from 2027-03-01</p>
+<p>A robot repository's root holds <code>docs/</code>, <code>src/</code>, <code>tests/</code>, <code>tools/</code> and <code>_config/</code>, and either one robot's <code>cad/</code>,
+<code>models/</code>, <code>electronics/</code> and <code>bom/</code> at the root, or a family under <code>robots/&lt;id&gt;/</code> (each with those four folders, its
+own <code>docs/</code> and a <code>manifest.yaml</code>) beside a shared <code>common/</code> and <code>vendor/</code>; plus <code>.github/</code>, <code>.kokeb/</code>, <code>AGENTS.md</code>,
+<code>.gitattributes</code> and the files KB-REPO-001 requires. Hardware files are CERN-OHL-P-2.0 and software MIT.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0009-licensing/">ADR-0009</a>; <a href="../../adr/0028-software-repository-kind/">ADR-0028</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/#robot-repositories">standards/software.md</a></p>
+<h2 id="kb-repo-030">KB-REPO-030: An assets repository has the assets layout and no large plain files<a class="headerlink" href="#kb-repo-030" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01, then fails CI.</p>
+</div>
+<p><strong>MUST</strong> · assets · since 1.0 · enforced from 2027-03-01</p>
+<p>An assets repository's root holds <code>robots/&lt;id&gt;/</code> (each with a <code>manifest.yaml</code> that names its source repository and
+commit and lists every file with its SHA-256), an index file, <code>docs/</code>, <code>tools/</code> and <code>_config/</code>, plus <code>.gitattributes</code>.
+It is generated from a robot repository, never edited by hand. A tracked file over 50 MB is refused.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0028-software-repository-kind/">ADR-0028</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/#assets-repositories">standards/software.md</a></p>
+<h2 id="kb-repo-031">KB-REPO-031: Binary CAD and model files are Git LFS objects<a class="headerlink" href="#kb-repo-031" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01, then fails CI.</p>
+</div>
+<p><strong>MUST</strong> · software, robot, assets · since 1.0 · enforced from 2027-03-01</p>
+<p>In a software, robot or assets repository, a tracked file of a CAD or model type (STL, STEP, SLDPRT, SLDASM, SLDDRW,
+3MF, GLB, USD, USDA, USDC, USDZ, OBJ, FBX, DAE, IGES, F3D, X_T, Plasticity) larger than 1 MiB is stored through Git
+LFS, and <code>.gitattributes</code> says so. CI checks out with LFS off unless a job needs the files. Material from a vendor lives
+under <code>vendor/&lt;name&gt;/</code> with a <code>SOURCE.yaml</code> (origin, licence, <code>redistributable</code>, SHA-256) and is never in a public
+repository when <code>redistributable</code> is false.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li><code>repo-layout</code> (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)</li>
+<li>review: A repository with vendor material marked not redistributable is private.</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0028-software-repository-kind/">ADR-0028</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/#large-files">standards/software.md</a></p>
 
 
 
