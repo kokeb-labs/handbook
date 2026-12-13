@@ -2479,7 +2479,9 @@
 </table>
 <h2 id="kb-git-001">KB-GIT-001: Every commit is signed off (DCO)<a class="headerlink" href="#kb-git-001" title="Permanent link">&para;</a></h2>
 <p><strong>MUST</strong> · all · since 1.0</p>
-<p>Every commit in a pull request carries a <code>Signed-off-by:</code> line that matches its author.</p>
+<p>Every commit in a pull request carries a <code>Signed-off-by:</code> line that matches its author, except a commit by the pull
+request's own author when GitHub reports that author as an owner or member of the organisation, or the author is a
+listed maintainer. An outside contributor signs off every commit.</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>dco</code> (implemented): every commit of a pull request has a Signed-off-by line matching its author</li>
