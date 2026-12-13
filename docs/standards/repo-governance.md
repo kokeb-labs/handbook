@@ -45,8 +45,8 @@ Settings are kept as code in this repository's `org/` folder (`org/kokeb_org.py`
 
 ## Contributions and the DCO
 
-- Contributions are accepted under the repository's licence (MIT; CERN-OHL-P-2.0 for hardware designs,
-  [ADR-0009](../adr/0009-licensing.md)). There is no contributor licence agreement.
+- Contributions are accepted under the repository's licence (MIT; Apache-2.0 for the platform and cloud;
+  CERN-OHL-P-2.0 for hardware designs; [ADR-0009](../adr/0009-licensing.md), [ADR-0030](../adr/0030-apache-for-platform-and-cloud.md)). There is no contributor licence agreement.
 - Every commit carries a `Signed-off-by:` line certifying the
   [Developer Certificate of Origin](https://developercertificate.org/): `git commit -s`. The name and email match
   the commit author.
@@ -167,9 +167,11 @@ private repositories it is the repository setting alone.
 
 ## Licence and trademarks
 
-- Firmware, libraries, drivers and tooling are MIT. Hardware designs are CERN-OHL-P-2.0
-  ([ADR-0009](../adr/0009-licensing.md)). Each repository carries its own `LICENSE`.
-- The MIT licence covers the code, not the **Kokeb Labs** name or logos. Their use is governed by the
+- Drivers, small libraries and tooling are MIT. The platform and cloud (Pulsar, Nebula, Probe and kb-core) are
+  Apache-2.0, with a `NOTICE` naming Kokeb Labs. Hardware designs are CERN-OHL-P-2.0
+  ([ADR-0009](../adr/0009-licensing.md), [ADR-0030](../adr/0030-apache-for-platform-and-cloud.md)). Each
+  repository carries its own `LICENSE`.
+- The licence covers the code, not the **Kokeb Labs** name or logos. Their use is governed by the
   [trademark policy][trademarks]. A fork distributed as its own project uses its own name; drivers make that
   easy because they carry no brand ([ADR-0012](../adr/0012-unbranded-drivers.md)).
 

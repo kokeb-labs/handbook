@@ -9,6 +9,9 @@ loosened rule is a major release.
 
 ### Added
 
+- ADR-0030: Apache-2.0 for the platform and cloud (Pulsar, Nebula, Probe and kb-core), with a `NOTICE` naming
+  Kokeb Labs; drivers, small libraries and tooling stay MIT. KB-REPO-001 and KB-DOC-018 name Apache-2.0 for the
+  platform and cloud, and KB-REPO-019 asks for third-party code compatible with the repository's licence.
 - Draft, proposed: ADR-0029 (a driver for an instrument controlled from a PC is a `software` repository named
   `driver-<vendor>-<model>` in the drivers organisation; the `driver` rules stay with the kind `driver`). No rule
   changes.

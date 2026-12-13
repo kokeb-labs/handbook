@@ -14,7 +14,7 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0006](0006-freertos-1khz-tick.md) | FreeRTOS at 1 kHz everywhere; a delay waits at least the requested time | Accepted |
 | [0007](0007-submodule-pinning-and-tags.md) | Drivers pinned in kb-core to release tags; `driver.yml`, `catalog/compat.yml` and release trains | Accepted |
 | [0008](0008-naming.md) | One naming scheme, enforced by `clang-tidy` | Accepted; amended by 0022 and 0023 |
-| [0009](0009-licensing.md) | MIT for firmware and tooling; CERN-OHL-P-2.0 for hardware designs | Accepted |
+| [0009](0009-licensing.md) | MIT for firmware and tooling; CERN-OHL-P-2.0 for hardware designs | Accepted, amended by 0030 |
 | [0010](0010-cpp20.md) | C++20 in every repository | Accepted |
 | [0011](0011-repository-root-layout.md) | The root holds only required and first-read files; tool configuration in `_config/`; platform code only in `examples/<platform>/` | Accepted |
 | [0012](0012-unbranded-drivers.md) | Drivers carry no brand: `driver-<chip>`, `namespace <chip>`, `<chip>::<chip>` | Accepted |
@@ -35,6 +35,7 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0027](0027-organisation-map.md) | One organisation per audience (platform, parts, products, robotics), repository names, and when a new organisation is created | Proposed; amends KB-REPO-012 |
 | [0028](0028-software-repository-kind.md) | Repository kinds `software`, `robot` and `assets`, their layouts, and how a model is shown in the docs | Proposed; adds KB-REPO-028 to 030 |
 | [0029](0029-host-side-instrument-drivers.md) | A driver for an instrument controlled from a PC is a `software` repository named `driver-*`, in the drivers organisation | Proposed; amends ADR-0027 |
+| [0030](0030-apache-for-platform-and-cloud.md) | Apache-2.0 for the platform and cloud (Pulsar, Nebula, Probe, kb-core); MIT for drivers and small libraries | Accepted; amends ADR-0009 |
 
 ## Format
 

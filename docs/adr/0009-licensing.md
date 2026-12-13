@@ -1,6 +1,7 @@
 # ADR-0009: MIT for firmware and tooling; CERN-OHL-P-2.0 for hardware designs
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR-0030](0030-apache-for-platform-and-cloud.md) (Apache-2.0 for the platform and
+  cloud)
 - Date: 2026-11-03, updated 2026-11-05
 
 ## Context

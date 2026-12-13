@@ -41,13 +41,15 @@ What every repository contains and declares.
 
 **MUST** · all · since 1.0
 
-Every repository has README.md, LICENSE (MIT for code), CHANGELOG.md and .github/CODEOWNERS at its root.
+Every repository has README.md, LICENSE (MIT for code, Apache-2.0 for the platform and cloud), CHANGELOG.md and
+.github/CODEOWNERS at its root.
 
 *Verified by:*
 
 - `org-standard-files` (implemented): README.md, LICENSE (MIT), CHANGELOG.md and .github/CODEOWNERS exist
 
-*See also:* [ADR-0009](../adr/0009-licensing.md); [ADR-0011](../adr/0011-repository-root-layout.md)
+*See also:* [ADR-0009](../adr/0009-licensing.md); [ADR-0011](../adr/0011-repository-root-layout.md);
+[ADR-0030](../adr/0030-apache-for-platform-and-cloud.md)
 
 
 ## KB-REPO-002: Each repository declares the handbook version, kind and level it follows { #kb-repo-002 }
@@ -381,15 +383,16 @@ CI checks it against the build settings and the examples it builds.
 
 **MUST** · all · since 1.0 · enforced from 2027-03-01
 
-Code copied in from elsewhere is MIT-compatible and sits in `third_party/<name>/` with its original licence and notice.
-It is never mixed into the repository's own sources.
+Code copied in from elsewhere is compatible with the repository's licence and sits in `third_party/<name>/` with its
+original licence and notice. It is never mixed into the repository's own sources.
 
 *Verified by:*
 
 - `third-party-licences` (planned): every third\_party/&lt;name&gt;/ has a licence file, and REUSE or scancode finds
   only MIT-compatible licences
 
-*See also:* [ADR-0009](../adr/0009-licensing.md); IEC 62304:2006+A1:2015 8.1 (SOUP identification)
+*See also:* [ADR-0009](../adr/0009-licensing.md); [ADR-0030](../adr/0030-apache-for-platform-and-cloud.md); IEC
+62304:2006+A1:2015 8.1 (SOUP identification)
 
 *Explained in:* [standards/repo-governance.md](../standards/repo-governance.md)
 
