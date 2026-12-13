@@ -47,11 +47,12 @@ Settings are kept as code in this repository's `org/` folder (`org/kokeb_org.py`
 
 - Contributions are accepted under the repository's licence (MIT; CERN-OHL-P-2.0 for hardware designs,
   [ADR-0009](../adr/0009-licensing.md)). There is no contributor licence agreement.
-- Every commit carries a `Signed-off-by:` line certifying the
+- Every commit from an outside contributor carries a `Signed-off-by:` line certifying the
   [Developer Certificate of Origin](https://developercertificate.org/): `git commit -s`. The name and email match
-  the commit author.
-- CI checks every commit of a PR for the sign-off. The DCO job is one of the jobs the `CI gate` needs, so a PR with
-  an unsigned commit cannot merge.
+  the commit author. Owners and members of the organisation, and the listed maintainers, need no sign-off on their
+  own commits; a commit by anyone else in their PR still needs one.
+- CI checks the commits of every PR for the sign-off, as above. The DCO job is one of the jobs the `CI gate`
+  needs, so a PR with a commit that lacks a required sign-off cannot merge.
 - A missing sign-off is fixed on the branch with `git rebase --signoff main` and a force-push of that branch (never
   of `main`).
 

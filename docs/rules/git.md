@@ -44,7 +44,9 @@ How changes reach main and how releases are cut.
 
 **MUST** · all · since 1.0
 
-Every commit in a pull request carries a `Signed-off-by:` line that matches its author.
+Every commit in a pull request carries a `Signed-off-by:` line that matches its author, except a commit by the pull
+request's own author when GitHub reports that author as an owner or member of the organisation, or the author is a
+listed maintainer. An outside contributor signs off every commit.
 
 *Verified by:*
 
