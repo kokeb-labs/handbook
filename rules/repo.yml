@@ -528,3 +528,60 @@ rules:
     page: standards/software.md#large-files
     notes: Warns until 2027-03-01, then fails CI.
     origin: ["decision:ADR-0028"]
+
+  - id: KB-REPO-032
+    title: A software repository declares one primary lifecycle role
+    statement: >-
+      A software repository declares one primary role: app, addon, integration, workbench, library or spec. Its
+      README names the host or runtime, release channel, supported interface ranges and known losses. The role
+      refines `kind: software`; it does not create another repository kind.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [software]}
+    verify:
+      - review: The README declares one role and the corresponding host, release and compatibility boundaries.
+    refs: [{adr: 30}]
+    page: standards/software.md#software-roles
+    notes: Warns until 2027-03-01; machine-readable role metadata awaits checker support.
+    origin: ["decision:ADR-0030"]
+
+  - id: KB-REPO-033
+    title: Connected software keeps bidirectional product traceability
+    statement: >-
+      A connected software product keeps stable requirement IDs, interface and schema versions, implementation and
+      test links, a verification matrix, dependency and consumer maps, provenance, risks and known losses, change
+      impact and release evidence. Cross-repository links identify immutable commits, tags, releases or artifacts.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [software]}
+    verify:
+      - review: >-
+          Every requirement traces to implementation and verification, and every release evidence item names the
+          exact revision.
+    refs: [{adr: 30}]
+    page: standards/software.md#product-traceability
+    notes: Warns until 2027-03-01; a common machine-readable traceability schema is planned.
+    origin: ["decision:ADR-0030"]
+
+  - id: KB-REPO-034
+    title: Validation evidence states the environment actually exercised
+    statement: >-
+      Verification evidence labels results as automated, simulated, mocked, host, target-runtime or hardware and
+      records version, platform, date, input, result and evidence. A missing host, credential, runtime or robot is
+      `not run`; mock, schema and syntax checks never imply proprietary-host, runtime or hardware validation.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [software]}
+    verify:
+      - review: The verification and release matrices separate every environment and use `not run` where applicable.
+      - review: The repository makes no unsupported compliance, certification, regulatory or hardware-validation claim.
+    refs: [{adr: 30}]
+    page: standards/software.md#validation-status
+    notes: Warns until 2027-03-01.
+    origin: ["decision:ADR-0030"]
