@@ -294,14 +294,15 @@ rules:
     title: The README licence line matches LICENSE and the package metadata
     statement: >-
       The README's License line, LICENSE and every package manifest (`idf_component.yml`, `library.json` and the
-      like) name the same licence: MIT for code, CERN-OHL-P-2.0 for a hardware design.
+      like) name the same licence: MIT for code, Apache-2.0 for the platform and cloud, CERN-OHL-P-2.0 for a hardware
+      design.
     level: must
     status: active
     since: "1.0"
     applies: {profiles: [all]}
     verify:
       - review: README License line, LICENSE and package manifests name the same licence.
-    refs: [{adr: 9}]
+    refs: [{adr: 9}, {adr: 30}]
     origin: ["kb:standards/adr/0009-licensing.md:14 (B-GOV-40)", "kb:standards/docs.md:97 (README License)"]
 
   - id: KB-DOC-019

@@ -352,13 +352,13 @@ line, so the driver reads as usable on its own.
 **MUST** · all · since 1.0
 
 The README's License line, LICENSE and every package manifest (`idf_component.yml`, `library.json` and the like) name
-the same licence: MIT for code, CERN-OHL-P-2.0 for a hardware design.
+the same licence: MIT for code, Apache-2.0 for the platform and cloud, CERN-OHL-P-2.0 for a hardware design.
 
 *Verified by:*
 
 - review: README License line, LICENSE and package manifests name the same licence.
 
-*See also:* [ADR-0009](../adr/0009-licensing.md)
+*See also:* [ADR-0009](../adr/0009-licensing.md); [ADR-0030](../adr/0030-apache-for-platform-and-cloud.md)
 
 
 ## KB-DOC-019: A family driver is named after the member it was written for { #kb-doc-019 }
