@@ -7,6 +7,13 @@ loosened rule is a major release.
 
 ## [Unreleased]
 
+### Changed
+
+- KB-GIT-001 (DCO) is loosened for the organisation's own people: a pull request author whom GitHub reports as an
+  owner or member, or a listed maintainer, needs no `Signed-off-by:` on their own commits. Outside contributors
+  still sign off every commit, and so does anyone else whose commit is in a member's pull request. ci-tools 1.33.0
+  and the `.github` CI check it this way. As a loosened rule this belongs in the next major release.
+
 ### Added
 
 - Draft, proposed: ADR-0029 (a driver for an instrument controlled from a PC is a `software` repository named
