@@ -46,7 +46,8 @@ Settings are kept as code in this repository's `org/` folder (`org/kokeb_org.py`
 ## Contributions and the DCO
 
 - Contributions are accepted under the repository's licence (MIT; Apache-2.0 for the platform and cloud;
-  CERN-OHL-P-2.0 for hardware designs; [ADR-0009](../adr/0009-licensing.md), [ADR-0030](../adr/0030-apache-for-platform-and-cloud.md)). There is no contributor licence agreement.
+  CERN-OHL-P-2.0 for hardware designs; [ADR-0009](../adr/0009-licensing.md),
+  [ADR-0030](../adr/0030-apache-for-platform-and-cloud.md)). There is no contributor licence agreement.
 - Every commit carries a `Signed-off-by:` line certifying the
   [Developer Certificate of Origin](https://developercertificate.org/): `git commit -s`. The name and email match
   the commit author.

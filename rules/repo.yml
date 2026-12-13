@@ -307,8 +307,8 @@ rules:
   - id: KB-REPO-019
     title: Third-party code keeps its own licence under third_party/
     statement: >-
-      Code copied in from elsewhere is compatible with the repository's licence and sits in `third_party/<name>/` with its original licence
-      and notice. It is never mixed into the repository's own sources.
+      Code copied in from elsewhere is compatible with the repository's licence and sits in `third_party/<name>/`
+      with its original licence and notice. It is never mixed into the repository's own sources.
     level: must
     status: proposed
     since: "1.0"
