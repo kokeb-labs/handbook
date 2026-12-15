@@ -1318,6 +1318,62 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What every software repository declares">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#software-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Software roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#product-traceability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Product traceability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Product traceability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#validation-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation status
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release evidence
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1452,6 +1508,8 @@
       
         
           
+        
+      
         
       
         
@@ -1669,6 +1727,62 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What every software repository declares">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#software-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Software roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#product-traceability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Product traceability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Product traceability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#validation-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation status
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release evidence
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1796,6 +1910,80 @@ decided by <a href="../../adr/0027-organisation-map/">ADR-0027</a>.</p>
 <h2 id="what-every-software-repository-declares">What every software repository declares<a class="headerlink" href="#what-every-software-repository-declares" title="Permanent link">&para;</a></h2>
 <p><code>.kokeb/handbook.yml</code> with <code>kind: software</code>, a <code>CODEOWNERS</code> file, and an <code>AGENTS.md</code> that says how to build, test
 and release. The README has what it is, how to install it, one runnable example and its status.</p>
+<h3 id="software-roles">Software roles<a class="headerlink" href="#software-roles" title="Permanent link">&para;</a></h3>
+<p>Every software repository has one primary lifecycle role. Roles refine the existing <code>software</code> kind; they do not
+create new layouts or handbook profiles.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Product boundary</th>
+<th>Release and validation boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app</code></td>
+<td>User-facing desktop, web, mobile or server product</td>
+<td>Application installer, package or deployment</td>
+</tr>
+<tr>
+<td><code>addon</code></td>
+<td>Extension installed into a named host</td>
+<td>Host version and marketplace or installer</td>
+</tr>
+<tr>
+<td><code>integration</code></td>
+<td>Connector across a service or API boundary</td>
+<td>API contract, authentication model and deployment</td>
+</tr>
+<tr>
+<td><code>workbench</code></td>
+<td>Host-specific workspace or tool collection</td>
+<td>Host package manager and supported host versions</td>
+</tr>
+<tr>
+<td><code>library</code></td>
+<td>Reusable runtime or headless implementation</td>
+<td>Language package and public API compatibility</td>
+</tr>
+<tr>
+<td><code>spec</code></td>
+<td>Versioned schema, protocol or interchange contract</td>
+<td>Specification version, bindings and conformance suite</td>
+</tr>
+</tbody>
+</table>
+<p>The README states the primary role, host or runtime, release channel, supported interface ranges and known losses.
+An add-on, integration or workbench keeps the host-dependent boundary thin enough to test its mapping and business
+logic without the host. Host-free tests do not count as host validation.</p>
+<h2 id="product-traceability">Product traceability<a class="headerlink" href="#product-traceability" title="Permanent link">&para;</a></h2>
+<p>A connected product keeps these records in version control, using formats that its local checks can validate:</p>
+<ul>
+<li>stable product and interface requirement IDs with source, rationale and owner;</li>
+<li>interface or schema versions and explicit compatibility ranges;</li>
+<li>implementation and test links for every requirement, plus a verification matrix that records result and evidence;</li>
+<li>dependency and downstream-consumer maps, including pinned robot assets and source provenance;</li>
+<li>risks, known losses and anomalies with impact, mitigation and status;</li>
+<li>change-impact notes for interface, requirement, dependency or product-boundary changes; and</li>
+<li>release evidence that identifies the exact commit, inputs, generated artifacts and applicable checks.</li>
+</ul>
+<p>Traceability is bidirectional: a requirement reaches an implementation and a test, while a test, interface and
+release artifact point back to the requirements they verify. Cross-repository evidence uses immutable commit, tag,
+release or artifact identifiers rather than a branch URL.</p>
+<h3 id="validation-status">Validation status<a class="headerlink" href="#validation-status" title="Permanent link">&para;</a></h3>
+<p>Evidence labels its environment as one of <code>automated</code>, <code>simulated</code>, <code>mocked</code>, <code>host</code>, <code>target-runtime</code> or <code>hardware</code>.
+It records the version, platform, date, input or fixture, result and durable evidence link. <code>Host not available</code>,
+<code>credentials not configured</code>, <code>runtime load not run</code> and <code>hardware not run</code> are valid, explicit outcomes. They are
+never converted into a pass because schema, mock or syntax checks succeeded.</p>
+<p>This traceability model borrows useful controls from high-assurance development. Unless a product has a separate,
+approved compliance plan, it makes no claim of medical-device or safety-standard compliance, certification,
+regulatory approval, clinical safety or physical-hardware validation.</p>
+<h2 id="release-evidence">Release evidence<a class="headerlink" href="#release-evidence" title="Permanent link">&para;</a></h2>
+<p>A release records the source commit and tag, toolchain and dependency locks, supported interface ranges, test and
+conformance summaries, validation-status matrix, known losses and anomalies, release notes and checksums. Where the
+tooling supports them, it also includes an SBOM, notices and signed build provenance. Evidence is regenerated from
+the release commit; copied or hand-edited results from another revision are not release evidence.</p>
 <h2 id="the-gate">The gate<a class="headerlink" href="#the-gate" title="Permanent link">&para;</a></h2>
 <p>One required job, <code>gate</code>, fails the pull request when any of these fails: the handbook check, format and lint per
 language, the unit tests, the strict docs build, the figure and no-Mermaid check, the installer or package build,

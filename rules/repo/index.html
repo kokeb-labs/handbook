@@ -1288,6 +1288,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#kb-repo-032" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-032: A software repository declares one primary lifecycle role
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-033" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-033: Connected software keeps bidirectional product traceability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-034: Validation evidence states the environment actually exercised
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1629,6 +1662,8 @@
       
         
           
+        
+      
         
       
         
@@ -2167,6 +2202,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#kb-repo-032" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-032: A software repository declares one primary lifecycle role
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-033" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-033: Connected software keeps bidirectional product traceability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kb-repo-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KB-REPO-034: Validation evidence states the environment actually exercised
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2390,6 +2458,24 @@
 <td>must</td>
 <td>software, robot, assets</td>
 <td>checked</td>
+</tr>
+<tr>
+<td><a href="#kb-repo-032">KB-REPO-032</a> A software repository declares one primary lifecycle role</td>
+<td>must</td>
+<td>software</td>
+<td>review</td>
+</tr>
+<tr>
+<td><a href="#kb-repo-033">KB-REPO-033</a> Connected software keeps bidirectional product traceability</td>
+<td>must</td>
+<td>software</td>
+<td>review</td>
+</tr>
+<tr>
+<td><a href="#kb-repo-034">KB-REPO-034</a> Validation evidence states the environment actually exercised</td>
+<td>must</td>
+<td>software</td>
+<td>review</td>
 </tr>
 </tbody>
 </table>
@@ -2817,6 +2903,53 @@ repository when <code>redistributable</code> is false.</p>
 </ul>
 <p><em>See also:</em> <a href="../../adr/0028-software-repository-kind/">ADR-0028</a></p>
 <p><em>Explained in:</em> <a href="../../standards/software/#large-files">standards/software.md</a></p>
+<h2 id="kb-repo-032">KB-REPO-032: A software repository declares one primary lifecycle role<a class="headerlink" href="#kb-repo-032" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01; machine-readable role metadata awaits checker support.</p>
+</div>
+<p><strong>MUST</strong> · software · since 1.0 · enforced from 2027-03-01</p>
+<p>A software repository declares one primary role: app, addon, integration, workbench, library or spec. Its README names
+the host or runtime, release channel, supported interface ranges and known losses. The role refines <code>kind: software</code>; it
+does not create another repository kind.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li>review: The README declares one role and the corresponding host, release and compatibility boundaries.</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0030-software-roles-and-traceability/">ADR-0030</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/#software-roles">standards/software.md</a></p>
+<h2 id="kb-repo-033">KB-REPO-033: Connected software keeps bidirectional product traceability<a class="headerlink" href="#kb-repo-033" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01; a common machine-readable traceability schema is planned.</p>
+</div>
+<p><strong>MUST</strong> · software · since 1.0 · enforced from 2027-03-01</p>
+<p>A connected software product keeps stable requirement IDs, interface and schema versions, implementation and test links,
+a verification matrix, dependency and consumer maps, provenance, risks and known losses, change impact and release
+evidence. Cross-repository links identify immutable commits, tags, releases or artifacts.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li>review: Every requirement traces to implementation and verification, and every release evidence item names the exact
+  revision.</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0030-software-roles-and-traceability/">ADR-0030</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/#product-traceability">standards/software.md</a></p>
+<h2 id="kb-repo-034">KB-REPO-034: Validation evidence states the environment actually exercised<a class="headerlink" href="#kb-repo-034" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Proposed</p>
+<p>Warns until 2027-03-01.</p>
+</div>
+<p><strong>MUST</strong> · software · since 1.0 · enforced from 2027-03-01</p>
+<p>Verification evidence labels results as automated, simulated, mocked, host, target-runtime or hardware and records
+version, platform, date, input, result and evidence. A missing host, credential, runtime or robot is <code>not run</code>; mock,
+schema and syntax checks never imply proprietary-host, runtime or hardware validation.</p>
+<p><em>Verified by:</em></p>
+<ul>
+<li>review: The verification and release matrices separate every environment and use <code>not run</code> where applicable.</li>
+<li>review: The repository makes no unsupported compliance, certification, regulatory or hardware-validation claim.</li>
+</ul>
+<p><em>See also:</em> <a href="../../adr/0030-software-roles-and-traceability/">ADR-0030</a></p>
+<p><em>Explained in:</em> <a href="../../standards/software/#validation-status">standards/software.md</a></p>
 
 
 
