@@ -36,6 +36,9 @@ What every repository contains and declares.
 | [KB-REPO-029](#kb-repo-029) A robot repository has the robot layout | must | robot | checked |
 | [KB-REPO-030](#kb-repo-030) An assets repository has the assets layout and no large plain files | must | assets | checked |
 | [KB-REPO-031](#kb-repo-031) Binary CAD and model files are Git LFS objects | must | software, robot, assets | checked |
+| [KB-REPO-032](#kb-repo-032) A software repository declares one primary lifecycle role | must | software | review |
+| [KB-REPO-033](#kb-repo-033) Connected software keeps bidirectional product traceability | must | software | review |
+| [KB-REPO-034](#kb-repo-034) Validation evidence states the environment actually exercised | must | software | review |
 
 ## KB-REPO-001: Required root files { #kb-repo-001 }
 
@@ -608,3 +611,65 @@ repository when `redistributable` is false.
 *See also:* [ADR-0028](../adr/0028-software-repository-kind.md)
 
 *Explained in:* [standards/software.md](../standards/software.md#large-files)
+
+## KB-REPO-032: A software repository declares one primary lifecycle role { #kb-repo-032 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01; machine-readable role metadata awaits checker support.
+
+**MUST** · software · since 1.0 · enforced from 2027-03-01
+
+A software repository declares one primary role: app, addon, integration, workbench, library or spec. Its README names
+the host or runtime, release channel, supported interface ranges and known losses. The role refines `kind: software`; it
+does not create another repository kind.
+
+*Verified by:*
+
+- review: The README declares one role and the corresponding host, release and compatibility boundaries.
+
+*See also:* [ADR-0030](../adr/0030-software-roles-and-traceability.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#software-roles)
+
+## KB-REPO-033: Connected software keeps bidirectional product traceability { #kb-repo-033 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01; a common machine-readable traceability schema is planned.
+
+**MUST** · software · since 1.0 · enforced from 2027-03-01
+
+A connected software product keeps stable requirement IDs, interface and schema versions, implementation and test links,
+a verification matrix, dependency and consumer maps, provenance, risks and known losses, change impact and release
+evidence. Cross-repository links identify immutable commits, tags, releases or artifacts.
+
+*Verified by:*
+
+- review: Every requirement traces to implementation and verification, and every release evidence item names the exact
+  revision.
+
+*See also:* [ADR-0030](../adr/0030-software-roles-and-traceability.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#product-traceability)
+
+## KB-REPO-034: Validation evidence states the environment actually exercised { #kb-repo-034 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01.
+
+**MUST** · software · since 1.0 · enforced from 2027-03-01
+
+Verification evidence labels results as automated, simulated, mocked, host, target-runtime or hardware and records
+version, platform, date, input, result and evidence. A missing host, credential, runtime or robot is `not run`; mock,
+schema and syntax checks never imply proprietary-host, runtime or hardware validation.
+
+*Verified by:*
+
+- review: The verification and release matrices separate every environment and use `not run` where applicable.
+- review: The repository makes no unsupported compliance, certification, regulatory or hardware-validation claim.
+
+*See also:* [ADR-0030](../adr/0030-software-roles-and-traceability.md)
+
+*Explained in:* [standards/software.md](../standards/software.md#validation-status)

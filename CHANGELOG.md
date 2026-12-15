@@ -16,6 +16,8 @@ loosened rule is a major release.
 
 ### Added
 
+- Draft, proposed: ADR-0030 keeps app, add-on, integration, workbench, library and specification as lifecycle roles
+  within the existing `software` kind, and adds traceability and validation-evidence rules KB-REPO-032 to 034.
 - Draft, proposed: ADR-0029 (a driver for an instrument controlled from a PC is a `software` repository named
   `driver-<vendor>-<model>` in the drivers organisation; the `driver` rules stay with the kind `driver`). No rule
   changes.

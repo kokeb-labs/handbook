@@ -27,6 +27,58 @@ decided by [ADR-0027](../adr/0027-organisation-map.md).
 `.kokeb/handbook.yml` with `kind: software`, a `CODEOWNERS` file, and an `AGENTS.md` that says how to build, test
 and release. The README has what it is, how to install it, one runnable example and its status.
 
+### Software roles
+
+Every software repository has one primary lifecycle role. Roles refine the existing `software` kind; they do not
+create new layouts or handbook profiles.
+
+| Role | Product boundary | Release and validation boundary |
+| --- | --- | --- |
+| `app` | User-facing desktop, web, mobile or server product | Application installer, package or deployment |
+| `addon` | Extension installed into a named host | Host version and marketplace or installer |
+| `integration` | Connector across a service or API boundary | API contract, authentication model and deployment |
+| `workbench` | Host-specific workspace or tool collection | Host package manager and supported host versions |
+| `library` | Reusable runtime or headless implementation | Language package and public API compatibility |
+| `spec` | Versioned schema, protocol or interchange contract | Specification version, bindings and conformance suite |
+
+The README states the primary role, host or runtime, release channel, supported interface ranges and known losses.
+An add-on, integration or workbench keeps the host-dependent boundary thin enough to test its mapping and business
+logic without the host. Host-free tests do not count as host validation.
+
+## Product traceability
+
+A connected product keeps these records in version control, using formats that its local checks can validate:
+
+- stable product and interface requirement IDs with source, rationale and owner;
+- interface or schema versions and explicit compatibility ranges;
+- implementation and test links for every requirement, plus a verification matrix that records result and evidence;
+- dependency and downstream-consumer maps, including pinned robot assets and source provenance;
+- risks, known losses and anomalies with impact, mitigation and status;
+- change-impact notes for interface, requirement, dependency or product-boundary changes; and
+- release evidence that identifies the exact commit, inputs, generated artifacts and applicable checks.
+
+Traceability is bidirectional: a requirement reaches an implementation and a test, while a test, interface and
+release artifact point back to the requirements they verify. Cross-repository evidence uses immutable commit, tag,
+release or artifact identifiers rather than a branch URL.
+
+### Validation status
+
+Evidence labels its environment as one of `automated`, `simulated`, `mocked`, `host`, `target-runtime` or `hardware`.
+It records the version, platform, date, input or fixture, result and durable evidence link. `Host not available`,
+`credentials not configured`, `runtime load not run` and `hardware not run` are valid, explicit outcomes. They are
+never converted into a pass because schema, mock or syntax checks succeeded.
+
+This traceability model borrows useful controls from high-assurance development. Unless a product has a separate,
+approved compliance plan, it makes no claim of medical-device or safety-standard compliance, certification,
+regulatory approval, clinical safety or physical-hardware validation.
+
+## Release evidence
+
+A release records the source commit and tag, toolchain and dependency locks, supported interface ranges, test and
+conformance summaries, validation-status matrix, known losses and anomalies, release notes and checksums. Where the
+tooling supports them, it also includes an SBOM, notices and signed build provenance. Evidence is regenerated from
+the release commit; copied or hand-edited results from another revision are not release evidence.
+
 ## The gate
 
 One required job, `gate`, fails the pull request when any of these fails: the handbook check, format and lint per
