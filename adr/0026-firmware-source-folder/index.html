@@ -2157,7 +2157,7 @@ HAL, and in an application three more plus a <code>deps/</code> folder, all amon
 <code>_config/</code>. A reader could not tell at a glance what is compiled into an image. A HAL test or an application had to
 name three paths, and the HAL's private <code>lib/</code> was exported <code>PUBLIC</code>, so <code>"managers/valve_bank.hpp"</code> reached anything
 that linked the compose target.</p>
-<p>The study of the earlier pw-controller layout found one answer to "where is the code?" (<code>firmware/</code>) and a HAL with
+<p>The study of an earlier controller project's layout found one answer to "where is the code?" (<code>firmware/</code>) and a HAL with
 one code folder, and also what to avoid: leftover folders and aliases after a move, an <code>api/</code> that was not
 header-only, tests outside the package they test, and one root <code>CMakeLists.txt</code> that carried every feature flag.
 The owner asked for one folder name, <code>firmware/</code>, in both kinds of repository.</p>
