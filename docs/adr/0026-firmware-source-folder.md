@@ -17,7 +17,7 @@ HAL, and in an application three more plus a `deps/` folder, all among `tests/`,
 name three paths, and the HAL's private `lib/` was exported `PUBLIC`, so `"managers/valve_bank.hpp"` reached anything
 that linked the compose target.
 
-The study of the earlier pw-controller layout found one answer to "where is the code?" (`firmware/`) and a HAL with
+The study of an earlier controller project's layout found one answer to "where is the code?" (`firmware/`) and a HAL with
 one code folder, and also what to avoid: leftover folders and aliases after a move, an `api/` that was not
 header-only, tests outside the package they test, and one root `CMakeLists.txt` that carried every feature flag.
 The owner asked for one folder name, `firmware/`, in both kinds of repository.
