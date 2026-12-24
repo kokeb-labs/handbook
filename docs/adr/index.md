@@ -36,6 +36,7 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0028](0028-software-repository-kind.md) | Repository kinds `software`, `robot` and `assets`, their layouts, and how a model is shown in the docs | Proposed; adds KB-REPO-028 to 030 |
 | [0029](0029-host-side-instrument-drivers.md) | A driver for an instrument controlled from a PC is a `software` repository named `driver-*`, in the drivers organisation | Proposed; amends ADR-0027 |
 | [0030](0030-software-roles-and-traceability.md) | Software roles and end-to-end traceability without unsupported validation or compliance claims | Proposed; adds KB-REPO-032 to 034 |
+| [0031](0031-gateware-repository-kind.md) | A repository kind `gateware` for FPGA and CPLD designs, its layout and rules | Proposed; adds KB-HDL-001 to 010 and KB-REPO-035 |
 
 ## Format
 

@@ -1,0 +1,202 @@
+---
+area: gateware
+prefix: KB-HDL
+title: Gateware
+intro: >-
+  Designs for FPGAs and CPLDs: how the behaviour is written, how the logic is checked, and what may be claimed before a
+  board has run it. All rules are proposed and come from one design.
+rules:
+  - id: KB-HDL-001
+    title: The behaviour is written before the logic
+    statement: >-
+      A gateware repository states its behaviour in numbered rules, each with a source, before the logic is written.
+      A choice that the board's documents do not settle is an open point with a proposal and a reason, and the logic
+      follows the rule, never the other way round.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          A change of behaviour changes the rule and its test in the same pull request.
+    rationale: >-
+      A reviewer can judge a rule in minutes and a state machine in hours.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#develop"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-002
+    title: "Numbers have one source and hold over the clock's tolerance"
+    statement: >-
+      Each time constant is defined once, with its source and its limits, and every limit is checked at both ends of
+      the clock's tolerance. Headers and tables are generated from that definition.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          No literal time in the logic; the generated files are up to date.
+    rationale: >-
+      An internal oscillator can be several percent off, which breaks a limit that looks right at the nominal clock.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#develop"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-003
+    title: Pins come from the netlist
+    statement: >-
+      The pin table agrees with the netlist of the board at a named commit: ball, net, direction, and the resistor
+      that sets the idle level. A line that would float while the chip is blank or in use has a pull.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          The pull request names the board commit, and a script compares the table with it.
+    rationale: >-
+      Pin lists and documents fall behind the schematic; the netlist is what gets built.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#develop"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-004
+    title: One clock domain unless a reason is written down
+    statement: >-
+      A design uses one clock, no gated or derived clock, no latch and no asynchronous reset in the logic. Every
+      input passes two flip-flops before use. An exception is written down with its reason and its own check. A
+      script confirms this on the netlist after elaboration.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          The structure check runs in CI, and each exception is listed in the architecture page.
+    rationale: >-
+      Clock-crossing faults do not show in simulation and are rare on a bench.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#develop"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-005
+    title: Outputs that move energy default to off and have one driver
+    statement: >-
+      An output that switches a supply, a valve, a motor or a heater is a register that resets to off, is driven by
+      one module, and turns on only on a request while every condition of its rule holds. The board holds it off
+      while the chip is blank.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          One module drives each such output; a proof or a test shows it off after reset and on every fault.
+    rationale: >-
+      One place to review, and no glitch from combinational logic.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#develop"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-006
+    title: The simulation models the board with real delays
+    statement: >-
+      The design is simulated against a model of the board whose parts have the delays, polarities and power-off
+      levels of their data sheets, and which checks in every clock what must always hold.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          Each modelled delay names its part; a part whose figure is not confirmed is listed as an open point.
+    rationale: >-
+      A fast model hides exactly the faults that a slow part causes.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#validate"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-007
+    title: Safety properties are proven, not only simulated
+    statement: >-
+      Each rule about an output that moves energy has a proof over all input sequences where a tool can give one,
+      with the solver and its version pinned. A proof that does not finish counts as failed.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          Each safety rule names its proof, or says why there is none.
+    rationale: >-
+      Simulation shows the sequences somebody thought of.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#validate"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-008
+    title: A check counts after it has caught a fault
+    statement: >-
+      A safety rule is called verified only when at least one fault, put into the logic on purpose, makes the check
+      named for that rule fail. The faults are kept in the repository and run in CI.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          Every verified safety rule has an entry in the list of deliberate faults.
+    rationale: >-
+      On the first design several tests passed with their rule broken.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#validate"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-009
+    title: A second reader checks rules and logic separately
+    statement: >-
+      Before a design is used on a board, somebody who did not write it compares the rules with the netlist, and the
+      logic with the rules, and writes down findings and what was not read.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          The pull request links both sets of findings and what was done about each.
+    rationale: >-
+      Author, model and tests share the same assumptions; the most serious fault of the first design was found this
+      way.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#validate"
+    origin: ["decision:ADR-0031"]
+
+  - id: KB-HDL-010
+    title: The state of the vendor build and the hardware is said plainly
+    statement: >-
+      README and release notes say whether the design was built with the vendor's tool, whether timing was met
+      there, and whether it ran on a board, with a link to the report or log. An estimate from other tools is called
+      an estimate.
+    level: must
+    status: proposed
+    since: "1.0"
+    enforce_from: "2027-03-01"
+    applies: {profiles: [gateware]}
+    verify:
+      - review: >-
+          No claim without a linked report.
+    rationale: >-
+      A clean simulation is easily read as a working board.
+    refs: [{adr: 31}]
+    page: "standards/gateware.md#validate"
+    origin: ["decision:ADR-0031"]

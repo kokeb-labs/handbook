@@ -39,6 +39,7 @@ What every repository contains and declares.
 | [KB-REPO-032](#kb-repo-032) A software repository declares one primary lifecycle role | must | software | review |
 | [KB-REPO-033](#kb-repo-033) Connected software keeps bidirectional product traceability | must | software | review |
 | [KB-REPO-034](#kb-repo-034) Validation evidence states the environment actually exercised | must | software | review |
+| [KB-REPO-035](#kb-repo-035) A gateware repository has the gateware layout | must | gateware | checked |
 
 ## KB-REPO-001: Required root files { #kb-repo-001 }
 
@@ -673,3 +674,24 @@ schema and syntax checks never imply proprietary-host, runtime or hardware valid
 *See also:* [ADR-0030](../adr/0030-software-roles-and-traceability.md)
 
 *Explained in:* [standards/software.md](../standards/software.md#validation-status)
+
+## KB-REPO-035: A gateware repository has the gateware layout { #kb-repo-035 }
+
+!!! note "Proposed"
+
+    Warns until 2027-03-01, then fails CI.
+
+**MUST** · gateware · since 1.0 · enforced from 2027-03-01
+
+A gateware repository's root holds `src/` (`rtl/`, `constraints/` and one folder per vendor tool), `tests/`, `docs/`,
+`tools/` and `_config/`, plus `.github/`, `.kokeb/`, `AGENTS.md` and the files KB-REPO-001 requires. Project files that
+a vendor tool generates are not committed.
+
+*Verified by:*
+
+- `repo-layout` (implemented): the committed root entries match the layout for the repository's kind (drivers and
+  templates today)
+
+*See also:* [ADR-0011](../adr/0011-repository-root-layout.md); [ADR-0031](../adr/0031-gateware-repository-kind.md)
+
+*Explained in:* [standards/gateware.md](../standards/gateware.md)

@@ -16,6 +16,8 @@ loosened rule is a major release.
 
 ### Added
 
+- Draft, proposed: ADR-0031 (kind `gateware` for FPGA and CPLD designs), rules KB-HDL-001 to 010 and KB-REPO-035, and
+  the page Standards > Gateware. They come from one design that has not run on a board yet.
 - Draft, proposed: ADR-0030 keeps app, add-on, integration, workbench, library and specification as lifecycle roles
   within the existing `software` kind, and adds traceability and validation-evidence rules KB-REPO-032 to 034.
 - Draft, proposed: ADR-0029 (a driver for an instrument controlled from a PC is a `software` repository named
