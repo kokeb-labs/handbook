@@ -14,11 +14,12 @@ is not built yet. *Review*: verified in review against the pull-request checklis
 | [C++ code](cpp.md) | 103 | 46 | 38 | 19 | 44% |
 | [C++20 profile](cpp20.md) | 40 | 32 | 8 | 0 | 80% |
 | [Documentation](docs.md) | 35 | 15 | 13 | 7 | 42% |
+| [Gateware](gateware.md) | 10 | 0 | 0 | 10 | 0% |
 | [Git, review and release](git.md) | 21 | 6 | 14 | 1 | 28% |
 | [Hardware and porting](hardware.md) | 9 | 0 | 8 | 1 | 0% |
-| [Repository](repo.md) | 23 | 16 | 4 | 3 | 69% |
+| [Repository](repo.md) | 24 | 17 | 4 | 3 | 70% |
 | [Testing](testing.md) | 21 | 8 | 11 | 2 | 38% |
-| **All** | 344 | 142 | 154 | 48 | 41% |
+| **All** | 355 | 143 | 154 | 58 | 40% |
 
 ## Checks still to build
 
