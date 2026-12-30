@@ -16,6 +16,8 @@ loosened rule is a major release.
 
 ### Added
 
+- Draft, proposed: ADR-0032 asks for requirements traced to host tests from level high (before: safety only), with
+  `// Implements:` tags for safety requirements only. Report only while it is a pilot; no rule or gate changes.
 - Draft, proposed: ADR-0030 keeps app, add-on, integration, workbench, library and specification as lifecycle roles
   within the existing `software` kind, and adds traceability and validation-evidence rules KB-REPO-032 to 034.
 - Draft, proposed: ADR-0029 (a driver for an instrument controlled from a PC is a `software` repository named

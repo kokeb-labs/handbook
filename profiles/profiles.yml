@@ -24,12 +24,12 @@ levels:
   high:
     summary: >-
       Code other teams build products on: drivers, kb-core, HALs. Adds sanitizers, a coverage floor, strict static
-      analysis, documented public API, compile checks on every supported compiler and target, and a recorded
-      deviation for every suppressed finding.
+      analysis, documented public API, compile checks on every supported compiler and target, a recorded
+      deviation for every suppressed finding, and requirements traced to host tests (report only for now).
   safety:
     summary: >-
       Components meant to be qualified as part of a safety-classified product (for example software of a medical
-      device in IEC 62304 class C). Adds requirement-to-test traceability, branch coverage with justified gaps,
+      device in IEC 62304 class C). Adds enforced requirement traceability, branch coverage with justified gaps,
       the coding-standard compliance matrix, a commercial MISRA checker run, an anomaly list and a signed evidence
       package per release.
 
