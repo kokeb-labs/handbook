@@ -17,19 +17,36 @@ from the same checks that guard every pull request, so it cannot drift from the 
 | Test report: every test, its result, on which compilers and targets | ✓ | ✓ | host and cross builds |
 | Coverage report, lines and branches | ✓ | ✓ | coverage job |
 | Static analysis results (clang-tidy, cppcheck) | ✓ | ✓ | lint jobs |
-| Requirements and their trace to code and to tests |  | ✓ | traceability check |
+| Requirements, their trace to tests (safety requirements also to code) and each linked test's result | ✓ | ✓ | traceability check |
 | Justification of every uncovered branch |  | ✓ | maintainers, checked for completeness |
 | MISRA compliance summary and the commercial checker's report |  | ✓ | compliance matrix and checker run |
 | Known anomalies: every open defect that affects the release, with its impact |  | ✓ | issue tracker export |
 | Signature over the whole package |  | ✓ | release workflow |
 
-## Requirements and traceability (safety)
+## Requirements and traceability
 
-A safety component keeps its requirements in `docs/requirements.yml`, one entry per requirement with an ID
-(`REQ-<component>-NNN`), the statement, and its source (datasheet section, standard clause, or design decision).
-Code and tests point at requirement IDs in comments (`// Implements: REQ-XMPL100-012`, `// Verifies:
-REQ-XMPL100-012`). The traceability check fails when a requirement has no implementing code or no verifying test,
-or when code or a test cites an ID that does not exist.
+From level **high**, a component keeps its requirements in `docs/requirements.yml`, one entry per requirement: an ID
+(`REQ-<component>-NNN`), a version, one testable statement, its source (datasheet section, standard clause or design
+decision), whether it is a safety requirement, and a status. This comes in as a pilot that only reports
+([ADR-0032](adr/0032-traceability-at-high.md)); no gate fails on it yet.
+
+- **Tests** name the requirements they verify in one comment line above the test: `// Verifies: REQ-XMPL100-012`.
+- **Code** names a requirement (`// Implements: REQ-XMPL100-012`) only when it is a safety requirement: one whose
+  failure can mislead or harm at the component's own level.
+- **A changed requirement gets a new version**, and every tag must then name it (`REQ-XMPL100-012@2`), so each test is
+  looked at again. An ID is never reused.
+- **A person approves requirements.** Until then their status is `proposed`, and the evidence says so.
+- **Results come only from the CI test run**, never from a hand-written file. The matrix with the results is kept with
+  the run and attached to the release.
+- **Hardware is its own column.** It says "not run" until a bench record exists; a host test never fills it.
+
+The [traceability check](https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md) reports a requirement
+with no test, a safety requirement with no code, a tag with an unknown ID or an old version, and a linked test that
+failed or did not run. It cannot show that the list of requirements is complete or that a test proves its requirement:
+a reviewer decides that.
+
+A component describes this evidence as "Requirements traced to host tests; not verified on hardware; not certified",
+and never as certified or medical grade.
 
 ## Known anomalies
 

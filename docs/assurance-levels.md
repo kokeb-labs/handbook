@@ -8,8 +8,8 @@ more of them and ask for more evidence.
 | Level | For | Adds |
 | --- | --- | --- |
 | **standard** | Every repository: tools, examples, documentation | Format, lint, static analysis, host tests, strict docs build, DCO, the CI gate |
-| **high** | Code others build products on: drivers, kb-core, board HALs | Sanitizers; a coverage floor (85% lines, 75% branches); builds for every supported target; warning-free Doxygen on the public API; a deviation record for every suppressed finding; register layouts asserted |
-| **safety** | Components meant to be qualified inside a safety-classified product, such as the software of an IEC 62304 class C medical device | Requirements traced to code and tests; every reachable branch covered, each gap justified; the [coding-standard compliance matrix](coding-standards.md) with a commercial MISRA checker run; an anomaly list; a signed [evidence package](evidence.md) per release |
+| **high** | Code others build products on: drivers, kb-core, board HALs | Sanitizers; a coverage floor (85% lines, 75% branches); builds for every supported target; warning-free Doxygen on the public API; a deviation record for every suppressed finding; register layouts asserted; [requirements traced to host tests](evidence.md#requirements-and-traceability) (report only for now) |
+| **safety** | Components meant to be qualified inside a safety-classified product, such as the software of an IEC 62304 class C medical device | Requirement traceability enforced, safety requirements traced to code as well; every reachable branch covered, each gap justified; the [coding-standard compliance matrix](coding-standards.md) with a commercial MISRA checker run; an anomaly list; a signed [evidence package](evidence.md) per release |
 
 ## Choosing a level
 
