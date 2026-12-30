@@ -76,7 +76,7 @@
 
 
     
-  <link rel="stylesheet" href="../assets/kokeb/kokeb.css">
+  <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
 
     
       
@@ -995,6 +995,8 @@
       
         
       
+        
+      
     
     
     
@@ -1201,12 +1203,12 @@ more of them and ask for more evidence.</p>
 <tr>
 <td><strong>high</strong></td>
 <td>Code others build products on: drivers, kb-core, board HALs</td>
-<td>Sanitizers; a coverage floor (85% lines, 75% branches); builds for every supported target; warning-free Doxygen on the public API; a deviation record for every suppressed finding; register layouts asserted</td>
+<td>Sanitizers; a coverage floor (85% lines, 75% branches); builds for every supported target; warning-free Doxygen on the public API; a deviation record for every suppressed finding; register layouts asserted; <a href="../evidence/#requirements-and-traceability">requirements traced to host tests</a> (report only for now)</td>
 </tr>
 <tr>
 <td><strong>safety</strong></td>
 <td>Components meant to be qualified inside a safety-classified product, such as the software of an IEC 62304 class C medical device</td>
-<td>Requirements traced to code and tests; every reachable branch covered, each gap justified; the <a href="../coding-standards/">coding-standard compliance matrix</a> with a commercial MISRA checker run; an anomaly list; a signed <a href="../evidence/">evidence package</a> per release</td>
+<td>Requirement traceability enforced, safety requirements traced to code as well; every reachable branch covered, each gap justified; the <a href="../coding-standards/">coding-standard compliance matrix</a> with a commercial MISRA checker run; an anomaly list; a signed <a href="../evidence/">evidence package</a> per release</td>
 </tr>
 </tbody>
 </table>
@@ -1345,7 +1347,7 @@ evidence a manufacturer's process asks for exists, is complete, and was produced
   
       <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
       
-    <script>
+    <script defer src="../assets/kokeb/kb-learn.js"></script><script>
     (function () {
       function fix() {
         var buttons = document.querySelectorAll(".md-version__current");

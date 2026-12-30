@@ -76,7 +76,7 @@
 
 
     
-  <link rel="stylesheet" href="../assets/kokeb/kokeb.css">
+  <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
 
     
       
@@ -848,10 +848,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#requirements-and-traceability-safety" class="md-nav__link">
+  <a href="#requirements-and-traceability" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Requirements and traceability (safety)
+        Requirements and traceability
       
     </span>
   </a>
@@ -1075,6 +1075,8 @@
       
         
       
+        
+      
     
     
     
@@ -1224,10 +1226,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#requirements-and-traceability-safety" class="md-nav__link">
+  <a href="#requirements-and-traceability" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Requirements and traceability (safety)
+        Requirements and traceability
       
     </span>
   </a>
@@ -1335,8 +1337,8 @@ from the same checks that guard every pull request, so it cannot drift from the 
 <td>lint jobs</td>
 </tr>
 <tr>
-<td>Requirements and their trace to code and to tests</td>
-<td></td>
+<td>Requirements, their trace to tests (safety requirements also to code) and each linked test's result</td>
+<td>✓</td>
 <td>✓</td>
 <td>traceability check</td>
 </tr>
@@ -1366,12 +1368,28 @@ from the same checks that guard every pull request, so it cannot drift from the 
 </tr>
 </tbody>
 </table>
-<h2 id="requirements-and-traceability-safety">Requirements and traceability (safety)<a class="headerlink" href="#requirements-and-traceability-safety" title="Permanent link">&para;</a></h2>
-<p>A safety component keeps its requirements in <code>docs/requirements.yml</code>, one entry per requirement with an ID
-(<code>REQ-&lt;component&gt;-NNN</code>), the statement, and its source (datasheet section, standard clause, or design decision).
-Code and tests point at requirement IDs in comments (<code>// Implements: REQ-XMPL100-012</code>, <code>// Verifies:
-REQ-XMPL100-012</code>). The traceability check fails when a requirement has no implementing code or no verifying test,
-or when code or a test cites an ID that does not exist.</p>
+<h2 id="requirements-and-traceability">Requirements and traceability<a class="headerlink" href="#requirements-and-traceability" title="Permanent link">&para;</a></h2>
+<p>From level <strong>high</strong>, a component keeps its requirements in <code>docs/requirements.yml</code>, one entry per requirement: an ID
+(<code>REQ-&lt;component&gt;-NNN</code>), a version, one testable statement, its source (datasheet section, standard clause or design
+decision), whether it is a safety requirement, and a status. This comes in as a pilot that only reports
+(<a href="../adr/0032-traceability-at-high/">ADR-0032</a>); no gate fails on it yet.</p>
+<ul>
+<li><strong>Tests</strong> name the requirements they verify in one comment line above the test: <code>// Verifies: REQ-XMPL100-012</code>.</li>
+<li><strong>Code</strong> names a requirement (<code>// Implements: REQ-XMPL100-012</code>) only when it is a safety requirement: one whose
+  failure can mislead or harm at the component's own level.</li>
+<li><strong>A changed requirement gets a new version</strong>, and every tag must then name it (<code>REQ-XMPL100-012@2</code>), so each test is
+  looked at again. An ID is never reused.</li>
+<li><strong>A person approves requirements.</strong> Until then their status is <code>proposed</code>, and the evidence says so.</li>
+<li><strong>Results come only from the CI test run</strong>, never from a hand-written file. The matrix with the results is kept with
+  the run and attached to the release.</li>
+<li><strong>Hardware is its own column.</strong> It says "not run" until a bench record exists; a host test never fills it.</li>
+</ul>
+<p>The <a href="https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md">traceability check</a> reports a requirement
+with no test, a safety requirement with no code, a tag with an unknown ID or an old version, and a linked test that
+failed or did not run. It cannot show that the list of requirements is complete or that a test proves its requirement:
+a reviewer decides that.</p>
+<p>A component describes this evidence as "Requirements traced to host tests; not verified on hardware; not certified",
+and never as certified or medical grade.</p>
 <h2 id="known-anomalies">Known anomalies<a class="headerlink" href="#known-anomalies" title="Permanent link">&para;</a></h2>
 <p>Open defects live as GitHub issues labelled <code>bug</code>. At release, the open ones that affect the released code are
 exported with their impact and workaround, which is what a manufacturer's evaluation of known anomalies in
@@ -1498,7 +1516,7 @@ off-the-shelf software (IEC 62304 7.1.3) asks for.</p>
   
       <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
       
-    <script>
+    <script defer src="../assets/kokeb/kb-learn.js"></script><script>
     (function () {
       function fix() {
         var buttons = document.querySelectorAll(".md-version__current");
