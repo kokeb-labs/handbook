@@ -37,7 +37,7 @@ supersedes it, and the old one gets a `Superseded by ADR-NNNN` status.
 | [0029](0029-host-side-instrument-drivers.md) | A driver for an instrument controlled from a PC is a `software` repository named `driver-*`, in the drivers organisation | Proposed; amends ADR-0027 |
 | [0030](0030-software-roles-and-traceability.md) | Software roles and end-to-end traceability without unsupported validation or compliance claims | Proposed; adds KB-REPO-032 to 034 |
 | [0032](0032-traceability-at-high.md) | Requirements traced to host tests from level high; `Implements:` tags for safety requirements only | Proposed; report only during the pilot |
-| [0033](0033-product-repositories.md) | Repositories of a product with its own board, two classes of firmware, a light board support package | Proposed |
+| [0033](0033-product-repositories.md) | Repositories of a product with its own board, two classes of firmware, a light board support package | Accepted 2026-12-31 as the default for now; rule texts follow |
 
 ## Format
 
