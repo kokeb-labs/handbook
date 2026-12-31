@@ -1948,10 +1948,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-this-is-looked-at-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When this is looked at again
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-keeps-a-move-easy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What keeps a move easy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       
         Consequences
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#follow-up-where-this-is-broken-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Follow-up: where this is broken today
       
     </span>
   </a>
@@ -1970,10 +2003,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-for-the-owner" class="md-nav__link">
+  <a href="#questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Questions for the owner
+        Questions
       
     </span>
   </a>
@@ -2110,10 +2143,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-this-is-looked-at-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When this is looked at again
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-keeps-a-move-easy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What keeps a move easy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       
         Consequences
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#follow-up-where-this-is-broken-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Follow-up: where this is broken today
       
     </span>
   </a>
@@ -2132,10 +2198,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-for-the-owner" class="md-nav__link">
+  <a href="#questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Questions for the owner
+        Questions
       
     </span>
   </a>
@@ -2169,8 +2235,9 @@
 
 <h1 id="adr-0033-repositories-of-a-product-with-its-own-board">ADR-0033: Repositories of a product with its own board<a class="headerlink" href="#adr-0033-repositories-of-a-product-with-its-own-board" title="Permanent link">&para;</a></h1>
 <ul>
-<li>Status: Proposed. The owner decides</li>
+<li>Status: Accepted, as the default for now</li>
 <li>Date: 2026-12-31</li>
+<li>Decided by: the owner</li>
 <li>Relates to: <a href="../0022-product-hals-on-kb-core/">ADR-0022</a>, <a href="../0027-organisation-map/">ADR-0027</a>,
   <a href="../0028-software-repository-kind/">ADR-0028</a>, KB-REPO-012, KB-REPO-025, KB-ARCH-009,
   <a href="../../standards/product/">product contract</a></li>
@@ -2188,13 +2255,16 @@ The handbook does not describe this set. Three points do not fit the present tex
 </ul>
 <p>Each of the products also needed a loader. One boot framework for all of them exists.</p>
 <h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<p>The owner accepted this record as the default for now. It says where a repository starts, not where it must stay. The
+platform organisation is not the only possible home, and a product line may later get an organisation of its own.</p>
 <ol>
-<li><strong>A new kind <code>product</code></strong>: requirements and risks, case, labels, documents, test procedures, release list. No firmware.
-   Its layout is the one that the product generator makes. The rule for the layout follows after two
+<li><strong>A new kind <code>product</code></strong>: requirements and risks, case, labels, documents, test procedures, release list. No
+   firmware. Its layout is the one that the product generator makes. The rule for the layout follows after two
    more products have used it.</li>
 <li><strong>Names and homes.</strong> Product <code>&lt;name&gt;</code> in the organisation of its product line. <code>board-&lt;name&gt;</code> in
    <code>kokeb-labs-boards</code>, <code>bsp-&lt;name&gt;</code> with the other board support packages, <code>app-&lt;name&gt;</code> in <code>kokeb-labs-platform</code>.
-   ADR-0027 gets this line; the rest of its table stays.</li>
+   ADR-0027 gets this line; the rest of its table stays. These homes are defaults: a product line that gets its own
+   organisation may take its boards, packages and applications with it.</li>
 <li><strong>Two classes of firmware.</strong> <em>Stack</em>: the product contract as it is. <em>Small</em>: plain C on a small controller, a main
    loop without an RTOS, and one page that states why. A small product follows the rules on safety state, faults, update
    and tests, and is excused from the rules that name kb-core, the HAL API and the layout of <code>firmware/</code>.</li>
@@ -2206,15 +2276,105 @@ The handbook does not describe this set. Three points do not fit the present tex
 <li><strong>Register code of the loader.</strong> KB-ARCH-009 gets one more permitted home: <code>ports/&lt;family&gt;/</code> in the boot framework
    repository, for start-up, flash, watchdog, reset cause and link of the loader. That code is part of the loader binary
    only. No application, board support package or HAL includes it or links to it; an application meets the loader
-   through the published header and the memory map. The rule text changes when this record is accepted.</li>
+   through the published header and the memory map. The rule text follows in its own change.</li>
+</ol>
+<h2 id="when-this-is-looked-at-again">When this is looked at again<a class="headerlink" href="#when-this-is-looked-at-again" title="Permanent link">&para;</a></h2>
+<p>The homes in point 2 are looked at again when one of these happens:</p>
+<ul>
+<li>a product line gets its own organisation, or meets the conditions for one in ADR-0027;</li>
+<li>a product line becomes a company of its own, or gets other owners, administrators or customers;</li>
+<li>a product line needs a licence, visibility or release rhythm that its present organisation does not have;</li>
+<li>a repository of a product becomes public while the others stay private.</li>
+</ul>
+<p>A new record then says what moves. The kinds, the firmware classes and the common loader do not depend on the homes.</p>
+<h2 id="what-keeps-a-move-easy">What keeps a move easy<a class="headerlink" href="#what-keeps-a-move-easy" title="Permanent link">&para;</a></h2>
+<p>These four points hold for every new tool, template and repository from now on:</p>
+<ol>
+<li><strong>No organisation name in the code of a tool, template or build file.</strong> The name comes from the location table, an
+   argument or a variable. A default value is read from the table.</li>
+<li><strong>One table of repository locations.</strong> It is <code>org/repos.json</code> in the <code>.github</code> repository, which already lists the
+   repositories of each organisation. A move changes the table once; the tools read it.</li>
+<li><strong>Links that survive a transfer.</strong> Repositories move by transfer, as ADR-0027 says, and the old name is never used
+   again, because a new repository with that name ends the redirect. Documents link to the repository on GitHub, or to
+   a documentation address that does not contain the organisation. Addresses on <code>github.io</code> do not follow a transfer,
+   and references to reusable workflows are changed by hand.</li>
+<li><strong>Release records name repository and commit.</strong> Each entry has the repository as it was called on the day of the
+   release and the full commit. A record is not rewritten after a move: the commit still identifies the content.</li>
 </ol>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>.kokeb/handbook.yml</code> can name the kind of every repository of a product.</li>
 <li>The product contract gets a first section that says for which class it holds.</li>
 <li>One template to maintain for board support packages, with two variants.</li>
-<li>Until this record is accepted, the generator makes the set as described and marks nothing as conforming to it.</li>
+<li>The product generator makes the set as described. Its homes are the defaults of point 2.</li>
+<li>The texts of KB-ARCH-009, KB-REPO-012, KB-REPO-025, the product contract and the table of ADR-0027 still have to
+  follow. Until then this record does not change what a gate checks.</li>
+<li>A move costs a transfer, one change of the location table, the workflow references and the documentation address.</li>
 </ul>
+<h2 id="follow-up-where-this-is-broken-today">Follow-up: where this is broken today<a class="headerlink" href="#follow-up-where-this-is-broken-today" title="Permanent link">&para;</a></h2>
+<p>Found on 2026-12-31 by a search for organisation names in the tools, templates and build files. Nothing here is fixed by
+this record. Names in release records and in change logs are correct and stay.</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>What is fixed in it today</th>
+<th>What it needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product generator (private)</td>
+<td>A table in the code with the organisations of board, package and application</td>
+<td>Read the location table; keep the arguments</td>
+</tr>
+<tr>
+<td><code>board-template</code>: <code>tools/setup.py</code>, <code>tools/scaffold/</code></td>
+<td>Default organisation; links to the boards organisation in the README and agent files</td>
+<td>Default from the table; the organisation as a placeholder</td>
+</tr>
+<tr>
+<td><code>driver-template</code>: <code>tools/scaffold.py</code>, <code>tools/preflight.sh</code></td>
+<td>Default organisations, organisation of the template, addresses of the handbook and scripts</td>
+<td>Read the location table; one variable for the shared organisation</td>
+</tr>
+<tr>
+<td><code>driver-template</code>, <code>board-template</code>: <code>_config/mkdocs.yml</code></td>
+<td>Address of the site and of the repository</td>
+<td>Set by the scaffold or by the docs workflow</td>
+</tr>
+<tr>
+<td><code>ci-tools</code>: <code>tools/docs-migrate.py</code>, <code>tools/catalog/catalog.py</code>, <code>ru-build.yml</code></td>
+<td>Organisation as a fallback, group of the catalogue, address of the build scripts</td>
+<td>An argument or workflow input, default from the table</td>
+</tr>
+<tr>
+<td>Workflows of all templates and products</td>
+<td><code>uses: kokeb-labs/ci-tools/...</code></td>
+<td>GitHub allows no variable here. A script that rewrites the references from the table</td>
+</tr>
+<tr>
+<td>Library pack and controller template (private)</td>
+<td>The source repository compared by its full name; default organisation</td>
+<td>Compare with the table, or by commit only</td>
+</tr>
+<tr>
+<td>Submodules and package sources</td>
+<td>Full address with the organisation</td>
+<td>Works after a transfer through the redirect; change it at the next update</td>
+</tr>
+<tr>
+<td>Rule KB-DOC-005 on the documentation address, and the links in templates</td>
+<td><code>kokeb-labs.github.io/&lt;repo&gt;/</code></td>
+<td>A documentation address of our own, once there is a domain</td>
+</tr>
+<tr>
+<td><code>org/repos.json</code></td>
+<td>No entry yet for one organisation and several newer repositories</td>
+<td>Complete it before the tools read it</td>
+</tr>
+</tbody>
+</table>
 <h2 id="alternatives-rejected">Alternatives rejected<a class="headerlink" href="#alternatives-rejected" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2242,10 +2402,11 @@ The handbook does not describe this set. Three points do not fit the present tex
 </tr>
 </tbody>
 </table>
-<h2 id="questions-for-the-owner">Questions for the owner<a class="headerlink" href="#questions-for-the-owner" title="Permanent link">&para;</a></h2>
+<h2 id="questions">Questions<a class="headerlink" href="#questions" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Is <code>kokeb-labs-platform</code> the home of all applications, or only of those without a product line of their own?</li>
-<li>Is the class <em>small</em> limited by memory size, or by the absence of an RTOS? The proposal uses the second.</li>
+<li>Answered: <code>kokeb-labs-platform</code> is the home of applications by default for now, and not the only place for them.</li>
+<li>Open: is the class <em>small</em> limited by memory size, or by the absence of an RTOS? The record uses the second until
+  the owner says otherwise.</li>
 </ul>
 
 
