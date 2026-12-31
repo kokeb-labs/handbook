@@ -16,6 +16,9 @@ loosened rule is a major release.
 
 ### Added
 
+- Draft, proposed: ADR-0033 describes the repositories of a product with its own board: a kind `product`, the homes of
+  board, board support package and application, a class for small plain C firmware, and one common loader. No rule or
+  gate changes.
 - Draft, proposed: ADR-0032 asks for requirements traced to host tests from level high (before: safety only), with
   `// Implements:` tags for safety requirements only. Report only while it is a pilot; no rule or gate changes.
 - Draft, proposed: ADR-0030 keeps app, add-on, integration, workbench, library and specification as lifecycle roles
