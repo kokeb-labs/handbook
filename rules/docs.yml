@@ -426,7 +426,8 @@ rules:
     title: Figures are generated, themed, and drawn with the right tool
     statement: >-
       Architecture and code-derived figures are figkit figures; sequences and state machines are committed SVG too.
-      Every figure has light and dark variants, and Mermaid is not used. A vendor image is an SVG or compressed PNG on a `.kb-plate`, never a screenshot of a PDF.
+      Every figure has light and dark variants, and Mermaid is not used. A vendor
+      image is an SVG or compressed PNG on a `.kb-plate`, never a screenshot of a PDF.
     level: should
     status: active
     since: "1.0"
