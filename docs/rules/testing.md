@@ -502,7 +502,9 @@ who accepted it; an entry for an item the tests now reach is removed.
 **GUIDE** · driver, library, hal (safety level and above) · since 1.0
 
 Each release of a safety component runs mutation testing (for example Mull) over library code and reviews the surviving
-mutants; each survivor gets a test or a note on why it is equivalent.
+mutants; each survivor gets a test or a note on why it is equivalent. A component that gates on the mutation score
+(ci-tools `ru-mutation`) sets the gate at 80 % or more, higher where that is realistic, and raises it as the tests
+improve, never lowers it.
 
 *Why:* Coverage shows which code ran, not whether a test would notice it being wrong.
 
