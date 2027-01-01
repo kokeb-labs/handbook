@@ -86,6 +86,11 @@ A change is done when all of these hold, and not before:
 - [ ] The README or `docs/` page and the Doxygen comments describe the change.
 - [ ] `CHANGELOG.md` has an entry under `## [Unreleased]`, under `### Breaking` if callers must change.
 - [ ] CI is green on the PR, including `CI gate / gate`.
+- [ ] Firmware is built and its host tests run under Linux too, in CI, not only on the computer it was written on.
+- [ ] Firmware of a product with a loader: CI starts the factory image, loader and application together, in the
+      emulator, where the common boot framework has one for the controller.
+- [ ] Nothing in the change or its history is a secret (KB-CI-008). A product names its threats and checks the
+      parts of its software for known weaknesses before a release.
 - [ ] Anything that needs hardware is listed in the PR as **not verified on hardware**, with the bench steps a
       human should run.
 
@@ -127,6 +132,16 @@ A change is done when all of these hold, and not before:
   see, and list them in the PR.
 - Never add product-specific code to kb-core or a driver to make one product work; propose a generic extension
   point instead ([layers.md](layers.md#product-specific-code)).
+
+### Products
+
+- Every product with an update uses the one common loader; never write a second one
+  ([ADR-0033](../adr/0033-product-repositories.md)).
+- A release is a list that names each repository with its commit ([release.md](release.md)). Change the list, not a
+  published package.
+- Logo, colours and type come from the one brand kit, as an unchanged copy.
+- Rules for boards, documents, cases and the factory stand in the hardware platform repository; its `AGENTS.md` lists
+  the home of each. Link to the home; do not copy the rule.
 
 ### Hardware and safety
 
