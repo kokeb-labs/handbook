@@ -9,6 +9,8 @@ loosened rule is a major release.
 
 ### Changed
 
+- Agents page: products (common loader, release list, brand kit), firmware tests under Linux and of the factory image in
+  the emulator, secrets and known weaknesses. Nothing is loosened.
 - KB-GIT-001 (DCO) is loosened for the organisation's own people: a pull request author whom GitHub reports as an
   owner or member, or a listed maintainer, needs no `Signed-off-by:` on their own commits. Outside contributors
   still sign off every commit, and so does anyone else whose commit is in a member's pull request. ci-tools 1.33.0
