@@ -16,6 +16,9 @@ loosened rule is a major release.
 
 ### Added
 
+- What is a driver requirement (Evidence page): one promise of the driver's software that a user relies on; not a board or
+  product duty, and not one per function or test. Four questions, where the rest goes, and how entries are merged. It
+  explains ADR-0032 and adds no rule or gate.
 - ADR-0033, accepted as the default for now: the repositories of a product with its own board. It has a kind `product`,
   the homes of board, board support package and application, a class for small plain C firmware, and one common loader.
   It also says when the homes are looked at again, what keeps a later move to another organisation easy, and which
