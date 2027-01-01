@@ -852,6 +852,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Requirements and traceability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-a-driver-requirement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a driver requirement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1232,6 +1249,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Requirements and traceability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-a-driver-requirement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a driver requirement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1388,6 +1422,46 @@ failed or did not run. It cannot show that the list of requirements is complete 
 a reviewer decides that.</p>
 <p>A component describes this evidence as "Requirements traced to host tests; not verified on hardware; not certified",
 and never as certified or medical grade.</p>
+<h3 id="what-is-a-driver-requirement">What is a driver requirement<a class="headerlink" href="#what-is-a-driver-requirement" title="Permanent link">&para;</a></h3>
+<p>A driver requirement is <strong>one promise of the driver's software that a user of the driver relies on</strong>. An entry belongs
+in the list only when every answer is yes:</p>
+<ol>
+<li><strong>Would a user care?</strong> Somebody who calls the driver would change their code, or could be harmed, if the promise were
+   broken.</li>
+<li><strong>Can the driver keep it alone?</strong> It holds whatever the board, the wiring, the supply and the application do.</li>
+<li><strong>Is it one whole promise?</strong> It is not one function, field, error code or test case of a larger one. "A shorted or
+   open sensor is an error, never a temperature" is a requirement; its margins, sides and edge cases are its tests.</li>
+<li><strong>Is it special to this driver?</strong> What the <a href="../standards/driver/">driver standard</a> asks of every driver (no heap, a
+   compile error for a wrong hook, named errors) is not repeated, unless breaking it is a safety matter here.</li>
+</ol>
+<p>What fails a question is not lost:</p>
+<table>
+<thead>
+<tr>
+<th>It is about</th>
+<th>It goes to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board, wiring, supply, sensor mounting, calibration</td>
+<td>"Integration notes" on the Contract page</td>
+</tr>
+<tr>
+<td>A limit, an order or a corner case of a promise</td>
+<td>The Contract or API page, and a test without a tag</td>
+</tr>
+<tr>
+<td>A function of the product</td>
+<td>The product's own requirements</td>
+</tr>
+</tbody>
+</table>
+<p>A sensor driver ends with about 10 to 15 entries, a motor controller with about 20. This is a hint, not a limit: many
+more usually means that functions or tests were listed. A requirement is never dropped to reach a number, and a safety
+behaviour always stays covered by one.</p>
+<p>An entry that was never approved may be merged into another or removed; its number is not used again and the changelog
+says so. An approved one stays, as <code>superseded</code>. A merge that changes what an approved entry means needs a new approval.</p>
 <h2 id="known-anomalies">Known anomalies<a class="headerlink" href="#known-anomalies" title="Permanent link">&para;</a></h2>
 <p>Open defects live as GitHub issues labelled <code>bug</code>. At release, the open ones that affect the released code are
 exported with their impact and workaround, which is what a manufacturer's evaluation of known anomalies in
