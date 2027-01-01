@@ -48,6 +48,34 @@ a reviewer decides that.
 A component describes this evidence as "Requirements traced to host tests; not verified on hardware; not certified",
 and never as certified or medical grade.
 
+### What is a driver requirement
+
+A driver requirement is **one promise of the driver's software that a user of the driver relies on**. An entry belongs
+in the list only when every answer is yes:
+
+1. **Would a user care?** Somebody who calls the driver would change their code, or could be harmed, if the promise were
+   broken.
+2. **Can the driver keep it alone?** It holds whatever the board, the wiring, the supply and the application do.
+3. **Is it one whole promise?** It is not one function, field, error code or test case of a larger one. "A shorted or
+   open sensor is an error, never a temperature" is a requirement; its margins, sides and edge cases are its tests.
+4. **Is it special to this driver?** What the [driver standard](standards/driver.md) asks of every driver (no heap, a
+   compile error for a wrong hook, named errors) is not repeated, unless breaking it is a safety matter here.
+
+What fails a question is not lost:
+
+| It is about | It goes to |
+| --- | --- |
+| Board, wiring, supply, sensor mounting, calibration | "Integration notes" on the Contract page |
+| A limit, an order or a corner case of a promise | The Contract or API page, and a test without a tag |
+| A function of the product | The product's own requirements |
+
+A sensor driver ends with about 10 to 15 entries, a motor controller with about 20. This is a hint, not a limit: many
+more usually means that functions or tests were listed. A requirement is never dropped to reach a number, and a safety
+behaviour always stays covered by one.
+
+An entry that was never approved may be merged into another or removed; its number is not used again and the changelog
+says so. An approved one stays, as `superseded`. A merge that changes what an approved entry means needs a new approval.
+
 ## Known anomalies
 
 Open defects live as GitHub issues labelled `bug`. At release, the open ones that affect the released code are
