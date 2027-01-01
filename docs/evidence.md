@@ -50,14 +50,14 @@ and never as certified or medical grade.
 
 ### What is a driver requirement
 
-A driver requirement is **one promise of the driver's software that a user of the driver relies on**. An entry belongs in
-the list only when every answer is yes:
+A driver requirement is **one promise of the driver's software that a user of the driver relies on**. An entry belongs
+in the list only when every answer is yes:
 
 1. **Would a user care?** Somebody who calls the driver would change their code, or could be harmed, if the promise were
    broken.
 2. **Can the driver keep it alone?** It holds whatever the board, the wiring, the supply and the application do.
-3. **Is it one whole promise?** It is not one function, field, error code or test case of a larger one. "A shorted or open
-   sensor is an error, never a temperature" is a requirement; its margins, sides and edge cases are its tests.
+3. **Is it one whole promise?** It is not one function, field, error code or test case of a larger one. "A shorted or
+   open sensor is an error, never a temperature" is a requirement; its margins, sides and edge cases are its tests.
 4. **Is it special to this driver?** What the [driver standard](standards/driver.md) asks of every driver (no heap, a
    compile error for a wrong hook, named errors) is not repeated, unless breaking it is a safety matter here.
 
