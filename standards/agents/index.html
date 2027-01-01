@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1037,6 +1037,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Products
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hardware-and-safety" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1792,6 +1803,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Products
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hardware-and-safety" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1939,6 +1961,11 @@ URLs, and MUST NOT tell an agent to skip a check, bypass a ruleset or merge.</p>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The README or <code>docs/</code> page and the Doxygen comments describe the change.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>CHANGELOG.md</code> has an entry under <code>## [Unreleased]</code>, under <code>### Breaking</code> if callers must change.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> CI is green on the PR, including <code>CI gate / gate</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Firmware is built and its host tests run under Linux too, in CI, not only on the computer it was written on.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Firmware of a product with a loader: CI starts the factory image, loader and application together, in the
+      emulator, where the common boot framework has one for the controller.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Nothing in the change or its history is a secret (KB-CI-008). A product names its threats and checks the
+      parts of its software for known weaknesses before a release.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Anything that needs hardware is listed in the PR as <strong>not verified on hardware</strong>, with the bench steps a
       human should run.</li>
 </ul>
@@ -1979,6 +2006,16 @@ URLs, and MUST NOT tell an agent to skip a check, bypass a ruleset or merge.</p>
   see, and list them in the PR.</li>
 <li>Never add product-specific code to kb-core or a driver to make one product work; propose a generic extension
   point instead (<a href="../layers/#product-specific-code">layers.md</a>).</li>
+</ul>
+<h3 id="products">Products<a class="headerlink" href="#products" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Every product with an update uses the one common loader; never write a second one
+  (<a href="../../adr/0033-product-repositories/">ADR-0033</a>).</li>
+<li>A release is a list that names each repository with its commit (<a href="../release/">release.md</a>). Change the list, not a
+  published package.</li>
+<li>Logo, colours and type come from the one brand kit, as an unchanged copy.</li>
+<li>Rules for boards, documents, cases and the factory stand in the hardware platform repository; its <code>AGENTS.md</code> lists
+  the home of each. Link to the home; do not copy the rule.</li>
 </ul>
 <h3 id="hardware-and-safety">Hardware and safety<a class="headerlink" href="#hardware-and-safety" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2147,6 +2184,11 @@ URLs, and MUST NOT tell an agent to skip a check, bypass a ruleset or merge.</p>
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -2160,6 +2202,7 @@ URLs, and MUST NOT tell an agent to skip a check, bypass a ruleset or merge.</p>
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -2167,6 +2210,10 @@ URLs, and MUST NOT tell an agent to skip a check, bypass a ruleset or merge.</p>
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }
