@@ -2692,7 +2692,9 @@ who accepted it; an entry for an item the tests now reach is removed.</p>
 <h2 id="kb-tst-029">KB-TST-029: At safety level, mutation testing checks that the tests check something<a class="headerlink" href="#kb-tst-029" title="Permanent link">&para;</a></h2>
 <p><strong>GUIDE</strong> · driver, library, hal (safety level and above) · since 1.0</p>
 <p>Each release of a safety component runs mutation testing (for example Mull) over library code and reviews the surviving
-mutants; each survivor gets a test or a note on why it is equivalent.</p>
+mutants; each survivor gets a test or a note on why it is equivalent. A component that gates on the mutation score
+(ci-tools <code>ru-mutation</code>) sets the gate at 80 % or more, higher where that is realistic, and raises it as the tests
+improve, never lowers it.</p>
 <p><em>Why:</em> Coverage shows which code ran, not whether a test would notice it being wrong.</p>
 <p><em>See also:</em> <a href="../../adr/0020-complexity-and-coverage/">ADR-0020</a></p>
 <h2 id="kb-tst-030">KB-TST-030: Hardware findings become model faults and tests; the model stands alone<a class="headerlink" href="#kb-tst-030" title="Permanent link">&para;</a></h2>

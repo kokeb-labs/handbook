@@ -3633,11 +3633,12 @@ lines in the headers.</p>
 <p><em>Explained in:</em> <a href="../../standards/docs/#code-on-the-site">standards/docs.md</a></p>
 <h2 id="kb-doc-026">KB-DOC-026: Figures are generated, themed, and drawn with the right tool<a class="headerlink" href="#kb-doc-026" title="Permanent link">&para;</a></h2>
 <p><strong>SHOULD</strong> · all · since 1.0</p>
-<p>Architecture and code-derived figures are figkit figures with light and dark variants; sequences and state machines are
-Mermaid. A vendor image is an SVG or compressed PNG on a <code>.kb-plate</code>, never a screenshot of a PDF.</p>
+<p>Architecture and code-derived figures are figkit figures; sequences and state machines are committed SVG too. Every
+figure has light and dark variants, and Mermaid is not used. A vendor image is an SVG or compressed PNG on a
+<code>.kb-plate</code>, never a screenshot of a PDF.</p>
 <p><em>Verified by:</em></p>
 <ul>
-<li>review: New figures use figkit or Mermaid; vendor images are SVG/PNG with .kb-plate.</li>
+<li>review: New figures are committed light and dark SVG, not Mermaid; vendor images are SVG/PNG with .kb-plate.</li>
 </ul>
 <p><em>Explained in:</em> <a href="../../standards/docs/#code-on-the-site">standards/docs.md</a></p>
 <h2 id="kb-doc-027">KB-DOC-027: A figure has one reading direction, verbs on its arrows and three tones at most<a class="headerlink" href="#kb-doc-027" title="Permanent link">&para;</a></h2>
@@ -3764,7 +3765,7 @@ sections in the order a reader needs them, ending with a next step when there is
 </div>
 <p><strong>MUST</strong> · all · since 1.0 · enforced from 2027-03-01</p>
 <p>Heading levels go down one at a time and use <code>#</code> style throughout. Every fenced code block names its language (<code>cpp</code>,
-<code>yaml</code>, <code>mermaid</code>, <code>text</code>).</p>
+<code>yaml</code>, <code>text</code>).</p>
 <p><em>Verified by:</em></p>
 <ul>
 <li><code>markdownlint/MD001</code> (implemented): markdownlint-cli2 with the org config; the parameter names the rule

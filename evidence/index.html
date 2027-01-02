@@ -1403,8 +1403,9 @@ from the same checks that guard every pull request, so it cannot drift from the 
 <h2 id="requirements-and-traceability">Requirements and traceability<a class="headerlink" href="#requirements-and-traceability" title="Permanent link">&para;</a></h2>
 <p>From level <strong>high</strong>, a component keeps its requirements in <code>docs/requirements.yml</code>, one entry per requirement: an ID
 (<code>REQ-&lt;component&gt;-NNN</code>), a version, one testable statement, its source (datasheet section, standard clause or design
-decision), whether it is a safety requirement, and a status. This comes in as a pilot that only reports
-(<a href="../adr/0032-traceability-at-high/">ADR-0032</a>); no gate fails on it yet.</p>
+decision), whether it is a safety requirement, and a status. This comes in as a pilot
+(<a href="../adr/0032-traceability-at-high/">ADR-0032</a>): a finding never blocks a merge, and a release must be complete
+(below).</p>
 <ul>
 <li><strong>Tests</strong> name the requirements they verify in one comment line above the test: <code>// Verifies: REQ-XMPL100-012</code>.</li>
 <li><strong>Code</strong> names a requirement (<code>// Implements: REQ-XMPL100-012</code>) only when it is a safety requirement: one whose
@@ -1420,6 +1421,10 @@ decision), whether it is a safety requirement, and a status. This comes in as a 
 with no test, a safety requirement with no code, a tag with an unknown ID or an old version, and a linked test that
 failed or did not run. It cannot show that the list of requirements is complete or that a test proves its requirement:
 a reviewer decides that.</p>
+<p><strong>Merges and releases.</strong> In CI a finding is a warning, so traceability never blocks a merge. A release made with
+ci-tools <a href="https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-release-firmware.md"><code>ru-release-firmware</code></a> is
+refused when the repository keeps requirements and the matrix of the tagged commit is missing or has a finding. A
+requirement that is not approved yet does not fail the release: the release notes name it.</p>
 <p>A component describes this evidence as "Requirements traced to host tests; not verified on hardware; not certified",
 and never as certified or medical grade.</p>
 <h3 id="what-is-a-driver-requirement">What is a driver requirement<a class="headerlink" href="#what-is-a-driver-requirement" title="Permanent link">&para;</a></h3>
@@ -1434,6 +1439,8 @@ in the list only when every answer is yes:</p>
 <li><strong>Is it special to this driver?</strong> What the <a href="../standards/driver/">driver standard</a> asks of every driver (no heap, a
    compile error for a wrong hook, named errors) is not repeated, unless breaking it is a safety matter here.</li>
 </ol>
+<p>Keep the set small, and every entry provable: it says how it is shown (<code>verify</code>: a host test, or a recorded analysis
+or review). A promise nobody can show is reworded or moved to the Contract page.</p>
 <p>What fails a question is not lost:</p>
 <table>
 <thead>
