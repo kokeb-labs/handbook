@@ -425,14 +425,15 @@ rules:
   - id: KB-DOC-026
     title: Figures are generated, themed, and drawn with the right tool
     statement: >-
-      Architecture and code-derived figures are figkit figures with light and dark variants; sequences and state
-      machines are Mermaid. A vendor image is an SVG or compressed PNG on a `.kb-plate`, never a screenshot of a PDF.
+      Architecture and code-derived figures are figkit figures; sequences and state machines are committed SVG too.
+      Every figure has light and dark variants, and Mermaid is not used. A vendor
+      image is an SVG or compressed PNG on a `.kb-plate`, never a screenshot of a PDF.
     level: should
     status: active
     since: "1.0"
     applies: {profiles: [all]}
     verify:
-      - review: New figures use figkit or Mermaid; vendor images are SVG/PNG with .kb-plate.
+      - review: New figures are committed light and dark SVG, not Mermaid; vendor images are SVG/PNG with .kb-plate.
     page: standards/docs.md#code-on-the-site
     origin:
       - "kb:standards/docs.md:122 (B-DOC-27)"
@@ -619,7 +620,7 @@ rules:
     title: Headings step one level at a time and code fences name their language
     statement: >-
       Heading levels go down one at a time and use `#` style throughout. Every fenced code block names its language
-      (`cpp`, `yaml`, `mermaid`, `text`).
+      (`cpp`, `yaml`, `text`).
     level: must
     status: proposed
     since: "1.0"

@@ -469,12 +469,13 @@ Every image and figure has alt text: one sentence saying what it shows, never ju
 
 **SHOULD** · all · since 1.0
 
-Architecture and code-derived figures are figkit figures with light and dark variants; sequences and state machines are
-Mermaid. A vendor image is an SVG or compressed PNG on a `.kb-plate`, never a screenshot of a PDF.
+Architecture and code-derived figures are figkit figures; sequences and state machines are committed SVG too. Every
+figure has light and dark variants, and Mermaid is not used. A vendor image is an SVG or compressed PNG on a
+`.kb-plate`, never a screenshot of a PDF.
 
 *Verified by:*
 
-- review: New figures use figkit or Mermaid; vendor images are SVG/PNG with .kb-plate.
+- review: New figures are committed light and dark SVG, not Mermaid; vendor images are SVG/PNG with .kb-plate.
 
 *Explained in:* [standards/docs.md](../standards/docs.md#code-on-the-site)
 
@@ -650,7 +651,7 @@ sections in the order a reader needs them, ending with a next step when there is
 **MUST** · all · since 1.0 · enforced from 2027-03-01
 
 Heading levels go down one at a time and use `#` style throughout. Every fenced code block names its language (`cpp`,
-`yaml`, `mermaid`, `text`).
+`yaml`, `text`).
 
 *Verified by:*
 

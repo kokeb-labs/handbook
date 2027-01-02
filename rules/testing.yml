@@ -457,7 +457,9 @@ rules:
     title: At safety level, mutation testing checks that the tests check something
     statement: >-
       Each release of a safety component runs mutation testing (for example Mull) over library code and reviews the
-      surviving mutants; each survivor gets a test or a note on why it is equivalent.
+      surviving mutants; each survivor gets a test or a note on why it is equivalent. A component that gates on the
+      mutation score (ci-tools `ru-mutation`) sets the gate at 80 % or more, higher where that is realistic, and
+      raises it as the tests improve, never lowers it.
     level: guide
     status: active
     since: "1.0"

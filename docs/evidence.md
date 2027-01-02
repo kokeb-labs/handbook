@@ -27,8 +27,9 @@ from the same checks that guard every pull request, so it cannot drift from the 
 
 From level **high**, a component keeps its requirements in `docs/requirements.yml`, one entry per requirement: an ID
 (`REQ-<component>-NNN`), a version, one testable statement, its source (datasheet section, standard clause or design
-decision), whether it is a safety requirement, and a status. This comes in as a pilot that only reports
-([ADR-0032](adr/0032-traceability-at-high.md)); no gate fails on it yet.
+decision), whether it is a safety requirement, and a status. This comes in as a pilot
+([ADR-0032](adr/0032-traceability-at-high.md)): a finding never blocks a merge, and a release must be complete
+(below).
 
 - **Tests** name the requirements they verify in one comment line above the test: `// Verifies: REQ-XMPL100-012`.
 - **Code** names a requirement (`// Implements: REQ-XMPL100-012`) only when it is a safety requirement: one whose
@@ -45,6 +46,11 @@ with no test, a safety requirement with no code, a tag with an unknown ID or an 
 failed or did not run. It cannot show that the list of requirements is complete or that a test proves its requirement:
 a reviewer decides that.
 
+**Merges and releases.** In CI a finding is a warning, so traceability never blocks a merge. A release made with
+ci-tools [`ru-release-firmware`](https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-release-firmware.md) is
+refused when the repository keeps requirements and the matrix of the tagged commit is missing or has a finding. A
+requirement that is not approved yet does not fail the release: the release notes name it.
+
 A component describes this evidence as "Requirements traced to host tests; not verified on hardware; not certified",
 and never as certified or medical grade.
 
@@ -60,6 +66,9 @@ in the list only when every answer is yes:
    open sensor is an error, never a temperature" is a requirement; its margins, sides and edge cases are its tests.
 4. **Is it special to this driver?** What the [driver standard](standards/driver.md) asks of every driver (no heap, a
    compile error for a wrong hook, named errors) is not repeated, unless breaking it is a safety matter here.
+
+Keep the set small, and every entry provable: it says how it is shown (`verify`: a host test, or a recorded analysis
+or review). A promise nobody can show is reworded or moved to the Contract page.
 
 What fails a question is not lost:
 

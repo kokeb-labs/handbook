@@ -195,10 +195,11 @@ and the folders `.github/`, `.claude/`, `_config/`, `cmake/`, `docs/`, `examples
 
 ## Creating a repository
 
-1. **Create it from the template** for its kind, public: a chip driver in the `kokeb-labs-drivers` org, a library
-   in `kokeb-labs`:
+1. **Create it from the template** for its kind: a chip driver in the `kokeb-labs-drivers` org, a library
+   in `kokeb-labs`. Choose `--public`, `--internal` or `--private` by what the project is and how it will be worked
+   on. A private or internal repository keeps its Pages site private until the owner makes the repository public:
 
-   ```bash
+    ```bash
    gh repo create kokeb-labs-drivers/driver-<chip> --public --template kokeb-labs/driver-template
    gh repo clone kokeb-labs-drivers/driver-<chip> && cd driver-<chip>
    python3 tools/setup.py --kind driver --name <chip> --bus spi|i2c|uart|adc --description "..."
